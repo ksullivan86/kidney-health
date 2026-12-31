@@ -147,7 +147,7 @@ def test_demo_profile_fields_match_the_model() -> None:
 
 def test_admin_settings_list_every_targets_key_and_preferences_offer_lab_units() -> None:
     settings_js = JS["js/views/settings.js"]
-    group = settings_js[settings_js.index("['Personalised targets and lab results'"):]
+    group = settings_js[settings_js.index("['Personalized targets and lab results'"):]
     group = group[:group.index("]],")]
     keys = [d.key for d in settings_registry.all_settings() if d.key.startswith("targets.")]
     assert keys and all(f"'{k}'" in group for k in keys)

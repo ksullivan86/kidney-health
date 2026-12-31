@@ -108,7 +108,7 @@ pass the weight to the server over your Wi-Fi. The scale is not opened or change
 This works for scales that show up over Bluetooth as **QN-KS**: the Arboleaf CK10A, the Yolanda CK10A, and the same scale
 sold under other names. They read to 0.1 g below 1 kg and to 1 g above. Other Bluetooth scales are not supported yet.
 
-**You need** an ESP32-C3 board (a Super Mini is fine) and a USB charger for it. Put it within a few metres of the scale.
+**You need** an ESP32-C3 board (a Super Mini is fine) and a USB charger for it. Put it within a few meters of the scale.
 
 **Steps:**
 

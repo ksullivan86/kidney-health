@@ -330,7 +330,7 @@ def walk_today(p: Pass, person: Any | None, mock: bool, hd: bool = False) -> Non
     else:
         check(f"[{tag}] the link goes to the handbook's Get help now page", link.count() == 1 and link.get_attribute("href") == HANDBOOK + "get-help-now/" and link.get_attribute("target") == "_blank",
               link.get_attribute("href") if link.count() else "no link")
-    check(f"[{tag}] the reading's own row is marked in words, not only in colour", "See the handbook note" in say(page))
+    check(f"[{tag}] the reading's own row is marked in words, not only in color", "See the handbook note" in say(page))
     p.shot("today-flag")
     # edit it to a normal reading: the block goes
     page.locator(".body-item.flagged").get_by_role("button", name="Edit").click()

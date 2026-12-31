@@ -78,7 +78,7 @@ Watch for redness, warmth, swelling, pain or drainage ([NKF][NKF-HDaccess]; [NID
 **Diabetes on dialysis days** ([JBDS–Renal Association][JBDS]):
 
 - Check your glucose **before and after** each session. Glucose often falls during a session and is
-  often lowest late in it or afterwards; most lows happen within 24 hours of dialysis
+  often lowest late in it or afterward; most lows happen within 24 hours of dialysis
   ([JBDS 2022][JBDS22]). Tell the nurse at once if you feel low during a session.
 - Units should use dialysis fluid that contains glucose for people on insulin.
 - Many people need less insulin on dialysis days. Your team sets this; you do not change it yourself.
@@ -178,7 +178,7 @@ Storms, power cuts and closed roads can stop dialysis. CMS advises ([CMS][CMSPRE
 - [KDOQI 2015 hemodialysis adequacy guideline][Q15HD]: guidelines 3.1 (Kt/V target and minimum), 4.1–4.2
   (session length, longer or extra sessions, sodium).
 - [KDOQI 2019 vascular access guideline][Q19VA]; [NKF: hemodialysis access][NKF-HDaccess].
-- [JBDS–Renal Association guidance on diabetes and haemodialysis][JBDS]; [JBDS 2022 guidance: diabetes on dialysis][JBDS22].
+- [JBDS–Renal Association guidance on diabetes and hemodialysis][JBDS]; [JBDS 2022 guidance: diabetes on dialysis][JBDS22].
 - [AKF Kidney Kitchen: fluids][DG19a]; [DaVita: hemodialysis fluid intake][DG23].
 - [Cabrera 2015: weight gain between sessions][DG28a]; [Foley 2011: the long interdialytic interval][DG53].
 - [DOPPS 2003: skipped and shortened sessions][DOPPS03].

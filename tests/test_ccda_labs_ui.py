@@ -5,7 +5,7 @@ The files are read and parsed on the device and never uploaded: nothing in the t
 string, neither makes a network call (the only way out is the CSV import's own save, ``KH.views.labs.saveImported``, which sends the
 rows the person kept to ``POST /api/labs/import``), nothing is kept in the browser's storage, the only parser is the browser's
 ``DOMParser`` asked for ``application/xml``, a file with a DOCTYPE or ENTITY is refused before it is parsed, and what the page does (a file
-over 5 MB is never read, more than 20 files are refused before any is read, new results start ticked, saved ones do not, only ticked rows are
+over 5 MB is never read, more than 20 files are refused before any is read, new results start ticked, saved ones do not, only checked rows are
 handed to the save, and text from a file is drawn as text) is checked by running the file against a fake page in Node
 (``tests/js/ccda_labs_page.mjs``).
 """

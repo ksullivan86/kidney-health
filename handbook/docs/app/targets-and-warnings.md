@@ -161,14 +161,14 @@ Optional details in **Profile → About you** and your results in **Lab results*
 tests) make "Suggest targets" start from you rather than from a 70 kg example ([design note 05][NOTE05]).
 If your patient portal or a spreadsheet has your past results, **Lab results → Import from a spreadsheet**
 reads a CSV file with a date column and one column per test, for example `Date, Potassium (mmol/L),
-Creatinine (umol/L)`. The file is read on your device: you see every result, converted, and tick the ones to
+Creatinine (umol/L)`. The file is read on your device: you see every result, converted, and check the ones to
 keep; only those are sent, never your name or the file's other columns. Results the app cannot read as one
 number (such as "<0.5" or ">90") are listed and left out, so you can type them by hand if you want them.
 If two imports arrive together, the same test, date and shown value is still kept once; the other copy is counted as a duplicate.
 If you have a photo or a screenshot of a lab report instead, or the PDF from your lab's website, **Lab results → Read a lab report
 photo or PDF** can copy the printed results for you to check, but only when your admin has an AI on your own network
-([Optional AI](ai.md#read-a-lab-report-from-a-photo-or-a-pdf)): every row starts unticked and only the rows you tick are saved. A PDF
-is opened on your device; only the pages you tick are sent, as text when the page has text, otherwise as pictures.
+([Optional AI](ai.md#read-a-lab-report-from-a-photo-or-a-pdf)): every row starts unchecked and only the rows you check are saved. A PDF
+is opened on your device; only the pages you check are sent, as text when the page has text, otherwise as pictures.
 If you use an iPhone and linked your health system in the Health app, **Lab results → Import from Apple Health (clinical
 records)** can read those results from the Health export, on your phone ([steps below](#import-lab-results-from-the-iphone-health-app)).
 If your patient portal (MyChart or another) can download your health summary as a file, **Lab results → Import from a patient portal
@@ -186,7 +186,7 @@ systems (mmol/L = mEq/L).
 | Your blood potassium | Suggested potassium |
 |---|---|
 | below 3.5 | no limit |
-| 3.5–5.0 | one step higher than the default (stage 4: 3,500 mg); the default if you ticked "I have had high potassium" |
+| 3.5–5.0 | one step higher than the default (stage 4: 3,500 mg); the default if you checked "I have had high potassium" |
 | 5.1–5.5 | the default, but no more than 3,000 mg |
 | 5.6–5.9 | no more than 2,500 mg |
 | 6.0 or more | no more than 2,000 mg, **and an urgent alert** (see below) |
@@ -229,8 +229,8 @@ Other details that change the suggestion:
 
 ## Higher targets on active days {#active-day-calories}
 
-Your body needs more on a day you move more. Tick **Raise my targets on active days** in Profile → Daily targets, and the app raises that
-day's targets. It is off until you tick it.
+Your body needs more on a day you move more. Check **Raise my targets on active days** in Profile → Daily targets, and the app raises that
+day's targets. It is off until you check it.
 
 - **Without a tracker**, tap **I was more active today** on Today. That adds about 10 %. **A lot more** adds about 20 %, and **Take it
   back** undoes it.
@@ -262,9 +262,9 @@ every result, and only the results you keep are saved on your server.
    choose the **export.zip** you saved, and tap **Open**. The app opens the zip on your phone and reads only the small files in its
    **clinical-records** folder (one per record: lab results, medicines, visits). You do not need to unzip it or open them.
 3. The app reads the files and shows a line such as "41 results found in 380 files". Below it are the results it
-   recognised, each converted to the app's units. The results you do not have yet are **ticked**: untick any you do not want.
-   A result you already saved is not ticked. If there are more than 1,000, the newest 1,000 are listed and the older ones are
-   one line, also ticked, that you can untick.
+   recognized, each converted to the app's units. The results you do not have yet are **checked**: uncheck any you do not want.
+   A result you already saved is not checked. If there are more than 1,000, the newest 1,000 are listed and the older ones are
+   one line, also checked, that you can uncheck.
 4. Tap **Save**. The button says how many will be saved. A potassium of 6.0 mmol/L or more shows the same urgent warning as when
    you type it.
 
@@ -297,9 +297,9 @@ every result, and only the results you keep are saved on your server.
    "Download" or "Share". Save the file where you can find it.
 2. In this app, go to **Profile → Lab results** and find **Import from a patient portal file (C-CDA .xml)**. Tap **Choose Files**,
    pick the **.xml** file (you can pick several), and tap **Open**.
-3. The app reads the file and shows a line such as "12 results found in 1 file". Below it are the results it recognised, each
-   converted to the app's units. The results you do not have yet are **ticked**: untick any you do not want. A result you already
-   saved is not ticked. As with the Health app, more than 1,000 results are all saved, 1,000 at a time.
+3. The app reads the file and shows a line such as "12 results found in 1 file". Below it are the results it recognized, each
+   converted to the app's units. The results you do not have yet are **checked**: uncheck any you do not want. A result you already
+   saved is not checked. As with the Health app, more than 1,000 results are all saved, 1,000 at a time.
 4. Tap **Save**. A potassium of 6.0 mmol/L or more shows the same urgent warning as when you type it.
 
 What to know:
@@ -345,8 +345,8 @@ What to know:
   your name. It does not send the file anywhere.
 - A weight or reading outside the range the app accepts, a unit it does not read, or half a reading (a top number with no bottom
   number) is left out. The sheet says how many and why.
-- **Readings from a watch are not ticked.** A watch takes blood pressure without an arm cuff. The app lists any source with
-  "Watch" in its name on its own, with a note, and leaves it unticked: tick it only if you want those readings in your log.
+- **Readings from a watch are not checked.** A watch takes blood pressure without an arm cuff. The app lists any source with
+  "Watch" in its name on its own, with a note, and leaves it unticked: check it only if you want those readings in your log.
 - The app keeps at most 20 weights and 30 blood pressure readings a day. If the file has more on one day, the earliest of that day
   are kept and the sheet says how many were left out.
 - The app sends the weights and readings 1,000 at a time, and the server takes 60 of those steps an hour. A file with more than

@@ -336,7 +336,7 @@
       let msg = `${LABEL[key]} was over your limit on ${overDays.length} of ${n} days (${wd.map((w) => WEEKDAY_SHORT[w]).join(', ')}).`;
       if (src.length >= 2) msg += ` The main sources were ${src[0].short_name} and ${src[1].short_name}.`;
       else if (src.length === 1) msg += ` The main source was ${src[0].short_name}.`;
-      if (wd.every((w) => w >= 5)) msg += ' Mostly at the weekend.';
+      if (wd.every((w) => w >= 5)) msg += ' Mostly on weekends.';
       out.push(insight(`period.${key}.days_over`, sev, key, msg, { days_over: overDays.length, logged_days: n, dates: overDays }, src,
         [T.NUTRIENT_TOPIC[key]]));
     }

@@ -38,10 +38,10 @@
   const KH = window.KH;
   const { h, $, clear } = KH;
 
-  const NOTICE = 'Read by AI from your photo. Check each value against the report before you tick it.';
-  const PDF_NOTICE = 'Read by AI from the pages of your PDF that you ticked. Check each value against the report before you tick it.';
-  const PDF_SEND_LINE = 'Each page you tick is drawn on this device and sent as a picture; the PDF file itself is not sent.';
-  const PDF_TEXT_NOTICE = 'Read by AI from the pages of your PDF that you ticked, from their text where they have it. Check each value against the report before you tick it.';
+  const NOTICE = 'Read by AI from your photo. Compare each value with the report before you check its box.';
+  const PDF_NOTICE = 'Read by AI from the pages of your PDF that you checked. Compare each value with the report before you check its box.';
+  const PDF_SEND_LINE = 'Each page you check is drawn on this device and sent as a picture; the PDF file itself is not sent.';
+  const PDF_TEXT_NOTICE = 'Read by AI from the pages of your PDF that you checked, from their text where they have it. Compare each value with the report before you check its box.';
   const PDF_TIP = 'Reading a page takes a while on your own AI; choose the pages with results.';
   // Reading a page's own text (design note 36)
   const TEXT_SEND_LINE = 'Pages with text are sent as text, without the lines that may show your name, date of birth or record numbers. '
@@ -132,7 +132,7 @@
     clear(box);
     box.append(h('div', { class: 'settings-note caution', role: 'note' }, h('p', {}, h('strong', {}, answer.notice || NOTICE))));
     box.append(h('p', { class: 'lab-import-summary', role: 'status' },
-      `${plural(rows.length, 'result', 'results')} read from your ${source}. None is ticked: tick the ones that match the report. Nothing is saved until you press Save.`));
+      `${plural(rows.length, 'result', 'results')} read from your ${source}. None is checked: check the ones that match the report. Nothing is saved until you press Save.`));
     for (const line of opts.notes || []) box.append(h('p', { class: line.warn ? 'hint warn' : 'hint' }, line.text));
     for (const line of answer.dropped_notes || []) box.append(h('p', { class: 'hint' }, line));
 
@@ -383,9 +383,9 @@
     (pdf.radios || []).forEach((radio) => { radio.disabled = pdf.busy; });
     if (pdf.sendLine) pdf.sendLine.textContent = sendLine();
     if (!pdf.count) return;
-    if (n === 0) pdf.count.textContent = 'No page is ticked.';
-    else if (n >= MAX_TICKED) pdf.count.textContent = `${plural(n, 'page is', 'pages are')} ticked, the most at a time. Untick one to choose another.`;
-    else pdf.count.textContent = `${plural(n, 'page is', 'pages are')} ticked.`;
+    if (n === 0) pdf.count.textContent = 'No page is checked.';
+    else if (n >= MAX_TICKED) pdf.count.textContent = `${plural(n, 'page is', 'pages are')} checked, the most at a time. Uncheck one to choose another.`;
+    else pdf.count.textContent = `${plural(n, 'page is', 'pages are')} checked.`;
   }
   function renderPages() {
     clear(pagesBox);
@@ -494,7 +494,7 @@
     clear(results);
     if (!pdf.numPages) { showError('The PDF is still being opened. Wait a moment, then try again.'); return; }
     const pages = tickedPages();
-    if (!pages.length) { showError('Tick at least one page to read.'); return; }
+    if (!pages.length) { showError('Check at least one page to read.'); return; }
     if (pdf.busy) return;
     const run = pdf.pick;
     const control = new AbortController();
@@ -597,7 +597,7 @@
     const notice = demoNotice || (viaTextToo ? PDF_TEXT_NOTICE : PDF_NOTICE);
     if (!merged.rows.length) {
       const stopped = ended === 'declined' || ended === 'cancelled'; // the first line then says so: it becomes the headline
-      nothing(results, { message: stopped ? lines.shift().text : 'No result could be read from the pages you ticked.' }, lines);
+      nothing(results, { message: stopped ? lines.shift().text : 'No result could be read from the pages you checked.' }, lines);
       return;
     }
     let existing = [];
@@ -636,7 +636,7 @@
   async function previewPdf() {
     if (!pdf.numPages) { showError('The PDF is still being opened. Wait a moment, then try again.'); return; }
     const pages = tickedPages();
-    if (!pages.length) { showError('Tick at least one page to read.'); return; }
+    if (!pages.length) { showError('Check at least one page to read.'); return; }
     if (pdf.busy) return;
     const first = pages[0];
     const asText = viaText(first);

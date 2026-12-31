@@ -1136,7 +1136,7 @@
     "problems": [],
     "summary": [
      "3 results found in 10 files",
-     "7 not final (preliminary, cancelled or entered in error)"
+     "7 not final (preliminary, canceled or entered in error)"
     ]
    }
   },
@@ -2830,7 +2830,7 @@
      "3 results found in 10 files",
      "3 records that are not lab results",
      "1 result of tests the app does not track",
-     "1 not final (preliminary, cancelled or entered in error)",
+     "1 not final (preliminary, canceled or entered in error)",
      "1 result in a unit the app cannot convert",
      "1 file that is not JSON"
     ]

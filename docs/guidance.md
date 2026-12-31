@@ -6,7 +6,7 @@ run and maintain the app and for anyone who wants to check the reasoning. The pa
 the same features in plain words (`/learn/app/guidance/`).
 
 The normative specification is [design note 06](dev/research/06-meal-guidance.md) (§4, test vectors
-§6); the hypoglycaemia duties come from [note 04](dev/research/04-optional-ai.md) R2 and G7; the API is
+§6); the hypoglycemia duties come from [note 04](dev/research/04-optional-ai.md) R2 and G7; the API is
 in [ARCHITECTURE.md](../ARCHITECTURE.md), "M2 API: guidance". The code is the package `app/guidance/`
 (pure modules plus `context.py` and `api.py`, the only ones that touch SQLite or FastAPI).
 
@@ -17,7 +17,7 @@ in [ARCHITECTURE.md](../ARCHITECTURE.md), "M2 API: guidance". The code is the pa
 > rules of thumb and design choices, not graded guideline statements; they shape suggestions and
 > **never create a warning or an alert**. Every rule below lists its source or says that it is a design
 > choice. The rules have **not yet been reviewed by a renal dietitian or a diabetes educator**; until
-> they have, treat the weights as the project's own judgement.
+> they have, treat the weights as the project's own judgment.
 
 ## What guidance never does
 
@@ -64,7 +64,7 @@ in [ARCHITECTURE.md](../ARCHITECTURE.md), "M2 API: guidance". The code is the pa
 |---|---|---|
 | **What fits now**: foods and saved/usual meals that fit the next meal, with a reason each | Top of the Add view after choosing a meal; "What fits" under a meal in Today | `GET /api/guidance/next-meal` |
 | **Swap ideas**: lower-potassium/phosphorus/sodium alternatives with the same carbs | Entry sheet, "Lower-… ideas" under a warning | `GET /api/guidance/swaps` |
-| **For your next low**: lower-potassium low treatments and the "Treating a low" card | Entry sheet with "Used to treat a low" ticked | `GET /api/guidance/swaps?purpose=hypo` |
+| **For your next low**: lower-potassium low treatments and the "Treating a low" card | Entry sheet with "Used to treat a low" checked | `GET /api/guidance/swaps?purpose=hypo` |
 | **Treating a low**: the card and the person's low treatments at their dose, with "Log it" | Today's Meal ideas card (people with diabetes), even with guidance off; offline from the browser twin of the card | `GET /api/guidance/hypo-options` |
 | **Plan the rest of my day**: one option per open meal, "Show another", "Use this plan" | Today's Meal ideas card; Plan → "Plan a day…" | `POST /api/guidance/plan-day`, then `POST /api/log/batch` |
 | **Plan several days**: up to 60 days at once, meals that may repeat, "OK to repeat", an optional snack, today's past meals left out or asked about, a preview of each day, the range's shopping list, "Add to plan", "Undo", "Clear planned days" | Plan → "Plan several days…" (`js/views/plandays.js`) | `POST /api/guidance/plan-days`, then `POST /api/log/batch` (40 a request); `POST /api/log/clear-planned` |
@@ -319,7 +319,7 @@ are said under every result.
 
 When some food of the recipe does not list a nutrient, `before` and `after` count it in `unknown` and the figure counts only the
 other foods. Every change line then says "at least" ("Potassium per serving: at least 925 → at least 752 mg"), and a value no food
-lists is "not listed". The sheet shows such a row as "≥ 925 mg" on grey, never the green "fits", names those nutrients under the
+lists is "not listed". The sheet shows such a row as "≥ 925 mg" on gray, never the green "fits", names those nutrients under the
 rows, and the message after Save or Replace says "at least" for carbohydrate too. Before and after each use their own `unknown`,
 since a swap can fill a gap ("≥ 100 mg → 100 mg"). A known 0 stays 0 mg.
 
@@ -385,7 +385,7 @@ The days see each other:
 * **Variety.** A meal with the same foods as the same meal on one of the `PLAN_REPEAT_DAYS` (2) days before is left out,
   unless nothing else fits; it is then marked `repeated` and the screen says "Same as a day before: nothing else fits."
   Each food on those days costs `PLAN_RECENT_FOOD_PENALTY` (0.5) per day in the meal score.
-* **Meals that may repeat** (`repeat_meals`, remembered as the person's `plan_repeat_meals`). A ticked meal skips both
+* **Meals that may repeat** (`repeat_meals`, remembered as the person's `plan_repeat_meals`). A checked meal skips both
   rules for that meal, and the plan's days do not count in its "2 days before"; what was really eaten before the plan still
   does. It may be the same every day; it is not forced to be.
 * **OK to repeat** (`repeat_ok_foods`, `repeat_ok_meals`, set with `PUT /api/guidance/repeat-ok/{foods|meals}/{id}`). A
@@ -421,14 +421,14 @@ goal, all meals within it, low treatments logged (and a lower-potassium choice w
 high-potassium portions, phosphate additives, protein below the minimum on dialysis or above the maximum
 otherwise, unknown values, between dialysis sessions, eating too little. Period (default the 7 days
 ending yesterday, at most 92, at least 3 logged days): coverage, weekly averages over target with their
-main sources, days over a daily limit (and "Mostly at the weekend."), one meal giving most of the
+main sources, days over a daily limit (and "Mostly on weekends."), one meal giving most of the
 potassium or sodium, carb consistency per meal, repeated low treatments ("Your diabetes team may want to
 know."), additive foods, change against the previous period, and "stayed within your limit".
 
 ## Adding a handbook menu day
 
 The handbook's **Add this day to my plan** link opens a confirmation sheet. Only **Add to plan** writes its
-ticked foods as planned entries. During that write the submitted date and tick boxes freeze; Close still works.
+checked foods as planned entries. During that write the submitted date and checkboxes freeze; Close still works.
 A newly opened menu remains editable while its Add button waits for the earlier write. That write's reply leaves
 the new draft and page in place, and an earlier failure is announced without filling the new draft's error box.
 Retries of the same draft keep the original client IDs. See the [menu-day contract](../ARCHITECTURE.md#menu-days-in-the-app-add-this-day-to-my-plan-v04).
@@ -680,7 +680,7 @@ Rules version **2026-12-27.1** (hash `e163d0780e862521`).
 | `PLAN_RECENT_FOOD_PENALTY` | `0.5` | Score cost per earlier day of the same plan a food is on (the weight of a food eaten the day before) |
 | `UNKNOWN_PENALTY` | `1.5` | Score cost of each unknown potassium, phosphorus or sodium value (unknown is never 0, note 03) |
 | `FREE_FOOD_CARBS_G` | `5.0` | A food with at most this many carbs is free once the meal's carbs are done |
-| `HIGH_GI_PENALTY_MIN_CARBS_G` | `15.0` | High-glycaemic foods cost a point from one carb choice |
+| `HIGH_GI_PENALTY_MIN_CARBS_G` | `15.0` | High-glycemic foods cost a point from one carb choice |
 | `FILLS_CARBS_MIN_G` | `15.0` | "Brings the meal to … carbs" needs at least one carb choice |
 | `LOW_K_REASON_MG` | `100.0` | "Low in potassium" at or below this portion amount |
 | `LOW_P_REASON_MG` | `50.0` | "Low in phosphorus" at or below this portion amount |

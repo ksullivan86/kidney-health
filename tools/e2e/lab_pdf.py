@@ -66,7 +66,7 @@ PORT, AI_PORT = 8089, 8090
 RESULTS: list[dict[str, Any]] = []
 PDFJS_DIR = "/vendor/pdfjs-dist-6.4.299/"
 PDFJS_FILES = {PDFJS_DIR + "pdf.min.mjs", PDFJS_DIR + "pdf.worker.min.mjs"}
-PDF_LINE = "Each page you tick is drawn on this device and sent as a picture; the PDF file itself is not sent."
+PDF_LINE = "Each page you check is drawn on this device and sent as a picture; the PDF file itself is not sent."
 MB = 1024 * 1024
 
 
@@ -393,10 +393,10 @@ def walk(hx: Harness, ai: LabAi, provider_id: int, tag: str, width: int, height:
         summary = text_of(page, "#lab-photo-results .lab-import-summary")
         notes = text_of(page, "#lab-photo-results")
         check(f"[{tag}] the summary and the notice say PDF, none is ticked, the repeat is explained",
-              summary.startswith("4 results read from your PDF. None is ticked") and "Read by AI from the pages of your PDF that you ticked." in notes
+              summary.startswith("4 results read from your PDF. None is checked") and "Read by AI from the pages of your PDF that you checked." in notes
               and "1 result was the same as one already shown, so it is shown once." in notes, summary + " | " + notes[:300])
         ticked = page.evaluate("[...document.querySelectorAll('#lab-photo-results .lab-photo-list input[type=checkbox]')].map((c) => c.checked)")
-        check(f"[{tag}] every row starts unticked, the row without a date cannot be ticked yet",
+        check(f"[{tag}] every row starts unchecked, the row without a date cannot be ticked yet",
               ticked == [False] * 4 and page.is_disabled("#lab-photo-row-3") and "Date needed" in rows[3], str(ticked))
         check(f"[{tag}] the results have no sideways scroll", not overflow(page))
         card_shot(hx, page, f"results-{tag}")

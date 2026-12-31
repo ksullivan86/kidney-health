@@ -260,7 +260,7 @@
         <label class="check setup-off" for="setup-off">
           <input type="checkbox" id="setup-off" name="off_enabled">
           <span class="check-text">Look up barcodes with Open Food Facts
-            <span class="hint">Off unless you tick it. When on, a scanned barcode that is not in this server's food list is looked up at world.openfoodfacts.org; only the barcode number is sent. You can change this later in Settings.</span>
+            <span class="hint">Off unless you check it. When on, a scanned barcode that is not in this server's food list is looked up at world.openfoodfacts.org; only the barcode number is sent. You can change this later in Settings.</span>
           </span>
         </label>
         <button class="btn primary auth-submit" type="submit" id="setup-submit">Create admin account</button>
@@ -767,8 +767,8 @@
       </form>
       <ul id="lists-items" class="list shopping-list lists-items" aria-labelledby="lists-h" aria-live="polite"></ul>
       <div class="shopping-foot" id="lists-foot">
-        <button class="btn secondary" type="button" id="lists-to-pantry" hidden>Put ticked in the pantry</button>
-        <button class="link-btn" type="button" id="lists-clear" hidden>Clear ticked</button>
+        <button class="btn secondary" type="button" id="lists-to-pantry" hidden>Put checked in the pantry</button>
+        <button class="link-btn" type="button" id="lists-clear" hidden>Clear checked</button>
       </div>
       <div class="shopping-foot" id="lists-manage">
         <button class="btn secondary" type="button" id="lists-new">New list</button>
@@ -794,7 +794,7 @@
     <!-- Helpers that fill the list in one tap (js/views/shopping.js, design note 55 step 3). -->
     <section class="card shop-help" id="shop-again" aria-labelledby="shop-again-h" hidden>
       <h3 class="recipe-h" id="shop-again-h">Buy again</h3>
-      <p class="hint">What you buy most, from the shops you ticked off. Tap to add.</p>
+      <p class="hint">What you buy most, from what you checked off. Tap to add.</p>
       <div class="shop-pills" id="shop-again-list"></div>
     </section>
     <section class="card shop-help" id="shop-low" aria-labelledby="shop-low-h" hidden>
@@ -1069,7 +1069,7 @@
                 <input id="pf-height-in" name="height_in" type="number" inputmode="decimal" min="0" max="11.5" step="0.5" placeholder="0" aria-describedby="pf-height-ftin-hint">
               </span>
             </div>
-            <span class="hint" id="pf-height-ftin-hint">Lets the app adjust for a weight above or below the healthy range. To use centimetres, change Units for height in Settings.</span>
+            <span class="hint" id="pf-height-ftin-hint">Lets the app adjust for a weight above or below the healthy range. To use centimeters, change Units for height in Settings.</span>
           </fieldset>
           <div class="field">
             <label for="pf-weight" id="pf-weight-label">Weight (lb)</label>
@@ -1437,7 +1437,7 @@
       <h2 class="card-title" id="lab-photo-h">Read a lab report photo or PDF</h2>
       <p id="lab-photo-why" class="muted small" hidden></p>
       <div id="lab-photo-controls" hidden>
-        <p class="muted small">Take a photo or a screenshot of your lab report, or choose the PDF from your lab's website. <span data-device-text="This iPhone's own AI copies the printed results, or the AI on your own network when your server is paired. A lab report never goes to a company's AI. Nothing">The AI on your own network copies the printed results; nothing</span> is saved until you check each one against the report, tick it and press Save. The report may show your name and date of birth, so crop the photo to the results table if you can. A PDF stays on this device: you choose the pages. A page with its own text is read as text, which is faster and copies the exact numbers; other pages are drawn here and sent as pictures.</p>
+        <p class="muted small">Take a photo or a screenshot of your lab report, or choose the PDF from your lab's website. <span data-device-text="This iPhone's own AI copies the printed results, or the AI on your own network when your server is paired. A lab report never goes to a company's AI. Nothing">The AI on your own network copies the printed results; nothing</span> is saved until you compare each one with the report, check its box and press Save. The report may show your name and date of birth, so crop the photo to the results table if you can. A PDF stays on this device: you choose the pages. A page with its own text is read as text, which is faster and copies the exact numbers; other pages are drawn here and sent as pictures.</p>
         <p id="lab-photo-demo" class="muted small" hidden>This is the demo. Choose a PDF to try reading its text: nothing is sent to an AI, and the results shown are a fixed example.</p>
         <div class="field">
           <label for="lab-photo-file">Photo, screenshot or PDF of the report</label>
@@ -1678,9 +1678,9 @@
             <label for="set-height-units">Units for height</label>
             <select id="set-height-units" aria-describedby="set-height-units-hint set-height-units-source">
               <option value="ft_in">Feet and inches</option>
-              <option value="cm">Centimetres (cm)</option>
+              <option value="cm">Centimeters (cm)</option>
             </select>
-            <span class="hint" id="set-height-units-hint">How your height is shown and typed in Profile. It is saved in centimetres either way.</span>
+            <span class="hint" id="set-height-units-hint">How your height is shown and typed in Profile. It is saved in centimeters either way.</span>
             <span class="setting-source" id="set-height-units-source"></span>
           </div>
         </div>
@@ -1916,7 +1916,7 @@
           <input type="checkbox" id="entry-hypo" aria-describedby="entry-hypo-hint">
           <span class="check-text">Used to treat a low</span>
         </label>
-        <span class="hint" id="entry-hypo-hint">Tick it when this food treated a low: it then counts toward the day's totals but never toward your meal carbs, and is not warned about.</span>
+        <span class="hint" id="entry-hypo-hint">Check it when this food treated a low: it then counts toward the day's totals but never toward your meal carbs, and is not warned about.</span>
       </div>
       <div class="entry-guidance" id="entry-guidance"></div>
 
@@ -2007,7 +2007,7 @@
               <label for="q-pack-unit">Counted in</label>
               <select id="q-pack-unit">
                 <option value="g" selected>grams</option>
-                <option value="ml">millilitres</option>
+                <option value="ml">milliliters</option>
               </select>
             </div>
             <span class="hint span-2" id="q-pack-hint">The net weight on the pack. The pantry uses it to know how much a full pack holds.</span>
@@ -2398,7 +2398,7 @@
         </fieldset>
         <div class="field">
           <label class="check" for="feedback-unsafe"><input type="checkbox" id="feedback-unsafe" aria-describedby="feedback-unsafe-hint"><span class="check-text">This looked wrong or unsafe</span></label>
-          <span class="hint" id="feedback-unsafe-hint">Tick it if anything blocked or warned against treating a low, or if the AI gave an insulin or medicine dose.</span>
+          <span class="hint" id="feedback-unsafe-hint">Check it if anything blocked or warned against treating a low, or if the AI gave an insulin or medicine dose.</span>
         </div>
       </div>
       <div id="feedback-idea" hidden>
@@ -2922,7 +2922,7 @@
       <div class="reauth-passkey" id="reauth-oidc" hidden>
         <p class="auth-or" aria-hidden="true">or</p>
         <div class="auth-oidc-list" id="reauth-oidc-list"><button class="btn secondary auth-passkey-btn" type="button" id="reauth-oidc-btn">Confirm with single sign-on</button></div>
-        <span class="hint">You come back here afterwards. Then do it again.</span>
+        <span class="hint">You come back here afterward. Then do it again.</span>
       </div>
       <div class="auth-error" id="reauth-error" role="alert" aria-live="assertive"></div>
     </div>
@@ -3091,7 +3091,7 @@
     <div class="sheet-head">
       <div>
         <h2 id="sheet-glucose-title" class="sheet-title">Blood sugar</h2>
-        <div class="sheet-sub" id="sheet-glucose-sub">A record for you and your care team. The colour shows the usual range for people with diabetes.</div>
+        <div class="sheet-sub" id="sheet-glucose-sub">A record for you and your care team. The color shows the usual range for people with diabetes.</div>
       </div>
       <button class="icon-btn" type="button" data-close aria-label="Close">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>

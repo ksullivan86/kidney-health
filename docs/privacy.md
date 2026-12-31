@@ -21,7 +21,7 @@ For each account, on the server's disk in one SQLite database (`kidney.db`):
   urine and dialysis volumes, and the lab results they type in (with the date taken). They are used
   only to work out suggested targets and the kidney-function card, are never written to the server's
   log, are part of the export, and are deleted with the account
-  ([Personalised targets and labs](targets-and-labs.md));
+  ([Personalized targets and labs](targets-and-labs.md));
 * the person's **food preferences** (schema steps 5 and 17): for a food, *More like this*, *Less often*, *Not for me* or
   *Stop using what you learned*, with who set it (the person, or the Ask chat after they confirmed) and when, and in their
   settings the food groups they like, want less of or never want, the *Learn from my log* switch and the learned usual
@@ -58,11 +58,11 @@ For each account, on the server's disk in one SQLite database (`kidney.db`):
   numbers alone and sends nothing anywhere ([the design](body.md));
 * **Visit prep** (Trends → Get ready for a visit) stores nothing and sends nothing: it is drawn in the browser from the summary, lab results and symptoms the person already has, with the person's own questions kept in the open page's memory only (not in the browser's storage, not on the server, never sent to an AI); it is printed or saved as a PDF by the browser. The code that builds requests to an AI provider or an assistant does not read it ([Reports for your care team](../handbook/docs/app/reports-for-your-team.md));
 * **Notes from the Care team** ([accounts.md](accounts.md#care-team), design note 37) are plain text a Care team member writes for the person, kept on the server in `care_notes`. Only the person and the writer can read a note and the person's replies to it; no admin route shows one, and the code that builds requests to an AI provider or an assistant never reads the table (a test checks that). Activity rows about notes hold no text. An email or notification about a new note goes out only if the person asks for it; it says "You have a new note" and links to the app, with no name and nothing about health. The person can delete any note; notes are in their export and not in the writer's; Visit prep does not print them;
-* **Lab results from Apple Health clinical records** (Labs → Import from Apple Health, [Personalised targets and labs](targets-and-labs.md))
+* **Lab results from Apple Health clinical records** (Labs → Import from Apple Health, [Personalized targets and labs](targets-and-labs.md))
   are read **in the browser, on the device, and nothing is uploaded**. The person chooses the Health app's `export.zip` (or, if it was
   already unzipped in the Files app, the `clinical-records` JSON files); the page opens the zip itself with the browser's own
   decompression (the archive never leaves the device) and reads only the `clinical-records` entries, or opens each picked file with the
-  browser's file reader (a file over 1 MB is not even opened), parses it there, shows the lab results it recognises, and lets go of the file. Only the rows the person keeps (the test,
+  browser's file reader (a file over 1 MB is not even opened), parses it there, shows the lab results it recognizes, and lets go of the file. Only the rows the person keeps (the test,
   the value, the unit and the day) are sent, to the person's own server, through the same `POST /api/labs/import` as a typed or
   spreadsheet result, and are then stored and exported like any lab result. The files' other contents (the patient's name and ids,
   providers, notes, every other record) and the file names are not read, kept or sent, nothing is kept in the browser's storage,
@@ -77,12 +77,12 @@ For each account, on the server's disk in one SQLite database (`kidney.db`):
   person's own server, through `POST /api/body/weights/batch` and `/blood-pressure/batch`. The name of the app or device that wrote a reading,
   the file name and every other record in the file (heart rate, steps, blood glucose, insulin, workouts, the person's name) are not kept or
   sent, nothing is kept in the browser's storage, and the code makes no other network request (a test checks that). Readings from a watch are
-  not ticked until the person ticks them. Nothing from the file reaches an AI provider, the Ask chat or an assistant;
-* **Lab results from a patient-portal C-CDA file** (Labs → Import from a patient portal file, [Personalised targets and labs](targets-and-labs.md))
+  not checked until the person checks them. Nothing from the file reaches an AI provider, the Ask chat or an assistant;
+* **Lab results from a patient-portal C-CDA file** (Labs → Import from a patient portal file, [Personalized targets and labs](targets-and-labs.md))
   are read and **parsed in the browser, on the device, and nothing is uploaded**, so the server never sees the XML and has no XML parser.
   The person downloads the health summary from the portal and chooses the `.xml` file (up to 20 files of 5 MB; a larger one is not
   even opened); the page parses each with the browser's own parser, reads only the lab results of the Results section, shows the
-  ones it recognises and lets go of the file. A file with a DOCTYPE or ENTITY declaration is refused before it is parsed. Only the
+  ones it recognizes and lets go of the file. A file with a DOCTYPE or ENTITY declaration is refused before it is parsed. Only the
   rows the person keeps (the test, the value, the unit and the day) are sent, to the person's own server, through the same
   `POST /api/labs/import`. A portal summary also holds the patient's name, address, ids, doctors, medicines and notes: none of
   that is read, kept or sent, nothing is kept in the browser's storage, and the code makes no other network request (a test checks
@@ -155,17 +155,17 @@ first, and the cloud company sees it **only if** the local AI is down (it cannot
 cloud when the local AI is over its limit, set up wrongly or declines the question. Names, places, dates, phone numbers,
 emails and addresses are replaced with labels before any request leaves for a cloud AI. A lab report photo never goes to
 the cloud AI. The consent sheet names both hosts and
-has a separate tick box for the cloud one; "What will be sent?" shows both requests and says the second goes only if the
+has a separate checkbox for the cloud one; "What will be sent?" shows both requests and says the second goes only if the
 first fails the checks; every answer says which AI gave it, and the AI activity list records both calls. What is sent to the
 cloud is exactly what a feature pinned to the cloud would send, no more, and never to a person's own provider. Ask
 moves to the cloud AI only when the local AI is down as a message starts, and **lab report photos never do**: they stay on
 the local AI only.
 
 **A person who may choose** ([ai.md](ai.md#choosing-the-servers-local-or-cloud-ai-yourself)). An admin can turn on
-`AI_PERSON_ROUTE_CHOICE_ENABLED` and tick chosen people in Server administration → People. Those people pick, per feature, the
+`AI_PERSON_ROUTE_CHOICE_ENABLED` and check chosen people in Server administration → People. Those people pick, per feature, the
 server's local AI or its cloud AI instead of the admin's choice. Picking the cloud AI sends that feature's data to the cloud
 company, after the consent sheet and through the privacy filter below. A feature the admin switched off stays off, lab report
-photos stay on the local AI, and nobody else's routing changes. The server checks the switch and the tick on every request.
+photos stay on the local AI, and nobody else's routing changes. The server checks the switch and the checkbox on every request.
 
 **The privacy filter** ([ai.md](ai.md#the-privacy-filter)). Before any request goes to a cloud AI (the shared cloud AI, a
 person's own provider, or a shared provider without the local role), the server replaces names, places, dates, addresses,
@@ -184,11 +184,11 @@ accepts only `local` and `off`), and with no local AI the feature is off and say
 numbers, that the photo is not kept, and to crop it to the results table. The photo is checked and stripped of camera and
 location data like every AI photo, never written to disk or logged, and not kept by the server: the AI activity row holds its
 fingerprint and size and **none** of what the AI copied. The AI only copies printed results; the app keeps the tests and
-units it knows and shows them as rows that start unticked; nothing is saved to the person's lab results until they tick a
+units it knows and shows them as rows that start unchecked; nothing is saved to the person's lab results until they check a
 row and press Save, and then it is stored like any lab result they typed (in their export, deleted with their account).
 
 **A PDF lab report** is opened **in the person's browser** (the bundled pdf.js, in a worker the page makes itself: no eval, no scripting, no
-forms, nothing fetched). **The PDF file is never sent to the server or anywhere else**; only the pages the person ticks (at most 10) are drawn
+forms, nothing fetched). **The PDF file is never sent to the server or anywhere else**; only the pages the person checks (at most 10) are drawn
 in the browser and sent, each as a JPEG, through the same route, local AI, consent and checks as a photo, and the drawn pages and the PDF are let
 go when the person saves, discards, picks another file or cancels. A password-protected PDF is refused (the app never asks for the password).
 When a page has its own text, the browser can send that text instead of a picture (design note 36). It first leaves out lines that may name
@@ -279,7 +279,7 @@ If the admin sets up a recipe search, the words a person types there, or the foo
 server, which asks web search engines. The person's name, health data and log are not sent. When the app cannot open a page itself,
 its link may go to the admin's page reader.
 
-**Kept in the browser, not on the server:** the light or dark theme, the shopping list's ticks, and the Today page's layout
+**Kept in the browser, not on the server:** the light or dark theme, the shopping list's checks, and the Today page's layout
 from **Arrange** (which cards come first and which are hidden, nothing else). They stay on that device.
 
 **Siri in the iPhone app.** Siri turns the person's voice into words under Apple's own terms and gives the app only the words. The app
@@ -335,13 +335,13 @@ server over the same connection as everything else; nothing is sent anywhere els
 the server checks the file and shows what would be added and what would be left out.
 
 Changing an import choice checks the preview again before you can press **Import**. During the import,
-the file, choices and **Cancel** wait for the answer: a write already sent cannot be cancelled. If the
+the file, choices and **Cancel** wait for the answer: a write already sent cannot be canceled. If the
 answer fails, the reviewed file and choices stay here. Check your data before trying again.
 
 * **Carried over:** your log entries, foods you made, saved meals, lab results, symptoms, weights and blood pressure readings and
   food preferences (More like this, Less often, Not for me); the
   shared USDA and Open Food Facts foods you used (linked if the new server has them, otherwise kept as your
-  own copies, with their licence note). If you also tick *Also replace my profile, targets and settings*: your
+  own copies, with their license note). If you also check *Also replace my profile, targets and settings*: your
   profile, targets, meal-guidance settings, display settings and the weight alarm and blood pressure goal. That box is off by default because your
   targets may have been agreed with your care team on the server you are importing into.
 * **Not carried over, even if a file has them:** your username, password and sign-in sessions; assistant
@@ -357,7 +357,7 @@ answer fails, the reviewed file and choices stay here. Check your data before tr
 * After importing, Profile and saved-meal lists reload from the server. A slow request that started before the import
   cannot put the old data back on screen.
 * **No double counting.** An account that already has entries, foods, saved meals, lab results, symptoms, weights or blood pressure readings refuses
-  an import unless you tick *Add to my existing data*; then whatever is already there is left out, so
+  an import unless you check *Add to my existing data*; then whatever is already there is left out, so
   importing the same file twice adds nothing. A food that is neither in the file nor built in is listed as
   left out, never guessed; a saved meal that loses a food that way says so in its note.
 * The server writes one line to your activity list ("Data imported", with counts and no content). Importing
@@ -368,7 +368,7 @@ answer fails, the reviewed file and choices stay here. Check your data before tr
 ## The online demo: data kept in your browser (only if you choose)
 
 The online demo (the GitHub Pages build) runs entirely in your browser with sample data and has no server, so it stores nothing
-by default. If you press **Keep my data in this browser** and tick *I understand*, the demo keeps its data in **this browser's
+by default. If you press **Keep my data in this browser** and check *I understand*, the demo keeps its data in **this browser's
 IndexedDB, on this device only**. **Nothing is sent anywhere**: the page makes no request for it, and there is no account and no
 server to hold a copy. What that means for you:
 

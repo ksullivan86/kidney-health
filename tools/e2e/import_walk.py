@@ -440,7 +440,7 @@ def walk(browser: Any, server: Server, admin: Api, base: str, zipped: Path, file
         check(f"{tag} the file, options and Cancel are disabled during the import",
               all(page.is_disabled(f"#set-import-{field}") for field in ("file", "merge", "profile", "cancel")))
         page.eval_on_selector("#set-import-cancel", "button => button.click()")
-        check(f"{tag} Cancel cannot claim that a completed but unanswered import was cancelled",
+        check(f"{tag} Cancel cannot claim that a completed but unanswered import was canceled",
               "Importing the checked file" in text_of(page, "#set-import-msg") and data_of(bea) == alice["data"])
         route, response = held.pop()
         route.fulfill(response=response)

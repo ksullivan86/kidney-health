@@ -147,7 +147,7 @@
     const error = clear($('#share-meal-error'));
     const to = ticked('#share-meal-people');
     const entries = ticked('#share-meal-foods');
-    if (!to.length || !entries.length) { error.textContent = to.length ? 'Tick at least one food.' : 'Tick who is eating this too.'; return; }
+    if (!to.length || !entries.length) { error.textContent = to.length ? 'Check at least one food.' : 'Check who is eating this too.'; return; }
     const send = $('#share-meal-send');
     send.disabled = true;
     try {

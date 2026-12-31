@@ -475,7 +475,7 @@ VISION_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["
                  "properties": {"color": {"type": "string", "enum": ["red", "green", "blue", "other"]}}}
 PROBE_SYSTEM = "You are a connection test. Reply with exactly one JSON object and nothing else."
 PROBE_TEXT = 'Reply with the JSON object {"ok": "yes"}.'
-VISION_TEXT = 'What colour is this square? Reply with the JSON object {"color": "<red|green|blue|other>"}.'
+VISION_TEXT = 'What color is this square? Reply with the JSON object {"color": "<red|green|blue|other>"}.'
 
 
 def red_square_png(size: int = 32) -> bytes:
@@ -614,6 +614,6 @@ async def probe(client: ChatClient, cfg: ProviderConfig, *, error_snippet: Calla
         out["requests"] += len(result.bodies)
         out["vision"] = {"ok": result.status == "ok", "error": None if result.status == "ok" else (result.error or result.status)}
         if result.status != "ok":
-            out["warnings"].append("the vision model did not recognise a red square; photo features may not work")
+            out["warnings"].append("the vision model did not recognize a red square; photo features may not work")
     out["ok"] = not out["errors"]
     return out

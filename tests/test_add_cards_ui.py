@@ -90,7 +90,7 @@ def test_add_many_keeps_the_camera_open_for_codes_and_photos():
 
 def test_add_many_puts_ticked_things_in_one_place_and_adds_them_at_once():
     """Owner, 2026-12-21: "being able to group select some for the fridge and other for the cupboard"."""
-    assert "'Put the ticked ones in:'" in PANTRY_JS
+    assert "'Put the checked ones in:'" in PANTRY_JS
     assert "items.forEach((it, i) => { if (boxes[i][0].checked) { it.place = p; tags[i].textContent = PLACE_LABEL[p]; n += 1; } });" in PANTRY_JS
     assert "const addNow = btn('Add now', 'primary'" in PANTRY_JS and "btn('Check each one', 'secondary'" in PANTRY_JS
     # a product already in the pantry gets the packs added, not a second row

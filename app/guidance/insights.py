@@ -435,7 +435,7 @@ def period_insights(profile: Profile, prefs: Prefs, start: str, end: str, entrie
         elif len(src) == 1:
             msg += f" The main source was {src[0]['short_name']}."
         if all(w >= 5 for w in wd):
-            msg += " Mostly at the weekend."
+            msg += " Mostly on weekends."
         out.append(insight(f"period.{key}.days_over", sev, key, msg,
                            {"days_over": len(over_days), "logged_days": n, "dates": over_days}, src, [T.NUTRIENT_TOPIC[key]]))
     # One meal slot with most of the potassium or sodium.

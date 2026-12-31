@@ -197,7 +197,7 @@ def test_readings_from_a_watch_are_listed_apart_unticked_and_with_the_cuffless_l
     watch = page["review"]["watch"]
     assert watch["ticked"] == [False]
     assert watch["labels"] == ["Sam’s Apple Watch 1 reading in this period"]
-    assert "not recommended for checking blood pressure" in watch["text"] and "These readings are not ticked" in watch["text"]
+    assert "not recommended for checking blood pressure" in watch["text"] and "These readings are not checked" in watch["text"]
     choices = page["choices"]
     # ticking it adds its readings to the period counts and to the button; choosing everything adds the older ones; unticking takes them out again
     assert choices["afterTick"]["periods"][0].endswith("3 weights and 3 readings.") and choices["afterTick"]["go"] == "Import 3 weights and 3 readings"
@@ -219,7 +219,7 @@ def test_source_names_from_the_file_are_drawn_as_text(page):
 
 def test_cancel_at_the_review_forgets_the_file_and_sends_nothing(page):
     cancelled = page["reviewCancelled"]
-    assert cancelled["status"] == "Cancelled. Nothing was saved." and cancelled["input"] == "" and cancelled["calls"] == 0
+    assert cancelled["status"] == "Canceled. Nothing was saved." and cancelled["input"] == "" and cancelled["calls"] == 0
     assert cancelled["pickHidden"] is False and cancelled["reviewHidden"] is True and cancelled["go"]["hidden"] is True and cancelled["focused"] == "body-import-file"
     assert cancelled["headline"] is None and cancelled["watch"] is None  # the review is gone, nothing of it lingers
 
@@ -344,7 +344,7 @@ def test_a_gateway_error_stops_the_same_way_and_a_signed_out_answer_closes_the_s
 def test_cancel_while_reading_aborts_the_scan_and_cancels_the_stream(page):
     cancelled = page["cancelled"]
     assert cancelled["during"] == {"status": "Reading export.xml (0.1 MB) on this device…", "cancel": "Cancel", "pickHidden": True, "reviewHidden": True, "go": True}
-    assert cancelled["after"]["status"] == "Cancelled. Nothing was read or saved." and cancelled["after"]["cancel"] == "Close"
+    assert cancelled["after"]["status"] == "Canceled. Nothing was read or saved." and cancelled["after"]["cancel"] == "Close"
     assert cancelled["after"]["pickHidden"] is False and cancelled["after"]["reviewHidden"] is True and cancelled["focused"] == "body-import-file"
     assert cancelled["streamCancelled"] == 1 and cancelled["pulls"] < cancelled["totalChunks"]  # it stopped reading
     assert cancelled["input"] == "" and cancelled["calls"] == 0
@@ -444,7 +444,7 @@ def test_cancel_while_an_export_zip_is_being_read_lets_go_of_the_file_and_the_na
     during = cancelled["during"]
     assert during["status"] == "Reading export.xml in <img src=x onerror=alert(1)>.zip (0.4 MB) on this device…" and during["imgs"] == 0
     assert during["cancel"] == "Cancel" and during["pickHidden"] is True and during["reviewHidden"] is True and during["go"] is True
-    assert cancelled["after"] == {"status": "Cancelled. Nothing was read or saved.", "pickHidden": False, "reviewHidden": True, "problem": None, "focused": "body-import-file"}
+    assert cancelled["after"] == {"status": "Canceled. Nothing was read or saved.", "pickHidden": False, "reviewHidden": True, "problem": None, "focused": "body-import-file"}
     assert cancelled["opened"] == 1 and cancelled["over"] == 1  # its stream was cancelled (or had been read to the end): none is left open
     assert cancelled["input"] == "" and cancelled["calls"] == 0 and cancelled["lists"] == 0
     closed = page["zipClosedWhileReading"]

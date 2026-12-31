@@ -80,7 +80,7 @@ A typo makes systemd skip the unit **silently**; the dry run in step 4 is what c
   or a one-time owner change, plus `:Z` on SELinux hosts. The guide's
   [volumes section](https://github.com/ksullivan86/kidney-health/blob/main/docs/deployment.md#volumes-u-and-z) has both commands.
 - **Never** put `:U` or `:Z` on your home directory or a system directory, and never switch SELinux
-  labelling off for the container ([deployment guide][DEPLOY]).
+  labeling off for the container ([deployment guide][DEPLOY]).
 
 ## Compose instead of Quadlet
 
@@ -106,7 +106,7 @@ loopback service to the container. Run Ollama as a container next to the app
 Four checks prove the hardening took effect: Podman runs rootless, the app's UID maps to a subordinate
 UID, the root filesystem is read-only with every capability dropped, and the health check passes. The
 commands are at the end of the guide's [Quadlet section](https://github.com/ksullivan86/kidney-health/blob/main/docs/deployment.md#rootless-podman-with-quadlet-recommended).
-Then tick the Podman checklist in the [operator security guide](https://github.com/ksullivan86/kidney-health/blob/main/docs/security.md#rootless-podman-quadlet-recommended-for-one-host).
+Then check the Podman checklist in the [operator security guide](https://github.com/ksullivan86/kidney-health/blob/main/docs/security.md#rootless-podman-quadlet-recommended-for-one-host).
 
 ## If something goes wrong
 

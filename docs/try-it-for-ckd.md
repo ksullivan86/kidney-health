@@ -31,7 +31,7 @@ Open **Today**.
 * What do you think this screen is telling you about Sam's day?
 * Can you tell how much potassium, phosphorus, sodium and protein Sam has had, and how much is left?
 * Is anything shown as too high? Is it clear why?
-* Are the colours and words easy to read?
+* Are the colors and words easy to read?
 
 ### 2. Add a food Sam ate (5 minutes)
 

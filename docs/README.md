@@ -6,13 +6,13 @@ using the app; the pages below are for the people who run, maintain and check it
 
 ## Start here
 
-* [README](../README.md): what the app is and is not, features, quick start, licences.
+* [README](../README.md): what the app is and is not, features, quick start, licenses.
 * [CHANGELOG](../CHANGELOG.md): what changed in each version, upgrade notes, known limitations.
 * [ROADMAP](ROADMAP.md): the owner's order of work (reliable daily logging first), the candidates for next, and work the design notes defer to later versions, with the section that defers it.
 * [SECURITY](../SECURITY.md): how to report a vulnerability, supported versions, verifying the image.
 * [LICENSE](../LICENSE) (code, PolyForm Noncommercial 1.0.0) and [handbook/LICENSE](../handbook/LICENSE)
-  (handbook text, CC BY-NC-SA 4.0); the data and third-party licences are listed in the
-  [README](../README.md#licences).
+  (handbook text, CC BY-NC-SA 4.0); the data and third-party licenses are listed in the
+  [README](../README.md#licenses).
 
 ## Running a server
 
@@ -34,7 +34,7 @@ using the app; the pages below are for the people who run, maintain and check it
 
 * [Install on your phone](install-on-your-phone.md): installing on iPhone, Android and computers;
   the iPhone app; offline logging; updates (written for the people using the app).
-* [Personalised targets and labs](targets-and-labs.md): how each suggested target is worked out, what lab
+* [Personalized targets and labs](targets-and-labs.md): how each suggested target is worked out, what lab
   results change, the eGFR card, open clinical review.
 * [Weight and blood pressure](body.md): the log of weights and blood pressure readings: the tables, routes and settings, what the app works out
   (kilograms and pounds, the weight-gain alarm, the 7-day means against the goal), the handbook's words for a warning sign, export and import,
@@ -45,7 +45,7 @@ using the app; the pages below are for the people who run, maintain and check it
 * [Optional AI](ai.md): what AI does and never does, what is sent, consent, providers and recipes,
   the SSRF policy, limits, turning it off.
 * [Barcodes and photos](barcode-and-photos.md): scanning, Open Food Facts and USDA lookups, what leaves
-  the device, licences; label and plate photos.
+  the device, licenses; label and plate photos.
 * [The assistant](assistant.md): a chat assistant that reads your own food log and targets: personal access tokens,
   the MCP server at `/mcp` and its tools, connecting Open WebUI or a Hermes Agent profile, the system prompt template,
   the **Ask** screen inside the app with saving and a trust setting, voice, and the honest limits.
@@ -83,7 +83,7 @@ using the app; the pages below are for the people who run, maintain and check it
   `python scripts/gen_openapi.py`), the API-version rule, and what clients such as the iOS app generate from.
 * [Progress notes](dev/progress/README.md): how build agents record interrupted work (condensed and removed at each release).
 * [End-to-end harnesses](../tools/e2e/README.md): the browser checks run by hand before a release.
-* [Vendored files](../app/static/vendor/README.md): the barcode decoder and the PDF reader (pdf.js) the browser uses, their licences
+* [Vendored files](../app/static/vendor/README.md): the barcode decoder and the PDF reader (pdf.js) the browser uses, their licenses
   and SHA-256 pins, and how to update it.
 * [Handbook README](../handbook/README.md): building and checking the handbook, editing a page, citing a
   source, house style, clinical review and sign-off.
@@ -99,7 +99,7 @@ using the app; the pages below are for the people who run, maintain and check it
 * [02 Installable app (PWA), service worker, offline, HTTPS](dev/research/02-ios-pwa.md)
 * [03 Barcodes, Open Food Facts, USDA branded, label and plate photos](dev/research/03-barcode-and-photo.md)
 * [04 Optional AI on top of rule-based guidance](dev/research/04-optional-ai.md)
-* [05 Personalised targets (age, sex, activity, labs, eGFR)](dev/research/05-personalized-targets.md)
+* [05 Personalized targets (age, sex, activity, labs, eGFR)](dev/research/05-personalized-targets.md)
 * [06 Rule-based meal guidance](dev/research/06-meal-guidance.md)
 * [07 Accounts, settings and secrets](dev/research/07-accounts-settings-secrets.md)
 * [08 The patient handbook site at `/learn`](dev/research/08-handbook-site.md)

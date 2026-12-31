@@ -12,9 +12,9 @@ Instacart's docs, is [`dev/research/33-instacart.md`](dev/research/33-instacart.
 ## What a person sees
 
 * **Plan → Shopping list → Open in Instacart** shows the exact lines first, one per food, in the same words as **Share list**:
-  "Rice, white, cooked: 3 servings of 1/2 cup (79 g)". Foods already ticked on this phone start unticked.
+  "Rice, white, cooked: 3 servings of 1/2 cup (79 g)". Foods already checked on this phone start unchecked.
 * The sheet says that Instacart is another company and that its own terms and privacy policy apply on its page.
-* **Send to Instacart** sends the ticked lines. The person presses it each time; nothing is remembered between sends.
+* **Send to Instacart** sends the checked lines. The person presses it each time; nothing is remembered between sends.
 * The server gets a link back. The page opens it in a new tab and also shows it as a button, in case the browser blocked the tab.
   The link works for 7 days. The app does not keep it.
 * Settings → Account → Activity lists each send with the number of items.
@@ -29,7 +29,7 @@ even if you reopen the sheet.
 Only on **Send to Instacart**, from this server to Instacart:
 
 * the title "Shopping list";
-* for each ticked food: its name (Instacart searches with it), the line the person saw, and its weight in grams when the app
+* for each checked food: its name (Instacart searches with it), the line the person saw, and its weight in grams when the app
   knows it.
 
 Nothing else: no name, user name, account id, targets, dates, diagnosis or the address of this server. The title is plain on

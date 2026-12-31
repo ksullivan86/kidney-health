@@ -257,14 +257,14 @@ decisions from your diabetes care team. The food data comes from the USDA and, i
 Food Facts, which anyone can edit, so check labels and portions. Never delay or under-treat a low
 blood sugar because of a potassium or phosphorus number.
 
-## Licences
+## Licenses
 
 * **Code:** [PolyForm Noncommercial License 1.0.0](LICENSE). You can use, copy, change and share it
   for personal and other noncommercial use, for free. **Commercial use needs the author's written
   permission.**
 * **Handbook text** (`handbook/docs/`, `handbook/includes/`, `handbook/data/`):
   [CC BY-NC-SA 4.0](handbook/LICENSE). Clinics, charities and families may copy, print, translate and
-  adapt it for noncommercial use, with credit and under the same licence.
+  adapt it for noncommercial use, with credit and under the same license.
 * **Food data:** USDA FoodData Central is public domain (CC0 1.0). Open Food Facts data, when turned
   on, is under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/), and the app
   shows the credit with each product.

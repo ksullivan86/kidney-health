@@ -614,7 +614,7 @@ def one_pass(browser: Any, base: str, out: Path, files: dict[str, Path], width: 
         page.wait_for_function("() => window.__cancelled === true", timeout=20000)
         page.evaluate("() => { window.__slow = 0; }")
         check(f"[{tag}] Cancel aborts the read of the {what} (the file stream is cancelled) and returns to the file chooser",
-              page.is_visible("#body-import-file") and "Cancelled. Nothing was read or saved." in page.inner_text("#body-import-status")
+              page.is_visible("#body-import-file") and "Canceled. Nothing was read or saved." in page.inner_text("#body-import-status")
               and not page.is_visible("#body-import-summary"), page.inner_text("#body-import-status"))
         page.wait_for_timeout(300)
         check(f"[{tag}] nothing was sent after Cancel of the {what}", len(watch.writes) == writes_before, str(watch.writes[writes_before:]))

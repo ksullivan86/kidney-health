@@ -14,8 +14,8 @@ they get; the local one can be told to answer with something that is not JSON. T
 * Settings → AI features reads "Runs on your local AI (host); if it is down or its answer fails the app's checks, on the cloud AI (host)." for
   the three features and the plain local line for Ask;
 * the first AI meal ideas request opens the consent sheet, which names both hosts, says the cloud one is used only if the local
-  AI's answer fails the app's checks and has its own tick box; nothing reaches either AI before "Agree and send";
-* with the tick box left off and a local answer that is not JSON, the page shows the local failure and the line "The cloud AI
+  AI's answer fails the app's checks and has its own check box; nothing reaches either AI before "Agree and send";
+* with the check box left off and a local answer that is not JSON, the page shows the local failure and the line "The cloud AI
   (host) was not asked because you have not agreed to send this there.", the cloud AI got **no** request, and "Allow the cloud AI
   (host) as the fallback" opens the sheet for the cloud host alone; after agreeing, the same failure sends one request to the
   cloud AI and the page says "... so the cloud AI (host) answered." with the ideas it returned;
@@ -80,7 +80,7 @@ class FakeAi:
                 body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
                 outer.requests.append(body)
                 text = str(body["messages"][-1]["content"])
-                probe = text.startswith("Reply with the JSON object") or "What colour is this square" in text  # a connection test
+                probe = text.startswith("Reply with the JSON object") or "What color is this square" in text  # a connection test
                 # (the repair turn the app sends after a bad answer is not a "TASK:" either, so it gets the same non-JSON back)
                 content = "I would suggest something light." if outer.broken and not probe else json.dumps(outer.reply(text))
                 self._send({"id": "fake", "object": "chat.completion", "model": body.get("model"),
@@ -100,7 +100,7 @@ class FakeAi:
     def reply(self, text: str) -> dict[str, Any]:
         if text.startswith("Reply with the JSON object"):
             return {"ok": "yes"}
-        if "What colour is this square" in text:
+        if "What color is this square" in text:
             return {"color": "red"}
         if text.startswith("TASK: next_meal"):
             raw = text.split("<data>\n", 1)[1].split("\n</data>", 1)[0]
@@ -193,7 +193,7 @@ def walk(browser: Any, admin: Any, local: FakeAi, cloud: FakeAi, ids: dict[str, 
     check(f"[{tag}] it says the cloud AI is used only if the local answer fails the app's checks",
           "Only if the local AI is down or its answer fails the app's checks, the same request goes a second time to" in sheet
           and "or if its answer fails the app's checks." in sheet, sheet[:600])
-    check(f"[{tag}] it has its own tick box for the cloud AI, off by default",
+    check(f"[{tag}] it has its own check box for the cloud AI, off by default",
           page.locator("#sheet-ai-consent label", has_text=f"Also allow the cloud AI ({cloud_host}) as the fallback").count() == 1
           and not page.is_checked("#sheet-ai-consent input[id^=ai-cloud-fallback]"))
     check(f"[{tag}] nothing was sent to either AI before Agree", not local.task_requests and not cloud.task_requests)
@@ -228,7 +228,7 @@ def walk(browser: Any, admin: Any, local: FakeAi, cloud: FakeAi, ids: dict[str, 
     check(f"[{tag}] the cloud AI got exactly one request and the local AI was asked first",
           len(cloud.task_requests) == 1 and len(local.task_requests) > local_before, f"cloud {len(cloud.task_requests)}")
     card = page.inner_text("#sheet-ai .ai-idea")
-    check(f"[{tag}] the idea card is labelled as the cloud AI's", "AI idea" in card and "checked against your targets" in card, card[:300])
+    check(f"[{tag}] the idea card is labeled as the cloud AI's", "AI idea" in card and "checked against your targets" in card, card[:300])
     check(f"[{tag}] no sideways scroll with the answer", not overflow(page))
     page.screenshot(path=str(out / "shots" / f"cloud-answered-{tag}.png"))
 

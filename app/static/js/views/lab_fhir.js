@@ -95,7 +95,7 @@
       into.append(h('p', { class: 'hint warn' }, `No lab result the app keeps was found. ${opts.emptyHint || 'Choose the files in the clinical-records folder (the ones whose names start with Observation).'} `
         + 'The app keeps potassium, phosphate, albumin, bicarbonate, urine albumin-to-creatinine ratio, creatinine, cystatin C, eGFR and HbA1c.'));
     } else {
-      into.append(h('p', { class: 'hint' }, 'These come from your health system, not from an AI. The new ones are ticked: untick any you do not want. Nothing is saved until you press Save.'));
+      into.append(h('p', { class: 'hint' }, 'These come from your health system, not from an AI. The new ones are checked: uncheck any you do not want. Nothing is saved until you press Save.'));
     }
 
     const listed = rows.slice(0, FL.MAX_SHOWN);

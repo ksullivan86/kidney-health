@@ -65,7 +65,7 @@ database. Each step checks before it changes anything, so a restart in the middl
 ## From v0.27, v0.28, v0.29, v0.30, v0.31, v0.32, v0.33, v0.34, v0.35, v0.36, v0.37, v0.38, v0.39, v0.40, v0.41, v0.42, v0.43, v0.44, v0.47, v0.48, v0.49, v0.50, v0.51, v0.52, v0.53, v0.54, v0.55, v0.56, v0.57, v0.58, v0.59, v0.62, v0.63, v0.64, v0.66, v0.68, v0.69 or v0.70 to v0.71
 
 1. **Back up first.** Schema steps 42 to 68 run at the first start. They add tables and columns. One step also changes what
-   happens to ticked shopping items: clearing them keeps them, off the list, for **Buy again**.
+   happens to checked shopping items: clearing them keeps them, off the list, for **Buy again**.
 2. **Change the tag** to `:0.71` (the shipped Quadlet unit, compose file and Kubernetes base already say `:0.71`) or to a digest
    you verified.
 3. **Nothing new is switched on.** Kitchen Wall stays off until `KITCHEN_ENABLED=true`, and `AI_ROUTE_ALLOW` is optional. If you
@@ -137,7 +137,7 @@ database. Each step checks before it changes anything, so a restart in the middl
 2. **Change the tag** to `:0.21` (the shipped Quadlet unit, compose file and Kubernetes base already say `:0.21`) or to a digest
    you verified.
 3. **Nothing new is switched on.** People choose the server's local or cloud AI only after you set
-   `AI_PERSON_ROUTE_CHOICE_ENABLED` and tick them in Server administration → People.
+   `AI_PERSON_ROUTE_CHOICE_ENABLED` and check them in Server administration → People.
 4. **Coming from 0.19 or older**, also follow the next sections.
 
 ## From v0.19 to v0.20
@@ -304,7 +304,7 @@ the newer sections above. The schema steps of both upgrades run in one start.
 2. **Change the tag** from `:0.4` to `:0.5` (the shipped Quadlet unit, compose file and Kubernetes base already say `:0.5`) or to
    a digest you verified.
 3. **Nothing new is switched on.** Phone shortcuts are off until an admin turns them on, and a token that lets an assistant
-   remember tastes exists only when a person ticks the box for it. The weight and blood pressure card on Today shows for
+   remember tastes exists only when a person checks the box for it. The weight and blood pressure card on Today shows for
    everyone, and nothing it holds leaves the server. The release notes list every new setting.
 4. **Your own Content-Security-Policy?** If a reverse proxy sets it instead of the app, add the Trusted Types policy name
    `kh-pdf` (`trusted-types kh-sw kh-xml kh-pdf`), or choosing a PDF lab report says "This browser cannot read a PDF here". If

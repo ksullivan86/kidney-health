@@ -631,7 +631,7 @@ def plan_days_cases() -> list[tuple[str, dict[str, Any], dict[str, Any]]]:
             rid("Egg, scrambled"), rid("Bread, white"), rid("Rice, white, long-grain, cooked"), rid("Apple, raw, with skin")]),
          days(4)),
         ("DAYS no snack unless asked", base_input(), days(3, snack=False)),
-        ("DAYS the snack added to the ticked meals", base_input(day=[], history=[]), days(2, meals=["dinner"], snack=True)),
+        ("DAYS the snack added to the checked meals", base_input(day=[], history=[]), days(2, meals=["dinner"], snack=True)),
         ("DAYS the first day's past meals are skipped, the low treatment stays",
          base_input(day=[entry(1, 10, "breakfast", purpose="hypo")], history=[]),
          days(3, skip_first_day=["breakfast", "lunch"], snack=False)),

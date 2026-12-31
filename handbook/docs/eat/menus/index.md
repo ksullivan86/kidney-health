@@ -54,7 +54,7 @@ numbers, see the [recipes](../recipes/index.md).
   peritoneal dialysis, food energy reduced for the calories in the dialysis fluid.
 - Stages 1–2 and after a transplant: protein 0.8–1.0 g/kg (56–70 g), sodium under 2,000 mg, and no
   potassium or phosphorus ceiling, because those are limited only when blood tests run high
-  ([KDIGO 2024][K24]). The stage 1–2 week also has at least 14 g of fibre per 1,000 kcal
+  ([KDIGO 2024][K24]). The stage 1–2 week also has at least 14 g of fiber per 1,000 kcal
   ([ADA 2026 §5][A26-5]). The transplant week follows KDIGO's advice of a healthy diet
   ([KDIGO 2009][K09TX]), leaves out grapefruit and its relatives ([FDA][FDAgrapefruit]) and cooks every
   meat, fish and egg to a safe temperature ([FoodSafety.gov][FSTEMPS]).
@@ -98,7 +98,7 @@ Day 1 of the [stage 3 menu](g3.md) is built from it.
     | **Evening snack** (~14 g) | Peaches canned in juice, ½ cup | **14** | **1** | **159** | **21** | **5** |
     | **DAY** | | **179 g** | **64 g** | **1,620 mg** | **711 mg** | **903 mg** |
 
-    Also: fibre about 17 g, energy about 1,470 kcal, phosphorus almost entirely natural (no additives).
+    Also: fiber about 17 g, energy about 1,470 kcal, phosphorus almost entirely natural (no additives).
 
 What to notice ([KDOQI 2020][Q20]; [KDIGO 2022][K22]; [AKF][DG19a]):
 
@@ -115,7 +115,7 @@ What to notice ([KDOQI 2020][Q20]; [KDIGO 2022][K22]; [AKF][DG19a]):
 - To fit a smaller person, shrink the meat (1 oz turkey, 1½ oz chicken): about 9 g protein and 65 mg
   phosphorus less.
 - If blood potassium is normal and the dietitian agrees, oatmeal instead of Cream of Wheat (about
-  +125 mg potassium, +140 mg phosphorus and +2.7 g fibre per cup) is a fair trade for glucose
+  +125 mg potassium, +140 mg phosphorus and +2.7 g fiber per cup) is a fair trade for glucose
   control; the log makes the cost visible.
 - **On dialysis that day would be wrong:** protein must rise to 1.0–1.2 g/kg (75–95 g for 75–80 kg),
   fluid is limited (coffee, soda and canned-fruit juice all count), and the unit's labs set potassium

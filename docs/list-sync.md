@@ -19,8 +19,8 @@ handbook: **Planning, menus and shopping**.
 * **Test** checks the address and the key and lists the person's shopping lists. With one list, it is chosen; with more, the
   person picks one.
 * **Plan → Shopping list → Send to Grocy** (or KitchenOwl, Mealie) first shows the exact lines that would be sent, one per food,
-  in the same words as **Share list**: "Rice, white, cooked: 3 servings of 1/2 cup (79 g)". Foods already ticked on this phone
-  start unticked. **Send** adds each ticked line as one item.
+  in the same words as **Share list**: "Rice, white, cooked: 3 servings of 1/2 cup (79 g)". Foods already checked on this phone
+  start unchecked. **Send** adds each checked line as one item.
 * The app does not remember what was sent before. The sheet says when the list was last sent and how many items; sending again
   adds them again (KitchenOwl itself skips an item already on its list).
 * **Remove** forgets the address and the key. Nothing is changed in the list app.

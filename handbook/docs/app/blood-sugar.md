@@ -22,9 +22,9 @@ you press **Save**.
 The **Blood sugar** card on **Today** shows the day's readings. It only appears if your profile says you have diabetes or once you
 have saved a reading, so it stays out of the way for everyone else.
 
-## What the colours mean
+## What the colors mean
 
-Each reading shows the range it is in, in words and in colour. The ranges are the usual targets for people with diabetes
+Each reading shows the range it is in, in words and in color. The ranges are the usual targets for people with diabetes
 ([time in range consensus][TIR19]; [ADA 2026 §6][A26-6]):
 
 | Words | mg/dL | mmol/L |

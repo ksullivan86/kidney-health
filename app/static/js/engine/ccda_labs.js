@@ -373,7 +373,7 @@
       if (counts.tooBig) fileParts.push(`${n(counts.tooBig, 'file')} over 5 MB`);
       if (counts.tooComplex) fileParts.push(`${n(counts.tooComplex, 'file')} too complex to read`);
       if (counts.unreadable) fileParts.push(`${n(counts.unreadable, 'file')} that could not be read`);
-      out.summary = col.summarize({ wrongStatus: 'not completed (pending, cancelled or on hold)', fileParts });
+      out.summary = col.summarize({ wrongStatus: 'not completed (pending, canceled or on hold)', fileParts });
       return out;
     }
 

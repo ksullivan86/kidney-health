@@ -74,7 +74,7 @@ def _check_frame(payload: bytes | memoryview) -> tuple[int, int]:
     if precision != 8:
         raise _bad("unsupported", "Only 8-bit JPEG photos are accepted.")
     if components not in (1, 3) or len(payload) < 6 + 3 * components:
-        raise _bad("unsupported", "Only greyscale or colour (YCbCr) JPEG photos are accepted.")
+        raise _bad("unsupported", "Only grayscale or color (YCbCr) JPEG photos are accepted.")
     if height == 0 or width == 0:
         raise _bad("dimensions", "The photo does not say how big it is.")
     if not (MIN_SIDE <= width <= MAX_SIDE and MIN_SIDE <= height <= MAX_SIDE):

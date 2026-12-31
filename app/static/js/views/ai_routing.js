@@ -83,7 +83,7 @@
     wrap.append(h('h3', { class: 'settings-subtitle' }, 'Which AI does each feature use?'));
     wrap.append(h('p', { class: 'hint' },
       'A local AI runs on your own network (for example Ollama on a home computer): what a feature sends never leaves it. '
-      + 'A cloud AI is a company\'s service outside your network. Tick the AIs each feature may use. Untick both to switch it off. '
+      + 'A cloud AI is a company\'s service outside your network. Check the AIs each feature may use. Uncheck both to switch it off. '
       + 'Lab report photos can only be local or off: a report shows your name and date of birth, which cannot be removed from a photo.'));
     if (data.as_before) {
       wrap.append(note('caution', h('p', {},
@@ -196,8 +196,8 @@
     const how = h('details', { class: 'ai-route-how' }, h('summary', {}, 'How this works'));
     wrap.append(how);
     how.append(h('p', { class: 'hint ai-route-rule' }, h('b', {}, 'Auto uses: '),
-      'what a feature uses for people who have not picked an AI. Anyone can pick another ticked AI in Settings → AI features, '
-      + 'and is told what goes to the cloud before anything is sent. Untick Cloud AI to keep a feature off the cloud for everyone.'));
+      'what a feature uses for people who have not picked an AI. Anyone can pick another checked AI in Settings → AI features, '
+      + 'and is told what goes to the cloud before anything is sent. Uncheck Cloud AI to keep a feature off the cloud for everyone.'));
     if (data.features.some((f) => (f.allowed || []).includes(FALLBACK))) {
       how.append(h('p', { class: 'hint ai-route-rule' }, h('b', {}, 'Local, then cloud: '), FALLBACK_RULE,
         ' Only people who agreed to send that to the cloud host are affected. Ask moves to the cloud AI only when the local AI is'

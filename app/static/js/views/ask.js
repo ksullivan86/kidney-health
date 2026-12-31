@@ -476,7 +476,7 @@
       }
     }));
     all.push(button('Cancel', 'secondary', () => {
-      entry.text = 'Not saved: the person cancelled.';
+      entry.text = 'Not saved: the person canceled.';
       swap(box, h('p', { class: 'hint ask-save-note', role: 'status' }, 'Not saved.'));
     }));
     box.append(message, h('div', { class: 'ask-save-actions' }, ...all));
@@ -522,7 +522,7 @@
       all.push(button('Save recipe', 'primary', (b) => run(b, null)));
     }
     all.push(button('Cancel', 'secondary', () => {
-      entry.text = 'Not saved: the person cancelled.';
+      entry.text = 'Not saved: the person canceled.';
       swap(box, h('p', { class: 'hint ask-save-note', role: 'status' }, 'Not saved.'));
     }));
     row.append(...all);
@@ -809,7 +809,7 @@
       }
     });
     const cancel = button('Cancel', 'secondary', () => {
-      entry.text = 'Not remembered: the person cancelled.';
+      entry.text = 'Not remembered: the person canceled.';
       swap(box, h('p', { class: 'hint ask-save-note', role: 'status' }, 'Not remembered.'));
     });
     all.push(remember, cancel);
@@ -871,7 +871,7 @@
       }
     });
     const cancel = button('Cancel', 'secondary', () => {
-      entry.text = 'Not sent: the person cancelled.';
+      entry.text = 'Not sent: the person canceled.';
       swap(box, h('p', { class: 'hint ask-save-note', role: 'status' }, 'Not sent.'));
     });
     all.push(send, cancel);
@@ -915,7 +915,7 @@
       swap(box, entrySavedCard(card, entry));
     });
     const cancel = button('Cancel', 'secondary', () => {
-      entry.text = 'Nothing changed: the person cancelled.';
+      entry.text = 'Nothing changed: the person canceled.';
       swap(box, h('p', { class: 'hint ask-save-note', role: 'status' }, 'Nothing was changed.'));
     });
     all.push(change, cancel);
@@ -953,7 +953,7 @@
     const box = h('section', { class: 'ask-save ask-pending ask-list', 'aria-label': 'Add to a list?' });
     const n = ++listCards;
     box.append(h('h3', {}, 'Add these to a shopping list?'));
-    box.append(h('p', { class: 'hint ask-save-meta' }, 'Nothing is on the list yet. Change or untick anything you do not want, then press Add.'));
+    box.append(h('p', { class: 'hint ask-save-meta' }, 'Nothing is on the list yet. Change or uncheck anything you do not want, then press Add.'));
     const select = h('select', { id: `ask-list-pick-${n}` });
     box.append(h('div', { class: 'field' }, h('label', { for: select.id }, 'List'), select));
     const rows = [];
@@ -986,8 +986,8 @@
     const add = button('Add', 'primary', async () => {
       clear(message);
       const picked = rows.filter((r) => r.keep.checked).map((r) => ({ name: r.name.value.trim(), amount: r.amount.value.trim() }));
-      if (!picked.length) { message.textContent = 'Tick at least one item, or press Cancel.'; return; }
-      if (picked.some((p) => !p.name)) { message.textContent = 'Give each ticked item a name.'; return; }
+      if (!picked.length) { message.textContent = 'Check at least one item, or press Cancel.'; return; }
+      if (picked.some((p) => !p.name)) { message.textContent = 'Give each checked item a name.'; return; }
       if (!select.value) { message.textContent = 'Pick a list.'; return; }
       for (const b of all) b.disabled = true;
       const done = { listId: null, listName: '', madeList: false, rows: [] };
@@ -1021,7 +1021,7 @@
       swap(box, listSavedCard(done, entry));
     });
     const cancel = button('Cancel', 'secondary', () => {
-      entry.text = 'Nothing added to a list: the person cancelled.';
+      entry.text = 'Nothing added to a list: the person canceled.';
       swap(box, h('p', { class: 'hint ask-save-note', role: 'status' }, 'Nothing was added.'));
     });
     all.push(add, cancel);

@@ -36,7 +36,7 @@ can be shared by your admin or added by you ([design note 07][NOTE07]).
 | **Reminders** (when your admin turns them on, and always in the iPhone app) | turn on notifications on this phone or computer, reminders to log a meal, plan tomorrow or log your weight, **Send a test**, and the devices that get them, which the iPhone app does not list ([below](#reminders)) |
 | **This device** | installed or not, "Offline ready", storage used, entries waiting to sync with **Sync now**, **Retry** and **Discard**, **Clear offline data on this device** ([Install the app](install.md)) |
 | **Admin** (admins only) | a button that opens **Server administration** (below) |
-| **About & privacy** | what is stored, who can see it, disclaimers, **Learn** (this handbook), data sources and licences ([Privacy and your data](privacy.md)) |
+| **About & privacy** | what is stored, who can see it, disclaimers, **Learn** (this handbook), data sources and licenses ([Privacy and your data](privacy.md)) |
 
 **Bigger text.** The app has no text size setting of its own. It follows the text size you choose in your browser's settings,
 and zoom works too. At twice the normal size, the screens still fit without scrolling sideways. When the words under the
@@ -46,7 +46,7 @@ tabs at the bottom do not fit, the tabs show only their icons, and a screen read
 
 Press the speech-bubble button at the top of any screen, or **Report a problem or suggest something** at the top of Settings.
 
-* **Something is wrong**: say what you were trying to do and what happened. Tick **This looked wrong or unsafe** if anything
+* **Something is wrong**: say what you were trying to do and what happened. Check **This looked wrong or unsafe** if anything
   blocked or warned against treating a low, or if the AI gave an insulin or medicine dose.
 * **I have an idea**: give it a short title and say what it would help you do.
 
@@ -276,7 +276,7 @@ Nothing in the app warns against treating a low.
 
 To add someone:
 
-1. **Settings → Care team → Add someone**. Type their user name on this server, pick a role, tick what they can see and pick
+1. **Settings → Care team → Add someone**. Type their user name on this server, pick a role, check what they can see and pick
    how long: until you stop it, a week, 30 days, 90 days or a year. Tap **Send invite**. The app may ask for your password again.
 2. They see your invite in their own **Settings → Care team** and tap **Accept** or **Decline**. Nothing changes until they do.
    Your invite waits 7 days under **Waiting for an answer**, where you can cancel it.
@@ -320,10 +320,10 @@ your Care team** in Settings → Care team and on Visit prep.
 - Only you and the writer see a note. Other people on your Care team do not, and neither does the AI.
 - While someone may write notes, your activity shows each part they looked at, once an hour.
 
-**Hear about new notes.** Under **Tell me about new notes** in Settings → Care team, tick email, notifications or both. Both start
-off, and a tick shows only when your server can send that way. You get at most one of each a day. It says that you have a new note
+**Hear about new notes.** Under **Tell me about new notes** in Settings → Care team, check email, notifications or both. Both start
+off, and a checkbox shows only when your server can send that way. You get at most one of each a day. It says that you have a new note
 and nothing else: no name and nothing about your health. Email goes to the address you confirmed under
-[Email for password resets](#email). If you write notes for someone, the same ticks tell you about their replies.
+[Email for password resets](#email). If you write notes for someone, the same checks tell you about their replies.
 
 **In the iPhone app.** A Care team lives on a server, so the iPhone app shows yours only when it is paired with your server by a
 token **both ways** ([The iPhone app](install.md#with-a-token-both-ways)). Then Today shows new notes, the Plan tab shows
@@ -342,7 +342,7 @@ your own plan is never mixed with theirs. What you see follows what they allow:
   **Planned** or **Eaten**.
 - If you may plan: change an amount and tap **Save**, or **Remove** a planned food. **Plan several days** makes a plan that
   follows their targets; look it over, then tap **Add to plan**. **Clear planned days** takes planned food off; eaten food
-  and a planned low treatment always stay. Their **shopping list** works like yours; ticks stay on your device.
+  and a planned low treatment always stay. Their **shopping list** works like yours; checks stay on your device.
 - If you may log food: **Mark eaten** on a planned food, and change or remove eaten food you added.
 - If you may use their saved meals: each one has **Add to plan** and **Add as eaten**, and **Plan several days** can use them.
   You never change their saved meals.
@@ -361,13 +361,13 @@ clinic's record: keep your own record as your clinic requires.
 
 When your admin turns this on, **Settings → Outside AI apps** makes personal **tokens** for a chat
 assistant you connect. A token lets that assistant read your own food log and targets; it cannot change
-anything, and it never sees anyone else's data, unless you tick **Can also save food and recipes** when you make
+anything, and it never sees anyone else's data, unless you check **Can also save food and recipes** when you make
 it. Then the assistant can also add food to your log and save recipes as saved meals (it still cannot edit or
 delete anything). The box is off by default, and a token's choice cannot be changed later: make a new token. The
 list says **Read only**, **Read and save**, **Read and tastes** or **Read, save and tastes** for each token, and your
 activity lists what an assistant saved.
 
-A second box, **Also let it remember tastes (likes and dislikes)**, is separate and also off by default. Ticked, the
+A second box, **Also let it remember tastes (likes and dislikes)**, is separate and also off by default. Checked, the
 assistant can remember that you like a food or a kind of food, want it less often or do not want it, or forget one of
 these, after it asks you. It cannot do anything else with that box, and it never changes **Treating a low**. Each
 change is listed in your activity, and a food it set shows in **Settings → Meal guidance → Your food preferences** as

@@ -852,8 +852,8 @@ def labs_notice(host: str) -> list[str]:
         "The report may show your name, date of birth and record numbers, and the app cannot remove them from a photo. "
         "Crop the photo to the results table if you can.",
         "The photo is not kept: the server does not store or log it, and the AI activity list holds only a fingerprint of it.",
-        "The AI only copies what is printed. Every row starts unticked, and nothing is saved until you check it against the "
-        "report, tick it and press Save.",
+        "The AI only copies what is printed. Every row starts unchecked, and nothing is saved until you compare it with the "
+        "report, check its box and press Save.",
     ]
 
 

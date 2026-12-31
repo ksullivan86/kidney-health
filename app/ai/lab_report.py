@@ -35,7 +35,7 @@ from . import schemas
 
 MAX_PRINTED_DATE = 40  # the printed date shown beside the date field
 DROPPED_KEYS: tuple[str, ...] = ("unknown_analyte", "unknown_unit", "out_of_range")
-NOTICE = "Read by AI from your photo. Check each value against the report before you tick it."
+NOTICE = "Read by AI from your photo. Compare each value with the report before you check its box."
 NOT_A_REPORT = "This does not look like a lab report."
 UNREADABLE = "The report could not be read; try a sharper photo with less glare, cropped to the results table."
 NO_RESULTS = "No result the app knows was found in this photo."
@@ -136,7 +136,7 @@ def dropped_notes(dropped: Mapping[str, int]) -> list[str]:
     out = []
     n = dropped.get("unknown_analyte", 0)
     if n:
-        out.append(f"{plural(n, 'line was', 'lines were')} not recognised: it is not one of the tests this app keeps.")
+        out.append(f"{plural(n, 'line was', 'lines were')} not recognized: it is not one of the tests this app keeps.")
     n = dropped.get("unknown_unit", 0)
     if n:
         out.append(f"{plural(n, 'line was', 'lines were')} left out because its unit is not one the app knows for that test.")
@@ -203,7 +203,7 @@ def judge(answer: schemas.LabReportAnswer, *, date_notes: Mapping[str, str] = DA
 # --------------------------------------------------------------------------- #
 
 MAX_TEXT_CHARS = 20_000  # one page's text, as the browser sends it
-TEXT_NOTICE = "Read by AI from the text of your PDF. Check each value against the report before you tick it."
+TEXT_NOTICE = "Read by AI from the text of your PDF. Compare each value with the report before you check its box."
 TEXT_UNREADABLE = "The text of this page could not be read as a lab report. Try reading it as a picture."
 TEXT_NO_RESULTS = "No result the app knows was found in this page's text."
 TEXT_DATE_PROBLEMS: Mapping[str, str] = {key: text.replace("from the photo", "from the page's text") for key, text in DATE_PROBLEMS.items()}

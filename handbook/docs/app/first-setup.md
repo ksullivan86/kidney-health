@@ -53,7 +53,7 @@ Open **Profile** and enter:
 | Field | What to enter | Tip |
 |---|---|---|
 | Weight | Your weight today, in pounds. On dialysis, your **dry (target) weight** after a session | to type kilograms instead, change **Unit for weight** in Settings → Weight and blood pressure. The app saves the weight in kilograms either way |
-| Height | Your height in feet and inches | to type centimetres instead, choose **Units for height** in Settings → Preferences. The app saves the height in centimetres either way |
+| Height | Your height in feet and inches | to type centimeters instead, choose **Units for height** in Settings → Preferences. The app saves the height in centimeters either way |
 | CKD stage | 1, 2, 3a, 3b, 4 or 5, from your nephrologist | after a transplant, the stage of the new kidney. A new account shows **Not chosen yet**; until you pick, the app uses stage 3b |
 | Dialysis | None, Hemodialysis or Peritoneal | |
 | Dialysis days | The weekdays of your hemodialysis sessions | lets the app total potassium, sodium and fluid between sessions ([Dialysis days](../eat/dialysis-days.md)) |
@@ -128,7 +128,7 @@ suggestion, the app shows **Review suggested targets**. It never changes your sa
     the first 12 weeks after a kidney transplant. Your nephrologist, transplant team or a specialist
     dietitian sets your numbers then
     ([Sex, fertility and pregnancy](../living/sex-fertility-pregnancy.md);
-    [After a transplant](../stages/after-transplant.md)). Tick **Pregnant or breastfeeding**, add your
+    [After a transplant](../stages/after-transplant.md)). Check **Pregnant or breastfeeding**, add your
     birth month, or add your transplant date in your profile: the app then shows why it does not suggest
     targets and fills in no numbers. Type in your team's numbers instead ([design note 05][NOTE05]).
 
@@ -136,7 +136,7 @@ suggestion, the app shows **Review suggested targets**. It never changes your sa
 
 - [ ] Fill in weight, height, stage, dialysis and diabetes, then **Save profile**.
 - [ ] Copy in your team's targets, or use **Suggest targets** and save.
-- [ ] On hemodialysis, tick your dialysis days and enter your fluid allowance in mL
+- [ ] On hemodialysis, check your dialysis days and enter your fluid allowance in mL
       (1 cup = 240 mL; 32 oz is about 950 mL). Enter the weight-gain limit your team gives you in
       **Settings → Weight and blood pressure** ([Weight and blood pressure](weight-and-blood-pressure.md);
       [Fluid](../eat/fluid.md)).
@@ -173,7 +173,7 @@ suggestion, the app shows **Review suggested targets**. It never changes your sa
 
 ## Sources
 
-- [Design note 05: personalised targets][NOTE05] (fact-checked 2026-10-05): which factors change which target.
+- [Design note 05: personalized targets][NOTE05] (fact-checked 2026-10-05): which factors change which target.
 - [Design note 07: accounts][NOTE07]; [NIST SP 800-63B-4][NIST-63B4]: password rules.
 - [Project architecture contract][ARCH]: profile fields and "Suggest targets".
 - [KDOQI 2020 nutrition guideline][Q20]; [KDIGO 2024 CKD guideline][K24]; [ADA Standards of Care 2026, section 11][A26-11]

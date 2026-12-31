@@ -352,7 +352,7 @@ const ok = (fn, label) => { checks += 1; try { fn(); } catch (e) { e.message = `
     'kept: the written values; a date not in the text is dropped');
   ok(() => deep(res.dropped, { unknown_analyte: 1, unknown_unit: 0, out_of_range: 0, not_in_text: 1, malformed: 1 }), 'dropped counts');
   ok(() => assert.equal(res.dropped_notes.length, 3), 'and a note for each');
-  ok(() => assert.match(res.notice, /Check each value against the report/), 'the server\'s notice');
+  ok(() => assert.match(res.notice, /Compare each value with the report/), 'the server\'s notice');
   ok(() => deep([res.page, res.feature, res.audit_id], [2, 'read_lab_report_text', null]));
   ok(() => assert.equal(res.demo, undefined), 'not the demo\'s example');
   next = { ok: true, answer: { status: 'not_a_lab_report', rows: [] } };

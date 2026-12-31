@@ -447,7 +447,7 @@
     return { push, finish, chars: () => chars };
   }
 
-  const abortError = () => Object.assign(new Error('The import was cancelled.'), { name: 'AbortError' });
+  const abortError = () => Object.assign(new Error('The import was canceled.'), { name: 'AbortError' });
 
   /* scan(source, opts) -> Promise of the result described in the header.
      source: a ReadableStream of strings (file.stream().pipeThrough(new TextDecoderStream())), an async iterable of strings, an array of

@@ -29,7 +29,7 @@ struct KeysView: View {
                 Text(pairing.hasToken && pairing.tokenKind == .bothWays
                      ? "Using your server's food services while it can be reached. The keys below are used only when it cannot be."
                      : "Using this iPhone's keys.")
-                Text("The app's own food list works with nothing turned on. These services find more foods. Each one is off until you turn it on, and sends only the words you type or the barcode you scan, never anything about you. Foods you look up are saved, so they work offline afterwards.")
+                Text("The app's own food list works with nothing turned on. These services find more foods. Each one is off until you turn it on, and sends only the words you type or the barcode you scan, never anything about you. Foods you look up are saved, so they work offline afterward.")
             }
 
             Section {

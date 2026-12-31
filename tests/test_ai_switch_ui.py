@@ -25,7 +25,7 @@ def test_each_ai_is_a_tick_of_its_own_and_any_mix_can_be_picked():
         assert label in code
     assert "h('input', { type: 'checkbox', id, value: key, checked: ticked.has(key) })" in code
     assert "type: 'radio'" not in code and "'Auto'" not in code
-    assert "if (!next.size) { input.checked = true; toast('Keep at least one AI ticked.', 'info'); return; }" in code
+    assert "if (!next.size) { input.checked = true; toast('Keep at least one AI checked.', 'info'); return; }" in code
     assert "body[f.feature] = may.length === 2 ? 'local_then_cloud' : may.length ? may[0] : 'default';" in code
     assert "return rc && rc.local && rc.cloud ? ['local', 'cloud'] : [];" in code  # the web app
     assert "api.routeChoice(body)" in code
@@ -54,8 +54,8 @@ def test_the_iphone_app_adds_this_device_as_a_tick():
 
 
 def test_every_ai_feature_has_its_own_ticks():
-    """Owner, 2026-12-21: "AI meal ideas has no AI toggle" and "why not AI assistant?". Every AI screen has the ticks for its own
-    feature, Ask in the iPhone app too, and Settings lists each feature with its own ticks under the ones that set them all."""
+    """Owner, 2026-12-21: "AI meal ideas has no AI toggle" and "why not AI assistant?". Every AI screen has the checks for its own
+    feature, Ask in the iPhone app too, and Settings lists each feature with its own checks under the ones that set them all."""
     for feature in ("describe", "photos", "meal_ideas", "recipes"):
         assert f"aiSwitch('{feature}')" in AI, feature
     assert "wrap.append(mountSwitch(box));" in AI  # Settings → AI features, at the top
@@ -141,7 +141,7 @@ def test_try_another_ai_reads_the_same_photo_and_keeps_each_answer():
 
 def test_the_ticks_say_the_order_and_which_features_the_admin_keeps_off_an_ai():
     """Owner, 2026-12-20: "not sure what auto is doing there". The ticks say in words which AI is asked first, and a feature the
-    admin keeps off a ticked AI is named. Per feature, an AI the admin does not allow is not ticked."""
+    admin keeps off a ticked AI is named. Per feature, an AI the admin does not allow is not checked."""
     code = _switch_code()
     assert "return `${order[0]} first, then ${order.slice(1).join(', then ')} when it can't answer.`;" in code
     assert "Your admin keeps ${kept.map((f) => f.label).join(', ')} off some of these." in code
@@ -168,7 +168,7 @@ def test_settings_turns_each_ai_on_and_a_screen_picks_among_them_for_here_only()
 
 
 def test_a_photo_answer_is_filed_under_the_ai_that_gave_it():
-    """Owner, 2026-12-25: "i am not seeing separate local and cloud options". The four mixes of ticks, on the phone and the web."""
+    """Owner, 2026-12-25: "i am not seeing separate local and cloud options". The four mixes of checks, on the phone and the web."""
     out = subprocess.run(["node", str(ROOT / "tests/js/photo_ai_names.mjs")], capture_output=True, text=True, timeout=60)
     assert out.returncode == 0, out.stderr
     flow = AI[AI.index("function photoFlow("):AI.index("const LABEL_FIELDS")]

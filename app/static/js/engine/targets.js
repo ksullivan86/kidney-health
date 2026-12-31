@@ -55,7 +55,7 @@
     'W-1': rule('KDOQI 2020 1.1.6', 'OPINION', URL_KDOQI_2020),
     'W-2': rule('KDOQI 2020 1.1.6', 'OPINION', URL_KDOQI_2020),
     'W-3': rule('KDOQI 2020 Table 5 (adjusted body weight, Karkeck)', '– (not validated in CKD)', URL_KDOQI_2020, 'using it above BMI 25'),
-    'W-4': rule('KDOQI 2020 Table 5 (KDOQI 2000 adjusted oedema-free body weight)', '–', URL_KDOQI_2020, 'using it below BMI 18.5'),
+    'W-4': rule('KDOQI 2020 Table 5 (KDOQI 2000 adjusted edema-free body weight)', '–', URL_KDOQI_2020, 'using it below BMI 18.5'),
     'N-1': rule('GLIM 2019; ISRNM 2008; KDIGO 2024 PP 3.3.1.5', 'consensus / PP', URL_GLIM_2019, 'used as a risk flag, not a diagnosis'),
     'E-1': rule('NASEM 2023 DRI Energy Table S-1; KDOQI 2020 3.1.1', 'DRI; 1C (range)', URL_NASEM_2023_ENERGY, 'combining the energy equation with the kidney range'),
     'E-2': rule('KDOQI 2020 3.1.1', '1C (range)', URL_KDOQI_2020, '30 kcal/kg, the middle of the range'),

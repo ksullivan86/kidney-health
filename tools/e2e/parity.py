@@ -1202,7 +1202,7 @@ class Harness:
             self.rec.compare_resp(S, f"GET /api/body/{kind} over the whole script ({len(rs.get('body', {}).get(key, []))} rows)", rs, rm)
 
     def section11(self) -> None:
-        """Personalised targets and labs (note 05; ARCHITECTURE.md "M2 API: targets and labs")."""
+        """Personalized targets and labs (note 05; ARCHITECTURE.md "M2 API: targets and labs")."""
         today = date.today()
         T = today.isoformat()
         ago = lambda n: (today - timedelta(days=n)).isoformat()  # noqa: E731

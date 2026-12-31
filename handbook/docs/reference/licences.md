@@ -1,6 +1,6 @@
 ---
-title: Licences
-description: The licence of the handbook text and code, the licences of the software and icons the site is built with, and how to credit the handbook.
+title: Licenses
+description: The license of the handbook text and code, the licenses of the software and icons the site is built with, and how to credit the handbook.
 slug: licences
 audience: [patient, caregiver, clinician, app-user, self-hoster]
 applies_to: [all]
@@ -11,24 +11,24 @@ last_checked: 2026-10-06
 sources: [CCBYNCSA, MATERIAL, MKDOCS, FDC, NIDDK-copyright]
 ---
 
-# Licences
+# Licenses
 
 ## This handbook and the app
 
-| What | Licence |
+| What | License |
 |---|---|
-| Handbook text (`handbook/docs`, `handbook/includes`, `handbook/data`) | CC BY-NC-SA 4.0 ([licence][CCBYNCSA]; full text in `handbook/LICENSE`) |
+| Handbook text (`handbook/docs`, `handbook/includes`, `handbook/data`) | CC BY-NC-SA 4.0 ([license][CCBYNCSA]; full text in `handbook/LICENSE`) |
 | The app, scripts, tests and the handbook's build configuration and theme overrides | PolyForm Noncommercial 1.0.0 (`LICENSE` at the repository root) |
 | Food values (USDA FoodData Central, SR Legacy) | public domain ([USDA][FDC]) |
 | NIDDK health information | mostly public domain; no NIH or NIDDK logos ([NIDDK][NIDDK-copyright]) |
-| Guidelines and patient pages we cite | their own licences, listed for each source on the [sources page](sources.md). We cite and paraphrase, and quote at most one sentence |
+| Guidelines and patient pages we cite | their own licenses, listed for each source on the [sources page](sources.md). We cite and paraphrase, and quote at most one sentence |
 
 ## Software and files that ship with the site
 
 The site is built with MkDocs and the Material for MkDocs theme. Only the files below reach your
 browser; MkDocs itself runs only when the site is built.
 
-| What | Licence | Where the notice is |
+| What | License | Where the notice is |
 |---|---|---|
 | Material for MkDocs theme (styles, scripts, templates) | MIT ([Material for MkDocs][MATERIAL]) | [material-LICENSE.txt](../assets/licences/material-LICENSE.txt) |
 | clipboard.js and escape-html, inside the theme's script bundle | MIT | notices kept in the bundled file |
@@ -42,13 +42,13 @@ Public License 1.1, [source](https://github.com/MihaiValentin/lunr-languages)), 
 Japanese (BSD, by Taku Kudo) and wordcut for Thai (GNU LGPL 3.0,
 [source](https://github.com/veer66/wordcut)). This site searches in English only and never loads them, so
 the copy inside the app and the public copy on GitHub Pages leave those files out. A copy you build
-yourself with MkDocs still has them, unmodified and with their licence notices.
+yourself with MkDocs still has them, unmodified and with their license notices.
 
 ## How to credit this handbook
 
 You may copy, print, share and adapt the handbook text for **non-commercial** use, as long as you give
-credit and share your changes under the same licence ([CC BY-NC-SA 4.0][CCBYNCSA]). A good credit
-names the title, the authors, the source and the licence, and says what you changed. For example:
+credit and share your changes under the same license ([CC BY-NC-SA 4.0][CCBYNCSA]). A good credit
+names the title, the authors, the source and the license, and says what you changed. For example:
 
 > "Get help now" from the Kidney Health Handbook, by the kidney-health project contributors,
 > <https://github.com/ksullivan86/kidney-health>, licensed CC BY-NC-SA 4.0. Shortened and printed by
@@ -60,11 +60,11 @@ When you print a page:
 - keep the source list, so readers can check every number;
 - do not add your own doses or targets to the handbook text. Put them on the
   [wallet cards](wallet-card.md), which are made for that;
-- if you are not sure whether your use counts as non-commercial, read the licence deed and ask the
+- if you are not sure whether your use counts as non-commercial, read the license deed and ask the
   project before you go ahead.
 
 Logos and text from other organizations (KDIGO, ADA, NKF, AKF and others) are **not** covered by our
-licence. They stay with their owners; we only link to them.
+license. They stay with their owners; we only link to them.
 
 ## Sources
 

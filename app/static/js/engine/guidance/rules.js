@@ -584,7 +584,7 @@
     ['PLAN_RECENT_FOOD_PENALTY', 'Score cost per earlier day of the same plan a food is on (the weight of a food eaten the day before)'],
     ['UNKNOWN_PENALTY', 'Score cost of each unknown potassium, phosphorus or sodium value (unknown is never 0, note 03)'],
     ['FREE_FOOD_CARBS_G', "A food with at most this many carbs is free once the meal's carbs are done"],
-    ['HIGH_GI_PENALTY_MIN_CARBS_G', 'High-glycaemic foods cost a point from one carb choice'],
+    ['HIGH_GI_PENALTY_MIN_CARBS_G', 'High-glycemic foods cost a point from one carb choice'],
     ['FILLS_CARBS_MIN_G', '"Brings the meal to … carbs" needs at least one carb choice'],
     ['LOW_K_REASON_MG', '"Low in potassium" at or below this portion amount'],
     ['LOW_P_REASON_MG', '"Low in phosphorus" at or below this portion amount'],

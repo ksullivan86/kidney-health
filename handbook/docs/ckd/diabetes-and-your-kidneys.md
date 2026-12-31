@@ -185,7 +185,7 @@ when the cause is unclear, or when albumin rises or eGFR falls quickly (recommen
 - [ADA Standards of Care 2026, section 11][A26-11]: recommendations 11.1a, 11.5, 11.12a–b; signs of
   other causes. [Section 6][A26-6]: CGM goals; SGLT2 inhibitors and DKA in type 1 diabetes.
 - [International consensus on time in range][TIR19]: standard and older or high-risk targets.
-- [MHRA: dapagliflozin no longer authorised for type 1 diabetes][MHRA-DAPA].
+- [MHRA: dapagliflozin no longer authorized for type 1 diabetes][MHRA-DAPA].
 - [Kerendia (finerenone) prescribing information, revised 9/2026][KER]; [FINE-ONE trial][F1].
 - [2024 hyperglycemic crises consensus][HC24]: DKA definition.
 - [NIDDK: diabetic kidney disease][NIDDK-DKD].

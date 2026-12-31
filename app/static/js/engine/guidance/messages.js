@@ -258,7 +258,7 @@
           + 'protein does not raise it.',
         'If someone cannot swallow safely, do not give food or drink: use their emergency glucagon if they '
           + 'have it and call your emergency number.',
-        'Log the treatment afterwards and tick "Used to treat a low". It counts toward potassium, but never '
+        'Log the treatment afterward and check "Used to treat a low". It counts toward potassium, but never '
           + 'toward your meal carbs.',
       ],
       handbook: 'treating-a-low',
@@ -308,7 +308,7 @@
       + 'ingredient list) are almost fully absorbed, so foods without them help most.'),
     tip('hidden_sodium', 'sodium_caution', 'sodium',
       "Sodium is at {pct} % of today's limit. Most sodium comes from packaged and restaurant food, not the salt "
-      + 'shaker; herbs, spices, lemon and vinegar add flavour without it.'),
+      + 'shaker; herbs, spices, lemon and vinegar add flavor without it.'),
     tip('fluid_dialysis', 'fluid_caution_dialysis', 'fluid',
       "Fluid is at {pct} % of today's allowance. Soup, ice, ice cream, sherbet and gelatin count as fluid too; "
       + 'drinking from a small cup and sipping slowly helps.'),

@@ -552,7 +552,7 @@
         const again = $('#set-devices button'); if (again) again.focus(); // this button is gone now
       }, { id: 'set-revoke-others' })));
     }
-    box.append(h('p', { class: 'hint' }, 'Do not recognise a device? Sign it out, then change your password.'));
+    box.append(h('p', { class: 'hint' }, 'Do not recognize a device? Sign it out, then change your password.'));
   }
 
   // The online demo keeps its data in this browser (the person turned it on): export and import then work in the page.
@@ -894,9 +894,9 @@
     'totp.enabled': 'Two-step sign-in turned on', 'totp.disabled': 'Two-step sign-in turned off', 'totp.recovery_codes_renewed': 'New recovery codes made',
     'totp.recovery_code_used': 'Signed in with a recovery code',
     'passkey.added': 'Passkey added', 'passkey.removed': 'Passkey removed', 'passkey.counter_went_back': 'Copied passkey refused',
-    'share.code_created': 'Care team link made', 'share.code_cancelled': 'Care team link cancelled', 'share.accepted': 'Someone joined your Care team with a link',
+    'share.code_created': 'Care team link made', 'share.code_cancelled': 'Care team link canceled', 'share.accepted': 'Someone joined your Care team with a link',
     'share.ended': 'Someone left your Care team', 'share.viewed': 'Someone on your Care team looked at what you share',
-    'care.invited': 'Care team invite sent', 'care.invite_cancelled': 'Care team invite cancelled', 'care.invite_answered': 'Someone answered your Care team invite',
+    'care.invited': 'Care team invite sent', 'care.invite_cancelled': 'Care team invite canceled', 'care.invite_answered': 'Someone answered your Care team invite',
     'care.role_changed': 'Care team role changed', 'care.plan_changed': 'Your Care helper changed your plan',
     'care.switches_changed': 'Care team switches changed', 'care.food_logged': 'Someone on your Care team logged food you ate',
     'suggestion.sent': 'A suggestion from your Care team', 'suggestion.accepted': 'You added a suggestion to your plan',
@@ -916,8 +916,8 @@
     'reminder.device_removed': 'Notifications turned off for a device',
     'household.created': 'Household made', 'household.joined': 'Joined a household', 'household.left': 'Left the household',
     'household.member_removed': 'Taken out of the household', 'household.role_changed': 'Changed who owns the household',
-    'household.invite_created': 'Household code made', 'household.invite_cancelled': 'Household code cancelled',
-    'household.asked': 'Invited someone to the household', 'household.ask_cancelled': 'Household invite cancelled',
+    'household.invite_created': 'Household code made', 'household.invite_cancelled': 'Household code canceled',
+    'household.asked': 'Invited someone to the household', 'household.ask_cancelled': 'Household invite canceled',
     'household.ask_declined': 'Said no to a household invite',
     'kitchen_token.created': 'Kitchen Wall token made', 'kitchen_token.removed': 'Kitchen Wall token removed',
     'kitchen.changed': 'Kitchen Wall changed the pantry or meal plan',
@@ -1144,7 +1144,7 @@
     try {
       const res = await api.updateMySettings({ 'user.units.height': sel.value });
       cache.mySettings = res.settings;
-      msg.textContent = sel.value === 'cm' ? 'Profile now shows your height in centimetres.' : 'Profile now shows your height in feet and inches.';
+      msg.textContent = sel.value === 'cm' ? 'Profile now shows your height in centimeters.' : 'Profile now shows your height in feet and inches.';
     } catch (err) { if (!err.handled) toastError(err); } finally { sel.disabled = false; renderHeightUnits(); }
   });
   function renderPrefs() {
@@ -2593,7 +2593,7 @@
     ['Food data', ['food.off_enabled', 'food.off_contact', 'food.off_rate_per_minute', 'food.barcode_negative_ttl_hours', 'food.usda_branded_barcode',
       'providers.usda.shared_enabled', 'providers.usda.user_keys_allowed', 'providers.usda.daily_limit_per_user']],
     ['Default for everyone', ['ui.theme', 'user.units.labs', 'user.units.weight', 'user.units.height']],
-    ['Personalised targets and lab results', ['targets.lab_rules_enabled', 'targets.default_activity', 'targets.lab_fresh_days.potassium',
+    ['Personalized targets and lab results', ['targets.lab_rules_enabled', 'targets.default_activity', 'targets.lab_fresh_days.potassium',
       'targets.lab_fresh_days.phosphate', 'targets.lab_fresh_days.albumin', 'targets.lab_fresh_days.bicarbonate']],
     ['Meal guidance', ['guidance.enabled', 'guidance.pool_per_role', 'guidance.beam_width', 'guidance.plan_days_max', 'guidance.plan_days_ai_max']],
     // The master switch first: Settings → AI features sends admins here to turn it on.
@@ -2622,7 +2622,7 @@
     'ui.theme': { system: 'Match each device', light: 'Light', dark: 'Dark' },
     'user.units.labs': { us: 'US: mg/dL, g/dL, mg/g, %', si: 'SI: mmol/L, µmol/L, g/L, mg/mmol, mmol/mol' },
     'user.units.weight': { lb: 'Pounds (lb)', kg: 'Kilograms (kg)' },
-    'user.units.height': { ft_in: 'Feet and inches', cm: 'Centimetres (cm)' },
+    'user.units.height': { ft_in: 'Feet and inches', cm: 'Centimeters (cm)' },
     'targets.default_activity': { inactive: 'Inactive', low_active: 'Low active', active: 'Active', very_active: 'Very active' },
   };
   function valueText(key, value) {
@@ -2956,7 +2956,7 @@
       handbookAbout(),
       subtitle('Data sources'),
       dataSources(),
-      subtitle('Licences'),
+      subtitle('Licenses'),
       h('ul', { class: 'about-list' },
         h('li', {}, 'App code: PolyForm Noncommercial License 1.0.0.'),
         h('li', {}, 'Handbook text: Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA 4.0).'),

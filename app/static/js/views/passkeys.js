@@ -72,7 +72,7 @@
     const name = err && err.name;
     if (name === 'NotAllowedError' || name === 'AbortError') {
       if (reentry) return 'No passkey was used. Try again, or type your password.';
-      return adding ? 'No passkey was saved. The request was cancelled or took too long.'
+      return adding ? 'No passkey was saved. The request was canceled or took too long.'
         : 'No passkey was used. Try again, or sign in with your password.';
     }
     if (name === 'InvalidStateError' && adding) return 'This device already has a passkey for your account.';

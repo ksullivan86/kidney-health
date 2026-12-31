@@ -17,7 +17,7 @@ they ate in their own app.
    `KITCHEN_ENABLED=true`. It is off by default.
 2. Someone starts a household in **Settings → Household** and invites the people they live with.
 3. Someone in the household opens **Settings → Household → Kitchen Wall**, gives the token a name and taps **Make a token**.
-   Leave **Let it change the pantry and plan** ticked unless the wall should only show things.
+   Leave **Let it change the pantry and plan** checked unless the wall should only show things.
 4. Copy the token and the server address into Kitchen Wall's settings. The token is shown once. Only its fingerprint is kept.
 
 To stop a wall, anyone in the household taps **Remove** next to its token. It stops at once. A household can have 5 tokens.

@@ -155,7 +155,7 @@ app"; the specification is note 10 §4.8.
   `startDate` and `sourceName`, in mmHg); **nothing else in the file is read** (no heart rate, steps, glucose or insulin). The sheet shows a progress line
   and a Cancel that aborts the scan. Nothing is sent while the file is read or reviewed.
 * **Review.** What was found and kept, what was left out and why (in words), the dates in the file, the sources, a period (**the last 3 months by
-  default**, or everything) with the counts of each, and, listed apart and **unticked**, readings from a source with "Watch" in its name: note 10 F4
+  default**, or everything) with the counts of each, and, listed apart and **unchecked**, readings from a source with "Watch" in its name: note 10 F4
   says cuffless devices (watches, rings) are not recommended for checking blood pressure, so the person has to choose them. (Only readings are held
   back that way; a weight from a source named "… Watch" is imported like any other.) Source names come from the file and are drawn as text only.
 * **Sending.** Import sends the rows of the period in batches of 1,000, weights first, **without the source name** and with `source: "apple_health"`

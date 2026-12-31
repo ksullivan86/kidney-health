@@ -98,7 +98,7 @@ class FakeAi:
     def reply(self, text: str) -> dict[str, Any]:
         if text.startswith("Reply with the JSON object"):
             return {"ok": "yes"}
-        if "What colour is this square" in text:
+        if "What color is this square" in text:
             return {"color": "red"}
         if text.startswith("TASK: next_meal"):
             raw = text.split("<data>\n", 1)[1].split("\n</data>", 1)[0]

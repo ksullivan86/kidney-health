@@ -73,7 +73,7 @@
       if (!got.lines.length) { intro.textContent = 'Open Food Facts already has these facts. There is nothing to send.'; return; }
       seen = got;
       intro.textContent = `${got.exists ? 'Open Food Facts has this product.' : 'Open Food Facts does not have this product yet.'} The numbers are for ${got.amount}.`
-        + ' Untick anything you did not read on the package.';
+        + ' Uncheck anything you did not read on the package.';
       for (const l of got.lines) list.append(line(l));
       for (const w of got.warnings) list.append(h('p', { class: 'hint off-send-warning' }, w));
       $('#off-send-public').textContent = `Anyone can see what you send, and it stays public. It is signed "${got.account}", this server's account. `

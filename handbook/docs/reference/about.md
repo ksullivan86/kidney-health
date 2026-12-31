@@ -1,6 +1,6 @@
 ---
 title: About this handbook
-description: Who writes the handbook, how pages are sourced and reviewed, how to suggest a correction, and the licence of the text.
+description: Who writes the handbook, how pages are sourced and reviewed, how to suggest a correction, and the license of the text.
 slug: about
 audience: [patient, caregiver, clinician, app-user, self-hoster]
 applies_to: [all]
@@ -70,7 +70,7 @@ for Medicare amounts.
 | Date | Pages | Reviewer | Notes |
 |---|---|---|---|
 | 2026-10-05 | all | – | First draft; structure and the eating pages migrated from the original diet guide. Not yet clinically reviewed. |
-| 2026-10-06 | Start here, Get help now, Wallet cards, Questions to ask, Understanding CKD (3 pages), Glossary, Units, Licences | – | Written and fact-checked against primary sources (KDIGO 2024 and 2022, ADA 2026, the 2024 hyperglycemic crises consensus, the Kerendia label and FINE-ONE, NIDDK, CDC, NHS). Not yet clinically reviewed. |
+| 2026-10-06 | Start here, Get help now, Wallet cards, Questions to ask, Understanding CKD (3 pages), Glossary, Units, Licenses | – | Written and fact-checked against primary sources (KDIGO 2024 and 2022, ADA 2026, the 2024 hyperglycemic crises consensus, the Kerendia label and FINE-ONE, NIDDK, CDC, NHS). Not yet clinically reviewed. |
 | 2026-10-06 | Stages, lab results, eating well, type 1 diabetes, medicines, using the app, self-hosting | – | Fact-checked section by section against primary sources. Preparing for treatment and Living well have not yet had an independent fact-check. Not yet clinically reviewed. |
 | 2026-10-06 | all | – | Consistency pass: the same numbers and terms on every page, US spelling, every abbreviation in the glossary, cross-links, layout fixes for phones. Not yet clinically reviewed. |
 
@@ -93,12 +93,12 @@ Open an issue at <https://github.com/ksullivan86/kidney-health/issues> with the 
 the source that shows the correct fact. Clinicians are especially welcome. Never post your own health
 information in an issue.
 
-## Licence
+## License
 
 The handbook text is licensed **CC BY-NC-SA 4.0** ([Creative Commons][CCBYNCSA]): you may copy, print
-and adapt it for non-commercial use with credit, and share adaptations under the same licence. The app's
-code is licensed PolyForm Noncommercial 1.0.0. Third-party material keeps its own licence; see
-[Licences](licences.md) and the licence column of the [sources](sources.md).
+and adapt it for non-commercial use with credit, and share adaptations under the same license. The app's
+code is licensed PolyForm Noncommercial 1.0.0. Third-party material keeps its own license; see
+[Licenses](licences.md) and the license column of the [sources](sources.md).
 
 ## Sources
 

@@ -92,7 +92,7 @@
         return [same, true];
       }
       if (st.items.filter((i) => i.list_id === list.id && !i.cleared_at).length >= L.items) {
-        fail(409, `A list holds at most ${L.items} items. Clear the ticked ones first.`, { reason: 'list_full' });
+        fail(409, `A list holds at most ${L.items} items. Clear the checked ones first.`, { reason: 'list_full' });
       }
       const it = { id: st.nextItem++, list_id: list.id, name, amount: S.cleanName(amount).slice(0, L.amount), note: S.cleanName(note).slice(0, L.note),
         food_id: foodId, aisle: this._shopLearned(userId, name), added_by: userId, ticked: false, ticked_at: null, cleared_at: null, created_at: now, updated_at: now };

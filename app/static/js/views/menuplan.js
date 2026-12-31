@@ -147,7 +147,7 @@
     const day = S.dayFor === S.date ? S.day : null;
     $('#menuplan-day-title').textContent = DATE_RE.test(S.date) ? `With what is planned on ${fmtDateLong(S.date)}` : 'With what is planned that day';
     if (!day || !on.length) {
-      lines.append(h('li', { class: 'muted small' }, !on.length ? 'Nothing ticked.' : DATE_RE.test(S.date) ? 'Loading that day…' : 'Pick a date.'));
+      lines.append(h('li', { class: 'muted small' }, !on.length ? 'Nothing checked.' : DATE_RE.test(S.date) ? 'Loading that day…' : 'Pick a date.'));
       return;
     }
     const wf = (state.profile && state.profile.warn_fraction) || 0.8;

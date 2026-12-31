@@ -39,7 +39,7 @@
 
   const P = KH.pantry;
   const PLACE_LABEL = { cupboard: 'Cupboard', fridge: 'Fridge', freezer: 'Freezer' };
-  const UNIT_LABEL = { g: 'Grams', ml: 'Millilitres', pcs: 'Pieces' };
+  const UNIT_LABEL = { g: 'Grams', ml: 'Milliliters', pcs: 'Pieces' };
   const st = { turn: 0, items: [], walk: null, homes: [], home: null, fromPage: false };
   // Opened from the Kitchen's pantry page (js/views/pantry_page.js): when the item or the walk is done, the sheet closes and the page
   // shows the change. Opened from Add, it goes back to its own list.
@@ -69,7 +69,7 @@
 
   function dateText(iso) {
     const [y, m, d] = iso.split('-').map(Number);
-    return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   }
 
   // ---------------------------------------------------------------- the scale
@@ -814,7 +814,7 @@
     return items;
   }
   function showFoundMany() {
-    showFound({ items: foundItems(), notice: 'Tick what to add, say where it goes, and add it.' }, bulk.place);
+    showFound({ items: foundItems(), notice: 'Check what to add, say where it goes, and add it.' }, bulk.place);
   }
 
   // The food a found thing is: a scanned product's, or the AI's best match when it was sure or fairly sure (owner, 2026-12-21:
@@ -861,19 +861,19 @@
     });
     const chosen = () => items.filter((_, i) => boxes[i][0].checked);
     // Put the ticked ones in one place at once (owner, 2026-12-21: "group select some for the fridge and other for the cupboard").
-    const moveRow = h('div', { class: 'pantry-move', id: 'pantry-move', role: 'group', 'aria-label': 'Put the ticked ones in' },
-      h('span', { class: 'pantry-move-label' }, 'Put the ticked ones in:'),
+    const moveRow = h('div', { class: 'pantry-move', id: 'pantry-move', role: 'group', 'aria-label': 'Put the checked ones in' },
+      h('span', { class: 'pantry-move-label' }, 'Put the checked ones in:'),
       P.PLACES.map((p) => btn(PLACE_LABEL[p], 'secondary', () => {
         let n = 0;
         items.forEach((it, i) => { if (boxes[i][0].checked) { it.place = p; tags[i].textContent = PLACE_LABEL[p]; n += 1; } });
-        toast(n ? `${n} in the ${PLACE_LABEL[p].toLowerCase()}.` : 'Tick at least one.', n ? 'ok' : 'info');
+        toast(n ? `${n} in the ${PLACE_LABEL[p].toLowerCase()}.` : 'Check at least one.', n ? 'ok' : 'info');
       }, { id: `pantry-move-${p}` })));
-    const all = btn(items.every((it) => it.ticked) ? 'Untick all' : 'Tick all', 'link-btn', () => {
+    const all = btn(items.every((it) => it.ticked) ? 'Uncheck all' : 'Check all', 'link-btn', () => {
       const on = boxes.some(([b]) => !b.checked);
       for (const [b] of boxes) b.checked = on;
-      all.textContent = on ? 'Untick all' : 'Tick all';
+      all.textContent = on ? 'Uncheck all' : 'Check all';
     });
-    body.append(h('p', { class: 'hint' }, 'Tick some, then tap Fridge, Cupboard or Freezer to put them there. Add them now, or check each one first.'),
+    body.append(h('p', { class: 'hint' }, 'Select some, then tap Fridge, Cupboard or Freezer to put them there. Add them now, or look at each one first.'),
       moveRow, h('p', {}, all), h('div', { class: 'pantry-found' }, boxes.map(([, label, food]) => h('div', {}, label, food ? KH.foodFacts.line(food) : null))));
     const draftOf = (it) => ({
       item: { name: it.name, place: it.place, barcode: it.barcode || null, food_id: foodOf(it),
@@ -883,7 +883,7 @@
     });
     const go = btn('Check each one', 'secondary', () => {
       const picked = chosen();
-      if (!picked.length) { toast('Tick at least one.', 'info'); return; }
+      if (!picked.length) { toast('Check at least one.', 'info'); return; }
       st.walk = { at: -1, added: 0, from: 'scan', items: picked.map(draftOf) };
       dropBulk(); // the photos and codes are done with
       nextInWalk();
@@ -893,7 +893,7 @@
     const addNow = btn('Add now', 'primary', async (e) => {
       const picked = chosen();
       const named = picked.filter((it) => it.name);
-      if (!picked.length) { toast('Tick at least one.', 'info'); return; }
+      if (!picked.length) { toast('Check at least one.', 'info'); return; }
       if (!named.length) { toast('Name these first: tap Check each one.', 'info'); return; }
       e.currentTarget.disabled = true;
       let added = 0;

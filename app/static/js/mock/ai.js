@@ -101,7 +101,7 @@
     not_ready: 'Apple\'s on-device AI is getting ready on this iPhone. Try again in a while.',
     no_app: 'The AI features need the iPhone app.',
     not_opted_in: 'Turn on AI features in Settings → AI features first.', // app/ai/config.py MESSAGES
-    device_off: 'You unticked This device in Settings → AI features, so this iPhone\'s own AI is not used.',
+    device_off: 'You unchecked This device in Settings → AI features, so this iPhone\'s own AI is not used.',
   };
   const ERROR_TEXT = { ai_failed: 'The AI request failed.', schema: 'The AI answer could not be used.' }; // app/ai/routes.py
   // app/vision.py says "Read it as a picture instead"; the phone cannot read a picture yet, so it says what can be done here.
@@ -445,7 +445,7 @@
   // The AIs ticked on a text feature's own screen (?only=local,device), or null for the order in Settings. Only those are asked: with
   // This device alone nothing goes to the server (owner, 2026-12-26).
   const tickedAis = (qp) => (qp('only') ? askOnly(qp('only')) : null);
-  const TICKED_GONE = 'The AI you ticked can\'t answer now. Tick another AI, or try again later.';
+  const TICKED_GONE = 'The AI you checked can\'t answer now. Check another AI, or try again later.';
   function viaTicked(api, featureRoute, path, qp, opts, more) {
     const ticked = tickedAis(qp);
     if (ticked && !ticked.has('local') && !ticked.has('cloud')) return Promise.resolve({ skip: 'not_ticked' });
@@ -993,7 +993,7 @@
   // this device's own data (js/mock/ask_run.js, design note 59). `only` names the AIs ticked on the Ask screen: any of local, cloud,
   // own and device. Without it every AI turned on may answer, in that order.
   const ASK_OFF = 'Ask is not available from your server just now.';
-  const ASK_NONE = 'None of the AIs you ticked can answer just now. Tick another one, or try again later.';
+  const ASK_NONE = 'None of the AIs you checked can answer just now. Check another one, or try again later.';
   const ASK_IDENTITY = 'Your question, or something Ask looked up in your log, has your name or date of birth in it, so it was not sent to your own AI. Ask it another way.';
   const SEND_FIRST_MS = 5000;
   const ASK_AIS = ['local', 'cloud', 'own', 'device'];
@@ -1163,7 +1163,7 @@
     c.str('url', { required: true, min: 1, max: 900, nullable: false });
     return viaTicked(this, 'recipes', '/api/ai/read-recipe', qp, { body: c.done() }, { raw: true }).then((got) => {
       if (got.value !== undefined) return got.value;
-      if (got.skip === 'not_ticked') fail(503, 'This device can\'t read a web page itself. Tick Local or Cloud.', { reason: 'not_available' });
+      if (got.skip === 'not_ticked') fail(503, 'This device can\'t read a web page itself. Check Local or Cloud.', { reason: 'not_available' });
       return fail(503, SERVER_GONE, { reason: 'server_unreachable' });
     });
   });
@@ -1174,7 +1174,7 @@
     if (!device()) fail(404, 'Not Found');
     return viaTicked(this, 'recipes', '/api/ai/recipe-lines', qp, { body }, { raw: true }).then((got) => {
       if (got.value !== undefined) return got.value;
-      if (got.skip === 'not_ticked') fail(503, 'This device\'s own AI can\'t do this. Tick Local or Cloud.', { reason: 'not_available' });
+      if (got.skip === 'not_ticked') fail(503, 'This device\'s own AI can\'t do this. Check Local or Cloud.', { reason: 'not_available' });
       return fail(503, SERVER_GONE, { reason: 'server_unreachable' });
     });
   });

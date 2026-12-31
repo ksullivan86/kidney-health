@@ -8,7 +8,7 @@ Starts ``uvicorn app.main:app`` on a fresh ``DATA_DIR`` with ``AI_ENABLED``, ``A
 OpenAI-compatible server this script runs, holding the role ``local``) and a second shared provider (another fake) holding the role
 ``cloud``. Every feature stays on the admin's default, ``local``. Then, at 375x812 light and 1280x800 dark:
 
-* Server administration → Users: the admin's own Manage panel has the tick box "May choose the server's local or cloud AI", off,
+* Server administration → Users: the admin's own Manage panel has the check box "May choose the server's local or cloud AI", off,
   with the hint that says what it does; ticking it saves;
 * Settings → AI features: "Choose which AI each feature uses" lists photos, meal ideas, describe a meal, Ask and recipes (never lab
   report photos), each on "Server default", with both AIs offered by host;
@@ -77,7 +77,7 @@ def walk(browser: Any, admin: Any, local: FakeAi, cloud: FakeAi, ids: dict[str, 
     page.wait_for_selector(f"{row} summary", timeout=15000)
     page.click(f"{row} summary")
     box = page.locator(f"{row} label.check", has_text=TICK)
-    check(f"[{tag}] the Manage panel has the tick box, off", box.count() == 1 and not box.locator("input").is_checked())
+    check(f"[{tag}] the Manage panel has the check box, off", box.count() == 1 and not box.locator("input").is_checked())
     hint = page.inner_text(f"{row} .user-manage-body")
     check(f"[{tag}] its hint says what it does", "Settings → AI features" in hint and "lab report photos always stay local" in hint, hint[:500])
     check(f"[{tag}] Server administration has no sideways scroll", not overflow(page))

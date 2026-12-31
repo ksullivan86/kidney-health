@@ -4,7 +4,7 @@
 The new-token form and the token list are run in Node against a tiny fake page and a fake server (``tests/js/assistant_page.mjs``):
 the two ticks are separate and both off by default, what Create sends for each of the four combinations, and what the list says a
 token can do. The rest is the source of the view: the activity list's label and wording for ``assistant.preference_set``. The
-server side of the tick is ``tests/test_mcp_prefs.py``; the older "Can also save food and recipes" tick is also pinned in
+server side of the check is ``tests/test_mcp_prefs.py``; the older "Can also save food and recipes" tick is also pinned in
 ``tests/test_settings_ui.py``.
 """
 from __future__ import annotations

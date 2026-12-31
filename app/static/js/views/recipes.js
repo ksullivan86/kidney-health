@@ -40,7 +40,7 @@
   const my = { place: 'all', chip: '', tag: '', q: '', turn: 0, all: [], found: null, open: null, servings: null, cook: null,
     ticks: new Set(), done: new Set(), ounces: false, part: 'foods' };
   const STATUS = { have: 'Have', some: 'Some', missing: 'Need' };
-  const PLACE_TITLE = { all: 'All recipes', fav: 'Favourites', want: 'Want to try', cooked: 'Cooked lately', can: 'I can make now' };
+  const PLACE_TITLE = { all: 'All recipes', fav: 'Favorites', want: 'Want to try', cooked: 'Cooked lately', can: 'I can make now' };
   const PICS = 'img/make/';
   const G_PER_OZ = 28.349523125; // the international avoirdupois ounce (exactly 28.349523125 g)
 
@@ -218,7 +218,7 @@
       const time = total(r);
       const open = h('a', { class: 'recipe-card', href: `#kitchen/recipe/${r.id}`, onclick: (e) => { e.preventDefault(); openPage(r.id); } },
         h('div', { class: `recipe-card-pic ${tone(r.id)}` }, picture(r, 'recipe-card-img'),
-          r.favourite ? h('span', { class: 'recipe-card-fav', 'aria-label': 'Favourite' }, '★') : null,
+          r.favourite ? h('span', { class: 'recipe-card-fav', 'aria-label': 'Favorite' }, '★') : null,
           time ? h('span', { class: 'recipe-card-time' }, minutes(time)) : null),
         h('div', { class: 'recipe-card-body' },
           h('span', { class: 'recipe-card-name' }, r.name),
@@ -305,7 +305,7 @@
 
     // title and facts
     const fav = h('button', { class: 'recipe-fav-btn', type: 'button', 'aria-pressed': r.favourite ? 'true' : 'false',
-      'aria-label': r.favourite ? 'Favourite. Press to remove.' : 'Make it a favourite' }, r.favourite ? '★' : '☆');
+      'aria-label': r.favourite ? 'Favorite. Press to remove.' : 'Make it a favorite' }, r.favourite ? '★' : '☆');
     fav.addEventListener('click', () => change({ favourite: !r.favourite }));
     titleRow.append(h('h2', { class: 'recipe-title', id: 'kx-recipe-h', tabindex: '-1' }, r.name), fav);
     const rate = h('div', { class: 'recipe-stars', role: 'group', 'aria-label': 'Rating' });
@@ -609,7 +609,7 @@
     body.append(progress, timerBar());
     const doneNow = my.done.has(i);
     const tickStep = h('button', { class: `btn secondary cook-step-done${doneNow ? ' on' : ''}`, type: 'button', 'aria-pressed': doneNow ? 'true' : 'false' },
-      doneNow ? '✓ Step done' : 'Tick this step off');
+      doneNow ? '✓ Step done' : 'Check this step off');
     tickStep.addEventListener('click', () => { if (my.done.has(i)) my.done.delete(i); else my.done.add(i); drawCook(true); });
     const now = h('div', { class: 'cook-now' }, h('p', { class: 'cook-step', id: 'cook-step' }, s.text), tickStep);
     const uses = R.stepFoods(s.text, d.ingredients.map((x) => x.name));

@@ -38,7 +38,7 @@ def test_plan_has_the_button_and_the_sheet() -> None:
 
 
 def test_the_sheet_says_what_is_sent_and_whose_terms_apply() -> None:
-    assert "Nothing else about you is sent. Untick what you already have." in VIEW
+    assert "Nothing else about you is sent. Uncheck what you already have." in VIEW
     assert "Instacart is another company. Its own terms and privacy policy apply when you use its page." in VIEW
     assert "checked: checks && checks.has(it.food_id) ? null : true" in VIEW  # ticked on this phone: starts unticked
     assert "btn.hidden = !(res && res.enabled)" in VIEW  # hidden while the server has it off

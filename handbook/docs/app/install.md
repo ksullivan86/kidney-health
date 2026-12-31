@@ -224,7 +224,7 @@ You can log food and ask about your day without opening the app or touching the 
   web, saving asks before it replaces the other one. The theme, the camera, the phone's
   own keys and the lock stay on the phone.
 - **Your pantry, shopping lists and meal prep are your server's.** The app shows the same ones as the web app, your household's
-  included. What you had on the phone before is added to your server once. In a shop with no signal you can still open your lists, tick
+  included. What you had on the phone before is added to your server once. In a shop with no signal you can still open your lists, check
   and add; the app sends it when the server can be reached. The pantry and meal prep need the server. Shopping lists in the app need
   a server with 0.67 or newer.
 - **"1 to review"** at the top of the screen means a row or your profile needs your choice. Tap it to see the choices. On Today,
@@ -256,7 +256,7 @@ You can log food and ask about your day without opening the app or touching the 
   app works without AI, as before.
   **Settings → AI features** lists which AI each feature uses.
 - **On device** on the AI switch in Settings → AI features keeps everything you write away from any AI but the iPhone's own,
-  your own key included. With no choice to make, it is the tick box **Use only this iPhone's AI**.
+  your own key included. With no choice to make, it is the checkbox **Use only this iPhone's AI**.
 - An answer from your server is shown as it is. If it says to treat a low or to get help now, the app does not ask another AI.
 - A lab report goes only to an AI on your own network or on the iPhone, never to a company's AI.
 - **Ask**, the AI assistant, uses your server's AI when the phone syncs both ways and your admin has turned Ask on. Otherwise it uses
@@ -265,7 +265,7 @@ You can log food and ask about your day without opening the app or touching the 
   itself and sends no sound ([Talking to Ask](ai.md#talking-to-ask-optional)). When Ask cannot be used, the Ask tab says why and what to do.
 - **Meal photo**, on the **Scan** camera on the Add screen, names the foods in a photo of your meal. It uses your server's AI, then your own AI key
   if you turned on photos for it, then the iPhone's own AI on iOS 27. Your server decides which of its AIs may see photos. When
-  no AI can read a photo, the Add screen says so under the AI buttons. You tick each food, then choose **Eaten** or **Planned**:
+  no AI can read a photo, the Add screen says so under the AI buttons. You check each food, then choose **Eaten** or **Planned**:
   Planned puts the foods in the plan for the day you are looking at.
 - **A recipe from a web page** works on the phone with or without a server. If your server reads recipe pages, it does. If not,
   or if it cannot be reached, the iPhone opens the page itself. It goes only to the link you typed, which must start with

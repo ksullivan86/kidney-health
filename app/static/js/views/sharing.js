@@ -287,7 +287,7 @@
         const cancel = h('button', { class: 'btn secondary', type: 'button', 'aria-label': `Cancel the invite to ${inv.username}` }, 'Cancel');
         cancel.addEventListener('click', () => confirm.inline(cancel.parentElement, cancel, { // every remove asks first (owner, 2026-12-19)
           message: `Cancel the invite to ${inv.username}?`, confirmText: 'Cancel invite', cancelText: 'Keep it',
-          onConfirm: async () => { await A.cancelInvite(inv.id); toast('Invite cancelled', 'ok'); await load(body, null, '#set-care-invite-name'); return true; },
+          onConfirm: async () => { await A.cancelInvite(inv.id); toast('Invite canceled', 'ok'); await load(body, null, '#set-care-invite-name'); return true; },
         }));
         ul.append(h('li', { class: 'device' }, h('div', { class: 'device-main' }, h('span', { class: 'row-title' }, inv.username),
           h('span', { class: 'row-sub' }, `${roleText(inv.role)} · ${areasText(inv.areas)} · ${lastsText(inv.days)} · the invite lapses ${fmtDay(inv.expires_at)}`)),
@@ -303,7 +303,7 @@
         const cancel = h('button', { class: 'btn secondary', type: 'button', 'aria-label': `Cancel the link for your ${areasText(c.areas)}` }, 'Cancel');
         cancel.addEventListener('click', () => confirm.inline(cancel.parentElement, cancel, {
           message: 'Cancel this link? It stops working at once.', confirmText: 'Cancel link', cancelText: 'Keep it',
-          onConfirm: async () => { await A.end(c.id); toast('Link cancelled', 'ok'); await load(body, null, '#set-sharing-make'); return true; },
+          onConfirm: async () => { await A.end(c.id); toast('Link canceled', 'ok'); await load(body, null, '#set-sharing-make'); return true; },
         }));
         ul.append(h('li', { class: 'device' }, h('div', { class: 'device-main' }, h('span', { class: 'row-title' }, areasText(c.areas)),
           h('span', { class: 'row-sub' }, `${roleText(c.role)} · shares ${lastsText(c.days)} · the link works until ${fmtDay(c.expires_at)}`)), h('div', { class: 'token-actions' }, cancel)));
@@ -509,7 +509,7 @@
       const username = name.value.trim();
       const { role, areas, days } = c.read(form);
       if (!username) { err.append(h('p', {}, 'Type their user name.')); return; }
-      if (!areas.length) { err.append(h('p', {}, 'Tick at least one thing they can see.')); return; }
+      if (!areas.length) { err.append(h('p', {}, 'Check at least one thing they can see.')); return; }
       send.disabled = true;
       try {
         const inv = await A.invite(username, areas, days, role);
@@ -539,7 +539,7 @@
       if (make.disabled) return;
       clear(err);
       const { role, areas, days } = c.read(form);
-      if (!areas.length) { err.append(h('p', {}, 'Tick at least one thing to share.')); return; }
+      if (!areas.length) { err.append(h('p', {}, 'Check at least one thing to share.')); return; }
       make.disabled = true;
       try {
         const made = await A.make(areas, days, role);

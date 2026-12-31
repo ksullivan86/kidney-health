@@ -18,7 +18,7 @@ handbook: **Planning, menus and shopping → Import a recipe**. Recipes themselv
 2. The app chooses a food and a weight for every ingredient line. A line it is sure of is one row with a **Change** button.
    "Salt to taste" is left out, and the row says so. Only the lines it is not sure of are open, each with the reason. There the
    person picks another suggestion, **finds another food**, types the amount in the recipe's own unit, grams, ounces or servings, **leaves the line
-   out**, or ticks **Checked**. **Save** stays off while a line is open. **Add an ingredient** adds a line the page left out.
+   out**, or checks **Checked**. **Save** stays off while a line is open. **Add an ingredient** adds a line the page left out.
 
    The search looks in the person's own list first, then at USDA when the server can. If neither has it, **Add as a new food**
    opens the food form, and the new food goes straight into the line. So no ingredient is ever a dead end.

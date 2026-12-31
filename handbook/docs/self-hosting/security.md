@@ -48,7 +48,7 @@ Sources: [design note 01][NOTE01], [design note 07][NOTE07], [operator security 
 - [ ] **Never mount** `podman.sock` or `docker.sock` into any container.
 - [ ] On Kubernetes, prove that NetworkPolicy is **enforced**; a policy without an enforcing plugin does
       nothing ([Kubernetes: Network Policies][K8S-NETPOL]; [Kubernetes](kubernetes.md)).
-- [ ] Tick the checklist for your engine in the [operator security guide][SECDOC].
+- [ ] Check the checklist for your engine in the [operator security guide][SECDOC].
 
 ## Proxy trust: find the address, do not guess it
 

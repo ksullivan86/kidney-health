@@ -397,7 +397,7 @@ def add_item(conn: sqlite3.Connection, user_id: int, list_id: int, name: str, am
         return int(same["id"]), True
     count = conn.execute("SELECT COUNT(*) FROM shopping_items WHERE list_id = ? AND cleared_at IS NULL", (int(list_id),)).fetchone()[0]
     if count >= MAX_ITEMS:
-        raise ApiProblem(409, f"A list holds at most {MAX_ITEMS} items. Clear the ticked ones first.", reason="list_full")
+        raise ApiProblem(409, f"A list holds at most {MAX_ITEMS} items. Clear the checked ones first.", reason="list_full")
     cur = conn.execute(
         """INSERT INTO shopping_items (list_id, name, amount, note, food_id, aisle, added_by, created_at, updated_at)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",

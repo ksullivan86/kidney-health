@@ -302,7 +302,7 @@ After that the server fetches new readings every few hours. **Sync now** fetches
 - Withings sometimes is not sure who stepped on the scale. It marks such a weighing as unclear, and the app leaves it out
   until you choose the right person in the Withings app.
 - Nothing about you is sent to Withings: the server only signs in and reads.
-- **Disconnect** stops the fetching. Your readings stay, unless you tick **Also delete the readings that came from
+- **Disconnect** stops the fetching. Your readings stay, unless you check **Also delete the readings that came from
   Withings** (readings you edited stay either way).
   A reply still on its way cannot add readings back after you disconnect. If you connect again, the old sync cannot change
   your new connection. Disconnect also cancels a sign-in or reconnect still waiting for Withings. An old sign-in reply

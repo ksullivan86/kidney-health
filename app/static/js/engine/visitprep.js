@@ -45,7 +45,7 @@
     'Bring your home blood pressure and weight readings.',
     'Bring a family member or friend if you can.',
     'At the end: teach-back the plan, and ask for changes in writing.',
-    'Afterwards: update your medicine list, targets in the app, and your calendar for the next tests.',
+    'Afterward: update your medicine list, targets in the app, and your calendar for the next tests.',
   ];
   const CHECKLIST_HREF = '/learn/living/appointments/';
 

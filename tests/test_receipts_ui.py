@@ -49,7 +49,7 @@ def test_reading_asks_for_consent_and_can_show_what_is_sent() -> None:
 
 def test_every_line_is_checked_and_nothing_is_saved_without_a_tap() -> None:
     lines = VIEW[VIEW.index("function showLines"):VIEW.index("// Open the sheet")]
-    for wanted in ("type: 'checkbox'", "'receipt-store'", "'receipt-day'", "'No food'", "Tick at least one line."):
+    for wanted in ("type: 'checkbox'", "'receipt-store'", "'receipt-day'", "'No food'", "Check at least one line."):
         assert wanted in lines, wanted
     save = lines[lines.index("const save = btn('Save prices'"):]
     assert "request('POST', '/api/prices', payload)" in save

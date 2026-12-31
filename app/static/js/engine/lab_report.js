@@ -25,7 +25,7 @@
 
   const MAX_PRINTED_DATE = 40;
   const DROPPED_KEYS = ['unknown_analyte', 'unknown_unit', 'out_of_range'];
-  const NOTICE = 'Read by AI from your photo. Check each value against the report before you tick it.';
+  const NOTICE = 'Read by AI from your photo. Compare each value with the report before you check its box.';
   const NOT_A_REPORT = 'This does not look like a lab report.';
   const UNREADABLE = 'The report could not be read; try a sharper photo with less glare, cropped to the results table.';
   const NO_RESULTS = 'No result the app knows was found in this photo.';
@@ -37,7 +37,7 @@
     too_old: 'The date read from the photo is before 1900. Enter the date of the test.',
   };
   const MAX_TEXT_CHARS = 20000;
-  const TEXT_NOTICE = 'Read by AI from the text of your PDF. Check each value against the report before you tick it.';
+  const TEXT_NOTICE = 'Read by AI from the text of your PDF. Compare each value with the report before you check its box.';
   const TEXT_UNREADABLE = 'The text of this page could not be read as a lab report. Try reading it as a picture.';
   const TEXT_NO_RESULTS = 'No result the app knows was found in this page\'s text.';
   const TEXT_DATE_PROBLEMS = Object.fromEntries(Object.entries(DATE_PROBLEMS).map(([k, v]) => [k, v.replace('from the photo', 'from the page\'s text')]));
@@ -122,7 +122,7 @@
   function droppedNotes(dropped) {
     const out = [];
     let n = dropped.unknown_analyte || 0;
-    if (n) out.push(`${plural(n, 'line was', 'lines were')} not recognised: it is not one of the tests this app keeps.`);
+    if (n) out.push(`${plural(n, 'line was', 'lines were')} not recognized: it is not one of the tests this app keeps.`);
     n = dropped.unknown_unit || 0;
     if (n) out.push(`${plural(n, 'line was', 'lines were')} left out because its unit is not one the app knows for that test.`);
     n = dropped.out_of_range || 0;

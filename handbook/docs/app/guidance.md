@@ -26,9 +26,9 @@ without the internet and gives the same answer every time ([design note 06][NOTE
 
 | Part | Where | What you get |
 |---|---|---|
-| **What fits now** | **Add**, below the search and the buttons, after you pick a meal there; or **What fits** under a meal in **Today** | Up to 11 foods, grouped as protein, starch, vegetables and fruit, and extras (the best two of each group first, **Show more** for the rest), each with a portion that fits, the numbers, and one reason ("Low in potassium (55 mg)"). **Add** and **Plan** open the food sheet with that portion filled in. To take several, tick them and tap **Add chosen** or **Plan chosen**. Each food fits on its own, so together they may go over. Saved meals and meals you often have that fit appear as chips. **Show other foods** asks again without the foods on the list, so you see different ones; **Back to the first choices** starts over. |
+| **What fits now** | **Add**, below the search and the buttons, after you pick a meal there; or **What fits** under a meal in **Today** | Up to 11 foods, grouped as protein, starch, vegetables and fruit, and extras (the best two of each group first, **Show more** for the rest), each with a portion that fits, the numbers, and one reason ("Low in potassium (55 mg)"). **Add** and **Plan** open the food sheet with that portion filled in. To take several, check them and tap **Add chosen** or **Plan chosen**. Each food fits on its own, so together they may go over. Saved meals and meals you often have that fit appear as chips. **Show other foods** asks again without the foods on the list, so you see different ones; **Back to the first choices** starts over. |
 | **Swap ideas** | the food sheet, under a potassium, phosphorus or sodium warning: open **Lower-potassium ideas** (or lower-phosphorus, lower-sodium) | Up to 5 foods with **about the same carbohydrate** (or protein) and at least 25 % less of the problem nutrient, plus a smaller-portion option. **Use this instead** puts the other food in the sheet; **Use this amount** sets the smaller portion. |
-| **Plan the rest of my day** | the **Meal ideas** card in **Today**, or **Plan a day…** in **Plan** | A suggested plan for the meals you have not logged yet (tick other meals to plan them anyway), built from your saved meals, your usual meals and the food list, with how the day would end up. **Use this plan** adds it as planned food; **Show another** gives a different one (5 options). |
+| **Plan the rest of my day** | the **Meal ideas** card in **Today**, or **Plan a day…** in **Plan** | A suggested plan for the meals you have not logged yet (check other meals to plan them anyway), built from your saved meals, your usual meals and the food list, with how the day would end up. **Use this plan** adds it as planned food; **Show another** gives a different one (5 options). |
 | **Insights** | **Today** once breakfast, lunch and dinner are logged or after 7 pm (and for any past day); **Trends** for the days you choose there | Short notes with numbers, such as "Potassium was over your limit on 2 of 7 days (Sat, Sun). The main sources were potatoes and orange juice." |
 
 Nothing is saved until you tap a button, and everything you add goes through the same warnings as any
@@ -125,16 +125,16 @@ your own meals.
 ## Low treatments
 
 Treat a low first, with 15 g of fast carbohydrate when your glucose is under 70 mg/dL (3.9 mmol/L),
-and log it afterwards ([Treating a low](../t1d/treating-a-low.md)). If your profile says you have
+and log it afterward ([Treating a low](../t1d/treating-a-low.md)). If your profile says you have
 diabetes, **Today** has a **Treating a low** button: it shows what to do and your own low-treatment
 foods at your dose, lowest potassium first, each with **Log it**. A food that does not list potassium says
 "potassium not listed" and stays on the list. It works even with meal guidance
 switched off, and without a connection it still shows what to do. When you log a low treatment, keep
-**Used to treat a low** ticked (in the food sheet, under the food's numbers; it is ticked for you for glucose tablets, glucose gel and the other
-low-treatment foods; you can tick it for any food you used, and untick it when, say, apple juice was
+**Used to treat a low** checked (in the food sheet, under the food's numbers; it is checked for you for glucose tablets, glucose gel and the other
+low-treatment foods; you can check it for any food you used, and uncheck it when, say, apple juice was
 part of a meal). Low treatments count toward
 potassium, phosphorus, sodium and fluid (you really had them) but are left out of the meal
-carbohydrate check, and guidance never suggests a smaller dose. While the box is ticked the food sheet shows
+carbohydrate check, and guidance never suggests a smaller dose. While the box is checked the food sheet shows
 the numbers as plain information, never as a warning, and Today marks the entry **treated a low**. If a
 treatment had a lot of potassium, **For your next low** in the food sheet (and the day's insights) may add:
 "For your next low: Glucose gel (1 tube) gives 15 g carbs with 0 mg potassium."
@@ -221,7 +221,7 @@ before you see it ([Optional AI](ai.md); [design note 04][NOTE04]).
 
 - **AI ideas, checked against your targets** appears at the end of **What fits now** once AI ideas are on
   in **Settings → AI features**.
-- With **Let AI help pick from the suggestions** ticked in **Settings → Meal guidance**, you also get
+- With **Let AI help pick from the suggestions** checked in **Settings → Meal guidance**, you also get
   **AI order** (the same foods in the AI's order, each with its reason; tap again for the app's order),
   **Ask AI to pick** under swap ideas, and **Let AI choose** in the plan, which marks the meals it chose
   **AI's pick**. Each has **What will be sent?**, which shows the exact request before anything leaves the

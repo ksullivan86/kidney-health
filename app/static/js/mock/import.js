@@ -47,7 +47,7 @@
     "Notes from your Care team (they are other people's words)",
     'Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)',
     'Your shopping lists (make them again here)',
-    "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+    "Your recipes' tags, ratings, favorites and cooked days (the recipes themselves come back as saved meals)",
     'The prices you paid for food (they stay in your export file)',
   ];
   const RULE = 'Your file\'s foods, log entries, saved meals, lab results, symptoms, weights, blood pressure readings, food preferences and pantry items are added to this '
@@ -241,7 +241,7 @@
     ['flags', flagList, required], ['kidney_notes', short$(1000, 0, true)], ['hidden', T.bool(), required],
     ['warnings', T.list(warningModel, { max: 40 }), required], ['kidney_rating', RATING, required], ['gtin', gtinField],
     ['source_url', T.str({ max: 200, nullable: true, after: (v) => { if (v === USDA_HOME_URL || OFF_PAGE.test(v)) return v; throw new Error('must be an Open Food Facts product page or the FoodData Central address'); } })],
-    ['source_license', T.str({ max: 40, nullable: true, after: (v) => { if (LICENSES.includes(v)) return v; throw new Error('is not a licence this app writes'); } })],
+    ['source_license', T.str({ max: 40, nullable: true, after: (v) => { if (LICENSES.includes(v)) return v; throw new Error('is not a license this app writes'); } })],
     ['quality', T.list(qualityModel, { max: 30 }), required], ['additives', T.list(short$(40), { max: 40 }), required], ['ingredients_text', short$(4000, 0, true)],
     ['client_id', T.str({ nullable: true, after: validateClientId })], // schema step 38 (design note 39 §8.2): kept when it is free
   ]);

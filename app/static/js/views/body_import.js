@@ -50,7 +50,7 @@
   const PERIOD_RECENT = 'recent';
   const PERIOD_ALL = 'all';
   const WATCH_NOTE = 'Cuffless devices such as watches and rings are not recommended for checking blood pressure (2025 AHA/ACC guideline). '
-    + 'These readings are not ticked. Tick a source only if you want its readings in your log.';
+    + 'These readings are not checked. Check a source only if you want its readings in your log.';
   const CANCEL_LABEL = { pick: 'Close', reading: 'Cancel', review: 'Cancel', importing: 'Stop', done: 'Close' };
   // What the person is told about an export.zip that cannot be used, by KH.zip's error code ('cda' is a .zip with export_cda.xml and no export.xml).
   const UNZIP_ADVICE = 'In Files, tap export.zip to unzip it, then choose apple_health_export/export.xml.';
@@ -364,7 +364,7 @@
       input.value = '';
       setPhase('pick');
       status('');
-      if (err && err.name === 'AbortError') problem('The reading was cancelled. Nothing was saved.');
+      if (err && err.name === 'AbortError') problem('The reading was canceled. Nothing was saved.');
       else problem(zipped ? ZIP_MESSAGE[err && err.code] || ZIP_UNREADABLE : FILE_UNREADABLE);
     }
   }
@@ -591,11 +591,11 @@
   function onCancel() {
     if (imp.phase === 'reading') {
       reset();
-      status('Cancelled. Nothing was read or saved.');
+      status('Canceled. Nothing was read or saved.');
       input.focus();
     } else if (imp.phase === 'review') {
       reset();
-      status('Cancelled. Nothing was saved.');
+      status('Canceled. Nothing was saved.');
       input.focus();
     } else if (imp.phase === 'importing') {
       imp.stop = true;

@@ -242,7 +242,7 @@
     if (!p.ready) { bodyEl.append(h('p', { class: 'form-error', id: 'list-send-nolist' }, 'Choose a list first: press Test in Settings → Shopping list app.')); return; }
     if (!p.items.length) { bodyEl.append(h('p', { class: 'empty-state' }, 'Nothing is planned in this week, so there is nothing to send.')); return; }
     bodyEl.append(h('p', {}, `These lines go to ${p.app_name}, one item each: the food's name and amount. Nothing else about you is sent. `
-      + 'Untick what you already have.'));
+      + 'Uncheck what you already have.'));
     if (p.last_sent_at) bodyEl.append(h('p', { class: 'hint', id: 'list-send-last' }, `You last sent the list ${whenText(p.last_sent_at)}: ${items(p.last_sent_count || 0)}. Sending again adds them again.`));
     const ul = h('ul', { class: 'list shopping-list', id: 'list-send-items', 'aria-label': 'Lines to send' });
     p.items.forEach((it, i) => {

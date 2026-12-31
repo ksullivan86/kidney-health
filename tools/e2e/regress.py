@@ -664,7 +664,7 @@ def run_config(pw_browser, cfg: str, w: int, h: int, scheme: str) -> None:
               and page.wait_for_function("() => !document.querySelector('#labs-alert .lab-alert')") is not None, str(ri.value.status))
         # ---------------------------------------------------------------- 2c-ii. lab results from Apple Health clinical records (read on the device)
         want_summary = ("4 results found in 9 files; 2 records that are not lab results; 1 result of tests the app does not track; "
-                        "1 not final (preliminary, cancelled or entered in error); 1 result in a unit the app cannot convert; 1 file that is not JSON.")
+                        "1 not final (preliminary, canceled or entered in error); 1 result in a unit the app cannot convert; 1 file that is not JSON.")
         n_before = len(rec.requests)
         page.set_input_files("#lab-fhir-file", apple_health_files())
         page.wait_for_selector("#lab-fhir-summary")
@@ -702,7 +702,7 @@ def run_config(pw_browser, cfg: str, w: int, h: int, scheme: str) -> None:
               and stored[("uacr", "2026-03-02")]["value"] == 24 and stored[("a1c", "2026-03-02")]["value"] == 7.1 and ("a1c", "2026-02-10") not in stored,
               str(sorted(stored)))
         # ---------------------------------------------------------------- 2c-iii. lab results from a patient-portal C-CDA file (parsed on the device by the real DOMParser)
-        want_ccda = ("4 results found in 4 files; 1 result of tests the app does not track; 1 not completed (pending, cancelled or on hold); 1 result in a unit the app cannot convert; "
+        want_ccda = ("4 results found in 4 files; 1 result of tests the app does not track; 1 not completed (pending, canceled or on hold); 1 result in a unit the app cannot convert; "
                      "2 without a single number; 1 file refused because it has a DOCTYPE or ENTITY declaration (a real health summary has none); 2 files that are not valid XML.")
         n_before, n_console = len(rec.requests), len(rec.console)
         page.set_input_files("#lab-ccda-file", ccda_files())

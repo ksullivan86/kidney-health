@@ -2,7 +2,7 @@
 
 The in-app Ask chat proposes a taste as a card (``tests/test_ai_chat_preference.py``). An assistant connected with a token has
 no card, so the tool is opt-in (a second tick when the token is made), narrow (one food or one food group, nothing else is read
-or returned) and limited (30 changes a day per token). Covered: the scope and what it implies; the tick of ``POST
+or returned) and limited (30 changes a day per token). Covered: the scope and what it implies; the check of ``POST
 /api/me/tokens``; who sees the tool; the tool for a food and for a food group, every preference; the refusals (a food the person
 may not use, another person's food, both or neither of ``food_id`` and ``category``, a food that treats a low); ``request_key``;
 the audit row and the activity list; the daily cap; the short answer; what the Settings list shows; and that nothing about

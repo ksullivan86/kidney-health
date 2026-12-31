@@ -57,7 +57,7 @@ Checked by `scripts/build_handbook.py`: sodium at most 140 mg per serving; "lowe
 
 ## Make it fit you
 
-- **Savoury:** skip the sugar and use garlic powder and black pepper, or a salt-free herb blend without potassium chloride.
+- **Savory:** skip the sugar and use garlic powder and black pepper, or a salt-free herb blend without potassium chloride.
 - **Less carbohydrate:** use sucralose in place of the sugar.
 
 ## Log it in the app

@@ -102,7 +102,7 @@ planning: **check glucose before you start, check ketones if glucose is high, an
 ## Examples
 
 **A walk after dinner.** You walk for 15 minutes after dinner, five days a week. That is 75 minutes,
-halfway to the weekly goal. Add two 20-minute walks at the weekend and you are at 115. Your glucose
+halfway to the weekly goal. Add two 20-minute walks on the weekend and you are at 115. Your glucose
 before the walk is 140 mg/dL (7.8 mmol/L), a good range to start ([exercise consensus][EX17]).
 
 **A high reading before the gym.** Your glucose is 290 mg/dL (16.1 mmol/L) and you have not eaten for

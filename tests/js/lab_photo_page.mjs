@@ -163,21 +163,21 @@ const ROWS = [
   { analyte: 'phosphate', label: 'Phosphate', value: 1.2, unit: 'mmol/L', display: '1.2 mmol/L = 3.7 mg/dL', taken_on: '2026-10-07', printed_date: '2026-10-07', date_problem: null, date_note: null },
   { analyte: 'creatinine', label: 'Creatinine (blood)', value: 88, unit: 'µmol/L', display: '88 µmol/L = 1.00 mg/dL', taken_on: null, printed_date: '03/04/2026', date_problem: 'ambiguous', date_note: 'The date on the report could mean two different days. Enter the date of the test.' },
 ];
-const NOTICE = 'Read by AI from your photo. Check each value against the report before you tick it.';
+const NOTICE = 'Read by AI from your photo. Compare each value with the report before you check its box.';
 const answerOk = (rows = ROWS, extra = {}) => ({ status: 'ok', rows, dropped: { unknown_analyte: 2, unknown_unit: 0, out_of_range: 0 },
-  dropped_notes: ['2 lines were not recognised: it is not one of the tests this app keeps.'], notice: NOTICE, ...extra });
+  dropped_notes: ['2 lines were not recognized: it is not one of the tests this app keeps.'], notice: NOTICE, ...extra });
 const checkboxes = (root) => find(root, (e) => e.tag === 'input' && e.attrs.type === 'checkbox');
 const buttons = (root) => find(root, (e) => e.tag === 'button');
 const byText = (root, label) => buttons(root).find((b) => text(b).startsWith(label));
 
-// 1. The review table: every row starts unticked, the notice and the counts are there, a row without a date waits for one.
+// 1. The review table: every row starts unchecked, the notice and the counts are there, a row without a date waits for one.
 {
   const box = new El('div');
   const saves = [];
   const view = LP.review(box, answerOk(), { existing: [], today: TODAY, onSave: (kept) => saves.push(kept), onDiscard: () => { log.discarded = true; } });
   const boxes = checkboxes(box);
   out.start = {
-    notice: text(box).includes(NOTICE), dropped: text(box).includes('2 lines were not recognised'),
+    notice: text(box).includes(NOTICE), dropped: text(box).includes('2 lines were not recognized'),
     summary: text(find(box, (e) => e.attrs.class === 'lab-import-summary')[0]),
     ticked: boxes.map((b) => b.checked), disabled: boxes.map((b) => b.disabled),
     save: { text: text(view.save), disabled: view.save.disabled },
@@ -243,7 +243,7 @@ const byText = (root, label) => buttons(root).find((b) => text(b).startsWith(lab
   const box = new El('div');
   LP.nothing(box, { status: 'not_a_lab_report', message: 'This does not look like a lab report.', dropped_notes: [] });
   out.notAReport = text(box);
-  LP.nothing(box, { status: 'no_results', message: 'No result the app knows was found in this photo.', dropped_notes: ['3 lines were not recognised: it is not one of the tests this app keeps.'] });
+  LP.nothing(box, { status: 'no_results', message: 'No result the app knows was found in this photo.', dropped_notes: ['3 lines were not recognized: it is not one of the tests this app keeps.'] });
   out.noResults = text(box);
 }
 
@@ -355,7 +355,7 @@ const pdfOut = out.pdf;
 {
   await resetPdf();
   answer = null;
-  pdfState.rules.set('jpeg:page-1.jpg', { ...answerOk([POTASSIUM, PHOSPHATE], { dropped_notes: ['2 lines were not recognised: it is not one of the tests this app keeps.'] }) });
+  pdfState.rules.set('jpeg:page-1.jpg', { ...answerOk([POTASSIUM, PHOSPHATE], { dropped_notes: ['2 lines were not recognized: it is not one of the tests this app keeps.'] }) });
   pdfState.rules.set('jpeg:page-2.jpg', { ...answerOk([POTASSIUM, ALBUMIN]) }); // the potassium line is the same as page 1's
   pdfState.rules.set('jpeg:page-3.jpg', Object.assign(new Error('The photo is too wide for its height.'), { status: 422, detail: 'The photo is too wide for its height.' }));
   pdfState.rules.set('jpeg:page-4.jpg', { status: 'no_results', message: 'No result the app knows was found in this photo.', rows: [], dropped_notes: [] });

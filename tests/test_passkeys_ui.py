@@ -107,7 +107,7 @@ def test_the_pure_helpers():
     assert got["asr"]["response"] == {"clientDataJSON": "ew", "authenticatorData": "CQ", "signature": "MA", "userHandle": None}
     assert got["msg"] == ["No passkey was used. Try again, or sign in with your password.",
                           "This device already has a passkey for your account.",
-                          "No passkey was saved. The request was cancelled or took too long."]
+                          "No passkey was saved. The request was canceled or took too long."]
     assert got["line"].endswith("not used yet · synced to your account in the cloud.")
 
 

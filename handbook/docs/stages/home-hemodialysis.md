@@ -147,7 +147,7 @@ team in the morning.
 - [Medicare: kidney failure coverage][MED-ESRD].
 - [DaVita: hemodialysis fluid intake][DG23].
 - [CMS: preparing for emergencies on dialysis][CMSPREP].
-- [JBDS–Renal Association guidance on diabetes and haemodialysis][JBDS]; [ADA Standards of Care 2026, section 6][A26-6].
+- [JBDS–Renal Association guidance on diabetes and hemodialysis][JBDS]; [ADA Standards of Care 2026, section 6][A26-6].
 - [NKF: hemodialysis access][NKF-HDaccess]; [AKF: fistula and graft bleeds][AKF-bleed].
 - [2024 hyperglycemic crises consensus][HC24]: DKA criteria, Table 4 (lower ketone levels with kidney failure).
 - [KDOQI 2020 nutrition guideline][Q20]; [KDIGO 2022 diabetes in CKD guideline][K22].

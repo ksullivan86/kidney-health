@@ -1,5 +1,5 @@
 """First values from the environment (design note 20): ``SETTINGS_INITIAL_ONLY`` names the setting variables that the
-server writes once, on the first start that sees them, and that stay changeable in the app afterwards."""
+server writes once, on the first start that sees them, and that stay changeable in the app afterward."""
 from __future__ import annotations
 
 import io
@@ -160,7 +160,7 @@ def test_the_check_command_names_them(tmp_path):
     assert admin.main(["check"], env=env, out=out) == 0
     text = out.getvalue()
     assert "info: settings locked by env: push.enabled" in text
-    assert "info: first values from env (changeable in the app afterwards): sharing.enabled" in text
+    assert "info: first values from env (changeable in the app afterward): sharing.enabled" in text
 
 
 def test_the_activity_list_says_where_a_first_value_came_from():

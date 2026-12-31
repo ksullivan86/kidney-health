@@ -159,7 +159,7 @@ A1c is never urgent by itself. Lows and high glucose with ketones are.
 - [ADA Standards of Care 2026, section 6][A26-6]; [section 11][A26-11]; [section 15][A26-15],
   recommendation 15.3.
 - [NGSP: HbA1c units][NGSP]; [NIDDK: the A1C test][NIDDK-A1C].
-- [JBDS–Renal Association guidance on diabetes and haemodialysis][JBDS] (2016): HbA1c methods.
+- [JBDS–Renal Association guidance on diabetes and hemodialysis][JBDS] (2016): HbA1c methods.
 - [JBDS 2022 guidance on diabetes and dialysis][JBDS22]: recommendations 2.1–2.3, 2.6 and 6.2 (A1c and
   other markers on dialysis). It updates the 2016 guidance and no longer gives the 2016 A1c target of
   58–68 mmol/mol (7.5–8.5 %).

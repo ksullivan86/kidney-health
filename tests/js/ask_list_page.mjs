@@ -176,7 +176,7 @@ out.cancelled = { calls: take(), items: items(), lines: lines(bubble) };
 
 // 6. the server refuses the first item (the list is full): the card stays and the buttons come back
 resetServer([HOME, COSTCO]);
-server.fail = { on: 'POST item', status: 409, message: 'A list holds at most 500 items. Clear the ticked ones first.', after: 0 };
+server.fail = { on: 'POST item', status: 409, message: 'A list holds at most 500 items. Clear the checked ones first.', after: 0 };
 bubble = await say('milk', listCard());
 take();
 await buttonNamed(card(bubble), 'Add').click(); await settle();

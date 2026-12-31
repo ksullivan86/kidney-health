@@ -186,7 +186,7 @@
         const c = R.toCents(Number(r.price.value));
         if (c != null) { cents += c; n += 1; }
       }
-      total.textContent = n ? `${n} ticked, ${R.money(cents)} in all.` : 'Nothing is ticked.';
+      total.textContent = n ? `${n} checked, ${R.money(cents)} in all.` : 'Nothing is checked.';
     };
     for (const r of rows) { r.tick.addEventListener('change', sum); r.price.addEventListener('input', sum); }
     sum();
@@ -206,7 +206,7 @@
       const button = e.currentTarget;
       error.hidden = true;
       const chosen = rows.filter((r) => r.tick.checked);
-      if (!chosen.length) { error.textContent = 'Tick at least one line.'; error.hidden = false; return; }
+      if (!chosen.length) { error.textContent = 'Check at least one line.'; error.hidden = false; return; }
       const items = [];
       for (const r of chosen) {
         const nm = R.cleanText(r.name.value, R.LIMITS.name);

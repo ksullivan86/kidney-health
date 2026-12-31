@@ -127,7 +127,7 @@ and the foods where you switched off what the app learned from your log; the foo
 "settings"), your AI activity (what the app sent to an AI provider for you and what came back, for as long as
 the server keeps it; never photos), your daily AI call counts and the AI providers you agreed to send data to.
 If you linked your pantry to Grocy or Tandoor, it holds their addresses, never their keys.
-It also holds the shopping lists you made, and your recipes' tags, ratings, favourites and the days you cooked them.
+It also holds the shopping lists you made, and your recipes' tags, ratings, favorites and the days you cooked them.
 
 What is NOT in it: your password, your sign-in sessions, your assistant access tokens, your phone shortcut tokens and any
 API keys you stored (not even part of them). The person who runs the server keeps backups of the

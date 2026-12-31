@@ -219,11 +219,11 @@
       h('span', { class: 'hint', id: 'g-days-count-hint' }, `1 to ${st.maxDays} days.`),
       quick,
       h('fieldset', { class: 'field' }, h('legend', {}, 'Meals to plan'), mealsBox,
-        h('span', { class: 'hint' }, 'With none ticked, every meal with nothing logged yet. A ticked meal is planned on every day.'),
+        h('span', { class: 'hint' }, 'With none checked, every meal with nothing logged yet. A checked meal is planned on every day.'),
         h('label', { class: 'check', for: 'g-days-snack' }, snackBox, h('span', { class: 'check-text' }, 'Plan a snack too')),
         h('span', { class: 'hint', id: 'g-days-snack-hint' }, 'Off at first. Your choice is remembered.')),
       h('fieldset', { class: 'field' }, h('legend', {}, 'Meals that may repeat'), repeatBox,
-        h('span', { class: 'hint' }, 'A ticked meal may be the same on following days. Other meals change for 2 days. Your choice is remembered.'),
+        h('span', { class: 'hint' }, 'A checked meal may be the same on following days. Other meals change for 2 days. Your choice is remembered.'),
         h('details', { class: 'g-disclosure', id: 'g-days-ok' }, h('summary', {}, 'Foods and meals OK to repeat'),
           h('div', { id: 'g-days-ok-list' }))),
       h('details', { class: 'g-disclosure' }, h('summary', {}, 'Where ideas come from'), opts,
@@ -328,7 +328,7 @@
       const day = h('details', { class: 'g-days-day', 'data-date': d.date }, sum, inner);
       if (!opened && d.meals.length) { day.open = true; opened = true; }
       const box = inner;
-      if (!d.meals.length) box.append(h('p', { class: 'empty-state' }, 'Every meal of this day already has food, or its time has passed. Tick the meals you want planned anyway.'));
+      if (!d.meals.length) box.append(h('p', { class: 'empty-state' }, 'Every meal of this day already has food, or its time has passed. Check the meals you want planned anyway.'));
       for (const m of d.meals) {
         const sec = P.planMeal(m, false, { repeat });
         if (m.repeated) sec.append(h('p', { class: 'hint g-days-repeat' }, 'Same as a day before: nothing else fits.'));
@@ -353,7 +353,7 @@
     const add = $('#g-days-add');
     if (add) add.setAttribute('aria-label', entries.length ? `Add to plan: ${plural(entries.length, 'food', 'foods')} on ${plural(days, 'day', 'days')}` : 'Add to plan');
     live(entries.length ? `Plan option ${res.variant + 1}: ${plural(entries.length, 'food', 'foods')} on ${plural(days, 'day', 'days')}.`
-      : 'Every meal of these days already has food. Tick the meals to plan anyway.');
+      : 'Every meal of these days already has food. Check the meals to plan anyway.');
   }
 
   // What the plan adds, summed over the days (GET /api/plan/shopping's shape), with Copy list and Share list (note 22 part A).

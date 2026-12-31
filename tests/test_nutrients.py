@@ -120,7 +120,7 @@ def test_high_gi_flag_forces_high_carbs():
     by = _by_nutrient(warnings)
     assert by["carbs_g"]["level"] == "high"
     assert by["carbs_g"]["flag"] == "high_gi"
-    assert "glycaemic" in by["carbs_g"]["message"]
+    assert "glycemic" in by["carbs_g"]["message"]
     # no carbs -> nothing to warn about even if flagged
     assert n.food_warnings({"carbs_g": 0}, flags=["high_gi"]) == []
 
@@ -370,11 +370,11 @@ def test_suggest_targets_rejects_bad_input():
 
 
 def test_high_gi_below_one_carb_choice_is_only_a_medium_note():
-    """Ketchup (4.7 g) or one slice of white bread (14.3 g) must not rate red for glycaemic index alone."""
+    """Ketchup (4.7 g) or one slice of white bread (14.3 g) must not rate red for glycemic index alone."""
     ketchup = n.food_warnings({"carbs_g": 4.7, "sodium_mg": 150}, flags=["high_gi"])
     by = _by_nutrient(ketchup)
     assert by["carbs_g"]["level"] == "medium" and by["carbs_g"]["flag"] == "high_gi"
-    assert by["carbs_g"]["message"] == "High glycaemic index: 4.7 g fast-acting carbohydrate per serving"
+    assert by["carbs_g"]["message"] == "High glycemic index: 4.7 g fast-acting carbohydrate per serving"
     assert n.kidney_rating(ketchup) == "yellow"
     bread = _by_nutrient(n.food_warnings({"carbs_g": 14.3}, flags=["high_gi"]))
     assert bread["carbs_g"]["level"] == "medium"

@@ -70,7 +70,7 @@
   };
   // AI recipes (note 16 §8): the fixed lists the request offers.
   const DISHES = [['bowl', 'Bowl'], ['soup', 'Soup'], ['stew', 'Stew'], ['stir_fry', 'Stir-fry'], ['bake', 'Bake'], ['salad', 'Salad'],
-    ['sandwich', 'Sandwich'], ['pasta', 'Pasta'], ['rice_dish', 'Rice dish'], ['egg_dish', 'Egg dish'], ['porridge', 'Porridge'],
+    ['sandwich', 'Sandwich'], ['pasta', 'Pasta'], ['rice_dish', 'Rice dish'], ['egg_dish', 'Egg dish'], ['porridge', 'Oatmeal'],
     ['snack', 'Snack'], ['drink', 'Drink']];
   const MAKES = [1, 2, 4, 6];
   const RECIPE_KEYS = ['carbs_g', 'protein_g', 'potassium_mg', 'phosphorus_mg', 'sodium_mg', 'fluid_ml'];
@@ -845,7 +845,7 @@
     if (keys.includes('device') && (phone.device_only || !phone.no_device)) ticked.add('device');
     const group = h('div', { class: 'ai-ticks', role: 'group', 'aria-label': feature && rc ? `Which AI for ${open[0].label}` : 'Which AI' });
     const kept = rc ? open.filter((f) => [...ticked].some((k) => k !== 'device' && !mayUse(f, k))) : [];
-    const hint = h('p', { class: 'hint ai-switch-hint' }, ticked.size ? orderText(ticked) : 'Your features use different AIs. Tick here to set them all.',
+    const hint = h('p', { class: 'hint ai-switch-hint' }, ticked.size ? orderText(ticked) : 'Your features use different AIs. Check here to set them all.',
       kept.length ? ` Your admin keeps ${kept.map((f) => f.label).join(', ')} off some of these.` : '');
     const only = feature ? [feature] : open.map((f) => f.feature);
     const warn = ticked.has('cloud') && rc ? cloudWarning(rc, only) : null;
@@ -855,7 +855,7 @@
       input.addEventListener('change', async () => {
         const next = new Set(ticked);
         if (input.checked) next.add(key); else next.delete(key);
-        if (!next.size) { input.checked = true; toast('Keep at least one AI ticked.', 'info'); return; }
+        if (!next.size) { input.checked = true; toast('Keep at least one AI checked.', 'info'); return; }
         for (const el of group.querySelectorAll('input')) el.disabled = true;
         try {
           const now = await setChoice(next, rc, open, keys.includes('device'));
@@ -930,7 +930,7 @@
         input.addEventListener('change', () => {
           const next = new Set(picked);
           if (input.checked) next.add(key); else next.delete(key);
-          if (!next.size) { input.checked = true; toast('Keep at least one AI ticked.', 'info'); return; }
+          if (!next.size) { input.checked = true; toast('Keep at least one AI checked.', 'info'); return; }
           picks.set(feature, next);
           drawPick(box, me, feature);
         });
@@ -1286,7 +1286,7 @@
         if (key === shown) b.setAttribute('aria-pressed', 'true');
         row.append(b);
       }
-      tryBox.append(h('p', { class: 'hint' }, done.length ? 'Try another ticked AI on the same photo and keep the answer you like.' : 'Try the same photo with one AI.'), row);
+      tryBox.append(h('p', { class: 'hint' }, done.length ? 'Try another checked AI on the same photo and keep the answer you like.' : 'Try the same photo with one AI.'), row);
     }
     const what = button('What will be sent?', 'secondary', async (btn) => {
       clear(err);
@@ -1520,7 +1520,7 @@
         if (!food) return;
         entries.push({ date: state.date, meal, food_id: food.id, servings: s, status: st });
       }
-      if (!entries.length) { showError(err, 'Tick at least one food.'); return; }
+      if (!entries.length) { showError(err, 'Check at least one food.'); return; }
       await api.logBatch(entries);
       refreshDayCaches();
       btn.textContent = `Added ${entries.length}`;
@@ -2012,7 +2012,7 @@
     if (!rc) return null;
     const box = h('div', { class: 'ai-route-choice', id: 'set-ai-route-choice' });
     box.append(h('h3', { class: 'settings-subtitle' }, 'Choose the AIs for each feature'),
-      h('p', { class: 'hint' }, 'Tick one AI or more. With more than one, the first is asked and the next only when it can\'t answer. '
+      h('p', { class: 'hint' }, 'Check one AI or more. With more than one, the first is asked and the next only when it can\'t answer. '
         + 'The local AI runs on your server\'s own network. The cloud AI is a company\'s service outside it: the first time a feature '
         + 'sends something there, the app asks you first. Lab report photos always stay on the local AI.'));
     if (rc.own_wins) box.append(note('caution', h('p', {}, 'You use your own AI provider, so these choices count only after you switch back to the server\'s AI above.')));

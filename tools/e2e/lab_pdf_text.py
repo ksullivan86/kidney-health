@@ -180,7 +180,7 @@ def walk(hx: Harness, ai: TextAi, provider_id: int, tag: str, width: int, height
         check(f"[{tag}] the notice says the rows were read from the text where there was text",
               "from their text where they have it" in results, results[:300])
         ticked = page.evaluate("[...document.querySelectorAll('#lab-photo-results .lab-photo-list input[type=checkbox]')].map((c) => c.checked)")
-        check(f"[{tag}] every row starts unticked", ticked == [False] * 4, str(ticked))
+        check(f"[{tag}] every row starts unchecked", ticked == [False] * 4, str(ticked))
         check(f"[{tag}] the results have no sideways scroll", not overflow(page))
         card_shot(hx, page, f"results-{tag}")
 

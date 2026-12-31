@@ -22,7 +22,7 @@
   const MESSAGES = {
     failed: { text: 'Signing in with {label} did not work. Try again. If it keeps failing, ask your admin to check the server\'s clock and the sign-in settings.' },
     expired: { text: 'That sign-in took too long, or it was finished in another tab. Try again.' },
-    cancelled: { text: 'Sign-in was cancelled at {label}. Nothing was changed.' },
+    cancelled: { text: 'Sign-in was canceled at {label}. Nothing was changed.' },
     unavailable: { text: 'The server could not reach {label}. Try again later, or sign in another way.' },
     busy: { text: 'Too many sign-in attempts from here. Wait a few minutes and try again.' },
     full: { text: 'Too many sign-ins started. Try again soon.' },

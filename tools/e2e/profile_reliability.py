@@ -43,7 +43,7 @@ def height_walk(page, person, check) -> None:
     check("Settings saves Units for height", person.json("GET", "/api/me/settings")["settings"]["user.units.height"]["value"] == "cm")
     page.click("#tab-profile")
     page.wait_for_function("() => !document.querySelector('#pf-height-cm-field').hidden")
-    check("Profile then shows the height in centimetres", page.input_value("#pf-height") == "178" and not page.is_visible("#pf-height-ftin-field"))
+    check("Profile then shows the height in centimeters", page.input_value("#pf-height") == "178" and not page.is_visible("#pf-height-ftin-field"))
     person.json("PATCH", "/api/me/settings", {"user.units.height": "ft_in"})
 
 

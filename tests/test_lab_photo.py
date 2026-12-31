@@ -338,7 +338,7 @@ def test_consent_for_labs_is_required_and_no_other_purpose_stands_in(lab):
     assert f"sent to {asked['host']} (your local AI" in text and "to read the results" in text
     assert "name, date of birth and record numbers" in text and "cannot remove them" in text
     assert "not kept" in text and "Crop the photo to the results table" in text
-    assert "unticked" in text and "nothing is saved until you check it" in text
+    assert "unchecked" in text and "nothing is saved until you compare it" in text
     # agreeing to labs
     r = lab.client.post("/api/ai/consent", json={"provider_id": lab.local, "purpose": "labs"})
     assert r.status_code == 200, r.text
@@ -466,7 +466,7 @@ def test_a_good_report_gives_proposed_rows_with_the_apps_own_units_and_labels(la
     out = r.json()
     assert out["status"] == "ok" and out["dropped"] == {"unknown_analyte": 0, "unknown_unit": 0, "out_of_range": 0}
     assert out["provider"] == {"id": lab.local, "label": "Ollama", "model": "llava", "host": "ollama.lan:11434"}
-    assert out["notice"] == "Read by AI from your photo. Check each value against the report before you tick it."
+    assert out["notice"] == "Read by AI from your photo. Compare each value with the report before you check its box."
     assert [(x["analyte"], x["value"], x["unit"], x["taken_on"]) for x in out["rows"]] == [
         ("potassium", 5.4, "mmol/L", "2026-10-07"), ("phosphate", 1.2, "mmol/L", "2026-10-07"),
         ("creatinine", 88, "µmol/L", "2026-10-07"), ("egfr", 58, "mL/min/1.73 m²", "2026-10-07"), ("a1c", 53, "mmol/mol", "2026-10-07")]
@@ -497,7 +497,7 @@ def test_lines_the_app_does_not_know_are_dropped_and_counted(lab):
     assert r.status_code == 200 and out["status"] == "ok"
     assert [x["analyte"] for x in out["rows"]] == ["potassium"]
     assert out["dropped"] == {"unknown_analyte": 3, "unknown_unit": 2, "out_of_range": 3}
-    assert out["dropped_notes"][0] == "3 lines were not recognised: it is not one of the tests this app keeps."
+    assert out["dropped_notes"][0] == "3 lines were not recognized: it is not one of the tests this app keeps."
     assert len(out["dropped_notes"]) == 3
 
 

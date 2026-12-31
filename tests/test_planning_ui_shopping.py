@@ -1,4 +1,4 @@
-"""Share or copy the shopping list (design note 22, part A): what is not ticked yet as text, through the phone's share sheet or
+"""Share or copy the shopping list (design note 22, part A): what is not checked yet as text, through the phone's share sheet or
 the clipboard, with a text box to copy by hand where the clipboard is blocked. Nothing leaves the device otherwise (static checks;
 the Chromium check is in the PR)."""
 from __future__ import annotations

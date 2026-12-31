@@ -263,7 +263,7 @@
     actions.hidden = true;
     clear(host).append(h('div', { class: 'device-consent', role: 'group', 'aria-labelledby': `set-devices-${provider.id}-off-h` },
       h('h4', { id: `set-devices-${provider.id}-off-h` }, `Disconnect ${provider.name}?`),
-      h('p', {}, `${DEVICE && provider.where === 'phone' ? 'This iPhone' : DEVICE ? 'Your server' : 'The server'} stops fetching and forgets its sign-in to ${provider.name}. ${provider.id === 'whoop' ? 'Days and workouts' : 'Readings'} already here stay, unless you tick the box.`),
+      h('p', {}, `${DEVICE && provider.where === 'phone' ? 'This iPhone' : DEVICE ? 'Your server' : 'The server'} stops fetching and forgets its sign-in to ${provider.name}. ${provider.id === 'whoop' ? 'Days and workouts' : 'Readings'} already here stay, unless you check the box.`),
       h('label', { class: 'check', for: tickId }, tick, provider.id === 'whoop' ? ' Also delete the days and workouts that came from Whoop'
         : ` Also delete the readings that came from ${provider.name} (readings you edited stay)`),
       h('div', { class: 'settings-actions' }, no, yes)));

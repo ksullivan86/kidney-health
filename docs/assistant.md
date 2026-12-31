@@ -62,13 +62,13 @@ token is the sign-in.
 
 A token is a long secret, `kha_` followed by 43 letters, digits, `-` and `_`, that you paste into the chat
 assistant you connect. By default it gives that assistant **read-only** access to **your own** food log and
-targets (scope `assistant:read`): it cannot change anything. If you tick **Can also save food and recipes** when
+targets (scope `assistant:read`): it cannot change anything. If you check **Can also save food and recipes** when
 you make the token, it also has the scope `assistant:log`: the assistant can then add entries to your food log and
-save recipes as saved meals, after it has asked you (see [Tools that save](#tools-that-save)). If you tick **Also let it remember
+save recipes as saved meals, after it has asked you (see [Tools that save](#tools-that-save)). If you check **Also let it remember
 tastes (likes and dislikes)**, it also has the scope `assistant:prefs`: the assistant can then remember that you like or dislike a
-food or a kind of food (see [The tool that remembers a taste](#the-tool-that-remembers-a-taste)). The two ticks are separate:
+food or a kind of food (see [The tool that remembers a taste](#the-tool-that-remembers-a-taste)). The two checkboxes are separate:
 neither gives the other, and both are off by default. It never sees anyone else's data, and it cannot edit or delete anything
-(the one thing it can replace or clear is a taste, with the second tick).
+(the one thing it can replace or clear is a taste, with the second check).
 
 ### For people using the app
 
@@ -77,7 +77,7 @@ neither gives the other, and both are off by default. It never sees anyone else'
 1. Under **New token**, give the token a **name** (for example the app or device it is for, so you know which one
    to revoke later) and choose when it **expires**: after 30 days, 90 days (the default) or 1 year, or **Never (until you
    remove it)** if your admin allows it (`TOKENS_ALLOW_NEVER_EXPIRING`, on by default). A token that never expires works until
-   you revoke it, so revoke one you no longer use. Tick **Can also
+   you revoke it, so revoke one you no longer use. Check **Can also
    save food and recipes** only if you want the assistant to be able to save for you, and **Also let it remember tastes** only if
    you want it to be able to remember your likes and dislikes; both are off by default, and a token cannot be changed later (make
    a new one instead).
@@ -122,7 +122,7 @@ your data). Deleting your account deletes them.
 
 For 24 hours the server also keeps, for each save or taste change that carried a `request_key`, a one-way hash of the token's id and
 the key (never the key), what was saved (the entry ids or the saved meal's id, or the food or kind of food and the taste) and
-when, so that a retry is recognised ([Tools that save](#tools-that-save)).
+when, so that a retry is recognized ([Tools that save](#tools-that-save)).
 
 ### For the person running the server
 
@@ -198,7 +198,7 @@ works too), so what the assistant checked is what is saved.
 Rules for both:
 
 * **The person confirms first.** The tool descriptions and the [system prompt](#system-prompt-template) ask the model
-  to read the items back and wait for a yes before saving, and to say what was saved afterwards. The app cannot
+  to read the items back and wait for a yes before saving, and to say what was saved afterward. The app cannot
   check that the model did; what it can do is list every save in the person's activity and keep each one editable.
 * **Every save is in the activity list** with the token's name and what was saved (the entry count or the recipe's
   name), never the token.
@@ -219,8 +219,8 @@ Rules for both:
 
 Only a token made with **Also let it remember tastes (likes and dislikes)** (scope `assistant:prefs`) lists this tool. With any
 other token, including one that can save food and recipes, `tools/list` leaves it out and calling it is the same "Unknown tool"
-answer as for a tool that does not exist. The tick gives nothing else: that token can read, and it cannot save food or recipes
-unless you also ticked the first box.
+answer as for a tool that does not exist. That checkbox gives nothing else: the token can read, and it cannot save food or recipes
+unless you also checked the first box.
 
 | Tool | What it does |
 |---|---|
@@ -232,7 +232,7 @@ Rules for it:
   instructions tell the model to use it only when you say the taste yourself in this conversation, after reading it back and
   hearing yes; never to guess a taste from what you log or ask about; and never for an allergy (a taste is not an allergy: the app
   cannot check allergens). Unlike the Ask screen, which always shows you a card to confirm, an assistant connected with a token has
-  no card. That is why this is a separate tick, why every change is in your activity list and why it is limited.
+  no card. That is why this is a separate check, why every change is in your activity list and why it is limited.
 * **A low is never touched.** The tool has no part in treating a low: it does not read or change the Treating a low card, its
   options or the low pre-filter. Your own **Not for me** (and a kind of food you set to **Never suggest**) also take a food out of the
   Treating a low options in the app; so the tool **refuses Not for me** for a food that can treat a low (glucose tablets and gel,
@@ -439,7 +439,7 @@ name (never a token name), and every change of the choice is a row too.
   readings are always shown to you to check.
 * Both trust options need your admin to allow them: **Server administration → Server settings → Optional AI → Let people
   trust Ask to save without asking** (`ai.allow_trusted_saves`, `AI_ALLOW_TRUSTED_SAVES`; off by default). With it off the
-  choices are greyed out and Ask always asks first, whatever you chose before; the choice is kept and applies again if the
+  choices are grayed out and Ask always asks first, whatever you chose before; the choice is kept and applies again if the
   admin turns it back on.
 
 If you change the stored choice to **Ask me before every save**, or your admin turns trusted saves off while Ask
@@ -460,7 +460,7 @@ A taste is not an allergy: the app cannot check allergens, and if you mention on
 you to labels and your care team instead. The assistant is also told which foods and food groups you marked
 ([What is sent](ai.md#what-is-sent-and-what-never-is)), never what the app learned from your log. A taste only changes the
 order of suggestions: it never relaxes a limit or a warning, and it has no part in the Treating a low card. **An assistant
-connected with a token gets a tool of the same name only if you ticked "Also let it remember tastes" when you made the token**
+connected with a token gets a tool of the same name only if you checked "Also let it remember tastes" when you made the token**
 ([above](#the-tool-that-remembers-a-taste)); it has no card, so it is limited and listed in your activity. Ask itself is not
 changed by it: Ask still shows a card for every taste.
 * What never changes: no insulin or medicine doses (the dose check runs on the assistant's words), the app's numbers (every
@@ -539,7 +539,7 @@ the words you speak become text in the question box, and you press Send as alway
   a warning or the Treating a low options, and it can be changed or removed in Settings; every change is in the activity list and
   the tool is limited to 30 a day per token. If you do not want an assistant to change your preferences, make the token without
   **Also let it remember tastes** (the default).
-* The assistant cannot edit or delete anything (the one thing it can replace or clear is a taste, with the second tick), see lab
+* The assistant cannot edit or delete anything (the one thing it can replace or clear is a taste, with the second check), see lab
   results, the activity log or settings, or anyone else's data.
 
 ## The endpoint, for the person running the server

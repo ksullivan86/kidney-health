@@ -24,6 +24,7 @@ Rules that every change must keep:
   are read by patients, families and volunteers. Use plain words and short sentences, say each thing
   once, and leave out filler, stacked qualifiers and long asides in brackets. It should read like a
   person wrote it, not a tool.
+* **American English** on every screen and in the docs: "check the box", "color", "canceled" (`tests/test_american_words.py`).
 
 ## Two apps share this base
 

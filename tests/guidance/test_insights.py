@@ -188,7 +188,7 @@ def test_period_rules_days_over_weekend_hypo_count_change():
     over = got["period.potassium_mg.days_over"]
     assert over["severity"] == "attention"
     assert over["message"] == ("Potassium was over your limit on 2 of 7 days (Sat, Sun). The main source was potato. "
-                               "Mostly at the weekend.")
+                               "Mostly on weekends.")
     assert got["period.hypo.count"]["message"] == (
         "You logged 3 low-glucose treatments this week. Your diabetes team may want to know.")
     assert got["period.change.potassium_mg"]["message"] == "Potassium averaged 21 % less than the week before."

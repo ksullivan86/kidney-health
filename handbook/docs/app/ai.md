@@ -58,14 +58,14 @@ this middle way. The line then reads "Runs on your local AI (host); if its answe
 (host)". Your request goes to the AI at home first. A company's AI sees it **only if** the answer from home did not pass
 the app's checks (it was not usable, or the app's rules threw all of it out) **and** you agreed to send that kind of data
 to that company. It is not asked when the AI at home is switched off, slow, over its limit or declines the question. The
-consent sheet names both and has its own tick box for the company, so you can leave it off (you can agree later in Settings → AI
+consent sheet names both and has its own checkbox for the company, so you can leave it off (you can agree later in Settings → AI
 features). When the company's AI answered,
 the answer says so: "The local AI's answer did not pass the app's checks, so the cloud AI (host) answered." Both calls show
 in your AI activity and count in your daily limit. Ask and lab report photos never work this way.
 
 ### Choosing the AI yourself
 
-When the server has both an AI at home and a cloud AI, you tick the AIs you want: **AI: Local, Cloud**. Tick one or both.
+When the server has both an AI at home and a cloud AI, you check the AIs you want: **AI: Local, Cloud**. Check one or both.
 
 - **Local**: the AI at home. Nothing leaves the home network.
 - **Cloud**: a company's AI over the internet.
@@ -73,21 +73,21 @@ When the server has both an AI at home and a cloud AI, you tick the AIs you want
   device has Apple Intelligence.
 - **Your own AI**, on the Ask screen in the app: the one you added in **Keys and services**.
 
-With more than one ticked, the first is asked and the next only when it can't answer. The line under the ticks says the order,
-for example "Local first, then Cloud when it can't answer". Until you tick, they show what your admin chose.
+With more than one checked, the first is asked and the next only when it can't answer. The line under the checkboxes says the order,
+for example "Local first, then Cloud when it can't answer". Until you check, they show what your admin chose.
 
-**Settings → AI features** is where you turn each AI on or off. One row of ticks at the top sets every feature at once, and
+**Settings → AI features** is where you turn each AI on or off. One row of checkboxes at the top sets every feature at once, and
 under **Choose the AIs for each feature** each feature has its own row.
 
-Each AI screen (photos, Describe a meal, AI meal ideas, AI recipes and Ask) shows only the AIs you turned on for it. Tick the
-ones to use there. That pick is just for that screen and is not saved, and only the ticked AIs are asked. On a photo,
-**Try another AI** offers each other ticked AI and says which AI gave the answer you see. An AI that can't read photos on your
-server is named under the ticks instead.
+Each AI screen (photos, Describe a meal, AI meal ideas, AI recipes and Ask) shows only the AIs you turned on for it. Check the
+ones to use there. That pick is just for that screen and is not saved, and only the checked AIs are asked. On a photo,
+**Try another AI** offers each other checked AI and says which AI gave the answer you see. An AI that can't read photos on your
+server is named under the checkboxes instead.
 
 **Use AI features** in the iPhone app turns AI on or off for you everywhere: your server's AI, your own key and the device's
 own AI.
 
-An admin always has the ticks. Anyone else has them if the admin allows it. Only an AI the server has is offered. Your admin can
+An admin always has the checkboxes. Anyone else has them if the admin allows it. Only an AI the server has is offered. Your admin can
 keep a feature off the cloud AI: then that feature uses only the AI it may. Some things never change:
 
 - A feature your admin switched off stays off.
@@ -151,7 +151,7 @@ default at once ([design note 32][NOTE32]).
 | When you tap **Read it with AI** on a recipe page: the words of that page | Anything about you |
 | Your food preferences, if you wrote any (up to 200 characters) | Anything when you have not opted in |
 | The foods and food groups **you** marked *More like this*, *Less often* or *Not for me*, by name, to meal ideas and **Ask** only | What the app learned from your log; anything for describe a meal, photos or lab report photos |
-| Age in 10-year bands and sex, **only if you tick "share age and sex"** | |
+| Age in 10-year bands and sex, **only if you check "share age and sex"** | |
 | A label or plate photo (photo features only), with location and camera data removed | |
 | A photo of a lab report, or the text of its PDF pages, **only to the AI at home** and only after you agree to it separately. The report may show your name, date of birth and record numbers, which the app cannot remove from a photo: crop it to the results table if you can | |
 | Your messages in an **Ask** conversation, and the numbers the assistant looks up for it (your targets, today's totals, food names and nutrients), **only after you agree to it separately** | |
@@ -225,9 +225,9 @@ your own network, which is not set up on this server, so it is off."
 3. The AI only **copies** what is printed. The app keeps the tests it knows (potassium, phosphate, albumin, bicarbonate,
    urine albumin-to-creatinine ratio, creatinine, cystatin C, eGFR and HbA1c), in units it knows, with plausible numbers,
    and tells you how many lines it left out.
-4. You see the rows in the same table as a spreadsheet import, **all unticked**, with "Read by AI from your photo. Check
-   each value against the report before you tick it." Compare each value and its unit with the report, tick the ones that
-   match, type the date for any row that has none, and press **Save**. Only ticked rows are saved. A potassium of
+4. You see the rows in the same table as a spreadsheet import, **all unchecked**, with "Read by AI from your photo. Check
+   each value against the report before you check its box." Compare each value and its unit with the report, check the ones that
+   match, type the date for any row that has none, and press **Save**. Only checked rows are saved. A potassium of
    6.0 mmol/L or more shows the same urgent warning as when you type it.
 
 The AI never says whether a result is normal, high or low, and it never changes your targets: only you save results,
@@ -238,16 +238,16 @@ and your saved targets stay as they are until you save new ones in Profile. Talk
 Most lab websites give you the report as a PDF. Choose that file in the same card instead of a photo.
 
 * **The PDF itself is not sent.** Your browser opens it on your device and lists its pages ("Page 1", "Page 2", ...). Pages 1 to 6 start
-  ticked; you can tick up to 10. "Reading a page takes a while on your own AI; choose the pages with results." Only the pages you tick
+  checked; you can check up to 10. "Reading a page takes a while on your own AI; choose the pages with results." Only the pages you check
   are drawn, on your device, and sent **as pictures**, one at a time, to the AI at home and nowhere else.
 * **Page by page.** You see "Reading page 2 of 4..." and a **Cancel** button. The rows from all the pages come in one table, all
-  unticked, each saying which page it came from; a row that appears twice (a header on every page, say) is shown once. If one
+  unchecked, each saying which page it came from; a row that appears twice (a header on every page, say) is shown once. If one
   page cannot be read, it says so and the other pages still count.
 * **Some PDFs are refused**, with the reason: a file over 20 MB, a file that is not a PDF, one with more than 50 pages, a damaged
   one, a browser too old to open it, and a **PDF with a password** (the app never asks for it: open it on your device and take a
   screenshot of each page instead). A scanned report made of pictures in a few rare formats can come out blank: use a screenshot.
-* Everything else is the same as for a photo: the consent sheet, **What will be sent?**, the unticked rows, the dates you type, and
-  **Save** for the rows you tick.
+* Everything else is the same as for a photo: the consent sheet, **What will be sent?**, the unchecked rows, the dates you type, and
+  **Save** for the rows you check.
 
 ### Reading the text of a PDF
 
@@ -262,12 +262,12 @@ is faster and copies the exact numbers.
 * The app keeps a number only if it is written in the page's text. If the AI gives a number that is not there, the row is left out
   and a line says so. A date that is not in the text is left for you to type.
 * Each row says where it came from, for example "page 1 of your PDF, read from its text". Every row still starts unticked: check it
-  against the report before you tick it.
+  against the report before you check its box.
 
 ## Turn it on
 
 1. Check that your admin has switched AI on (**Settings → AI features** says whether it is on).
-2. Tick **Use AI features**.
+2. Check **Use AI features**.
 3. Choose the provider your admin offers, or your own key if allowed.
 4. Decide whether to share age band and sex. It is off by default.
 5. Optional: write food preferences such as "vegetarian, no fish" in **Settings → Meal guidance → Your food preferences** (the field is there when your server offers AI).
@@ -276,7 +276,7 @@ is faster and copies the exact numbers.
 
 ## Take it back
 
-- Untick **Use AI features** to stop all AI calls for your account.
+- Uncheck **Use AI features** to stop all AI calls for your account.
 - **Settings → AI features → AI activity** lists what was sent and what came back. What came back is the AI
   server's own answer, before the app checked it: the app used only the parts that passed, so words it never
   shows you, such as anything about insulin, doses or medicines, read [hidden] there. It is not advice. Your
@@ -290,7 +290,7 @@ is faster and copies the exact numbers.
 - AI can be wrong or slow. A home model on a small computer can take a minute or two; the app then shows
   its own ideas.
 - Photo reading copies what is printed. Check every field marked "from photo" against the label, and every lab report
-  row against the report before you tick it.
+  row against the report before you check its box.
 - Portions guessed from a plate photo were off by about a third on average in a 2025 test, and too
   small for big plates ([Fridolfsson 2025][FRIDOLFSSON25]). Do not count carbohydrate for insulin from a
   photo guess.
@@ -348,14 +348,14 @@ for example "How much potassium do I have left today?" or "Can I have a banana a
   is sent until you press **Send**, even if you chose to trust Ask. You see it, and any reply, under
   [Report a problem or suggest something](settings-and-keys.md#feedback).
 - **Putting things on a shopping list.** Say "put milk and eggs on the Costco list" and Ask shows a card: the list it
-  heard, or **New list** with that name, and each item with its amount. Untick or change anything, then press **Add**.
+  heard, or **New list** with that name, and each item with its amount. Uncheck or change anything, then press **Add**.
   Nothing goes on a list until you do, even if you chose to trust Ask. **Undo** takes off what was added and puts back
   any amount that was joined to a row already there. A list Ask made is removed again if it is empty.
 - **Changing a logged food.** Say "change yesterday's orange chicken to orange chicken sauce, same weight" or "make
   lunch's rice 150 g". Ask finds the entry and shows a card with it before and after, with the app's numbers. Nothing
   changes until you press **Change**, even if you chose to trust Ask. If you name no new amount, the entry keeps its
   weight. **Undo** puts the old food and amount back.
-- **Undo AI work.** **Undo AI work** is always at the top of Ask. It is greyed out until Ask saves something. It asks
+- **Undo AI work.** **Undo AI work** is always at the top of Ask. It is grayed out until Ask saves something. It asks
   first, then undoes everything Ask saved today, newest first, so things are as they were before Ask started. It still
   works after you leave Ask, reload or start a new conversation. Signing out clears it. Ask never deletes anything on
   its own.
@@ -396,14 +396,14 @@ the app with a personal token from **Settings → Outside AI apps**
 
 - The assistant **asks the app** for your targets, what is left of today, the values of a food, and how a meal
   would change your day. The app does the sums from your own log; the assistant is told never to make numbers up.
-- A token **reads only** unless you tick **Can also save food and recipes** when you make it. With that box
-  ticked the assistant can also add food to your log and save a recipe as a saved meal. It is told to read back
+- A token **reads only** unless you check **Can also save food and recipes** when you make it. With that box
+  checked the assistant can also add food to your log and save a recipe as a saved meal. It is told to read back
   what it will save and wait for your yes, and to say what it saved. A model can still get an amount wrong, so
-  look at **Today** or **Meals & combos** afterwards; you can edit or delete anything it saved, and each save is
+  look at **Today** or **Meals & combos** afterward; you can edit or delete anything it saved, and each save is
   listed in your activity. It can never change a setting or delete anything. A token that only reads leaves
   logging to you, in the app.
 - A second box, **Also let it remember tastes (likes and dislikes)**, is separate from the first and also off by
-  default. With it ticked, the assistant can remember that you like a food or a kind of food, want it less often or do
+  default. With it checked, the assistant can remember that you like a food or a kind of food, want it less often or do
   not want it, and it can forget one of these. That is all it can do with it. A taste only changes what the
   app suggests (**Not for me** keeps a food out of the suggestions, though it stays in search): it never changes a limit, a
   warning or a number, and it is not an allergy filter (the app cannot

@@ -258,7 +258,7 @@ def visit_pass(browser: Any, admin: Any, base: str, out: Path, width: int, heigh
     boxes = page.locator("#visit-checklist input[type=checkbox]")
     check(f"[{tag}] the handbook's six checklist items are there to tick", boxes.count() == 6)
     boxes.nth(0).check()
-    check(f"[{tag}] a ticked item stays ticked", boxes.nth(0).is_checked() and not boxes.nth(1).is_checked())
+    check(f"[{tag}] a checked item stays ticked", boxes.nth(0).is_checked() and not boxes.nth(1).is_checked())
     link = page.locator("#visit-check-link a")
     if mock:
         check(f"[{tag}] the demo has no handbook to link to", link.count() == 0)

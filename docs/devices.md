@@ -30,7 +30,7 @@ Whoop**; the handbook's Weight and blood pressure page and its Targets page expl
   person edits becomes theirs.
 * Only readings Withings knows are this person's are fetched. Withings marks a weighing it is not sure about (a guest on the
   scale) as "ambiguous"; those are left out until the person assigns them in the Withings app.
-* **Disconnect** stops the fetching and deletes the server's sign-in. Readings already fetched stay, unless the person ticks
+* **Disconnect** stops the fetching and deletes the server's sign-in. Readings already fetched stay, unless the person checks
   "Also delete the readings that came from Withings" (edited readings stay either way). The server also asks Withings to end
   its access; the person can check it in the Withings app under their account's connected apps.
 * If Withings stops accepting the sign-in (the person removed the app at Withings, or a year passed without a sync), the section
@@ -43,7 +43,7 @@ Whoop**; the handbook's Weight and blood pressure page and its Targets page expl
 
 Disconnect also cancels a pending sign-in or reconnect: its late reply cannot restore the connection. A newer completed
 sign-in keeps its connection when an older reply arrives. If the server switch or your sign-in ends while the company is
-answering, that pending connection is cancelled too.
+answering, that pending connection is canceled too.
 
 Disconnect also stops a sync that is still waiting for the company: its late reply cannot add readings back. Connecting
 again cancels the previous connection's sync, so its readings and errors cannot change the new connection. Turning devices
@@ -172,7 +172,7 @@ You need a **Whoop developer app**, a Whoop membership to sign in to the dashboa
 2. **Create a new app.** Fill in:
    * **Name**: your server's name, for example "Our family food log". People see it when they say yes.
    * **Contact email** and **Privacy policy URL**: yours. A link to your copy of [privacy.md](privacy.md) is fine.
-   * **Scopes**: tick `read:cycles`, `read:recovery`, `read:sleep`, `read:workout` and `offline`. The app does not use
+   * **Scopes**: check `read:cycles`, `read:recovery`, `read:sleep`, `read:workout` and `offline`. The app does not use
      `read:profile` or `read:body_measurement`.
    * **Redirect URL**: exactly `<PUBLIC_URL>/api/devices/whoop/callback`, for example
      `https://food.example.org/api/devices/whoop/callback`. Server administration → About this server shows it once Whoop is on.

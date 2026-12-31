@@ -1555,7 +1555,7 @@ def _validate(s: Settings) -> list[str]:
     warnings += _validate_email(s)
     warnings += _validate_reminders(s)
     if "*" in s.allowed_hosts:
-        warnings.append("ALLOWED_HOSTS contains '*': the Host check (DNS-rebinding defence) is switched off.")
+        warnings.append("ALLOWED_HOSTS contains '*': the Host check (DNS-rebinding defense) is switched off.")
     if s.docs_enabled:
         warnings.append("ENABLE_API_DOCS=true: /docs, /redoc and /openapi.json are served with a relaxed CSP.")
     return warnings

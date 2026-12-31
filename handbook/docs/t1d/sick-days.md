@@ -166,7 +166,7 @@ Ana has stage G4 kidney disease, takes an ACE inhibitor and has a fluid limit.
 - **11 a.m.** Ketones 1.8 and she vomits again. She calls her diabetes team straight away. They tell
   her to go to the emergency department because she cannot keep fluids down.
 - **Day 4.** She is well. She restarts the ACE inhibitor on the day her written plan says, books the
-  blood test the plan asks for, and ticks the restart off on her sick-day card.
+  blood test the plan asks for, and checks the restart off on her sick-day card.
 
 ## Ask your care team
 
@@ -175,7 +175,7 @@ Ana has stage G4 kidney disease, takes an ACE inhibitor and has a fluid limit.
 2. Which of my medicines should I pause when I am vomiting or have diarrhea, and when do I restart each one?
 3. How much extra fluid can I have on a sick day?
 4. Can you prescribe a blood ketone meter and strips?
-5. Who do I call at night or at the weekend?
+5. Who do I call at night or on the weekend?
 6. When should I have a blood test after an illness?
 
 ## Get help now if…

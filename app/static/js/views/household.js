@@ -355,7 +355,7 @@
         const cancel = h('button', { class: 'btn secondary', type: 'button', 'aria-label': `Cancel the invite to ${name}` }, 'Cancel');
         cancel.addEventListener('click', () => confirm.inline(actions, cancel, {
           message: `Cancel the invite to ${name}?`, confirmText: 'Cancel the invite', cancelText: 'Keep it',
-          onConfirm: async () => { await A.cancelAsk(asked.id); toast('Invite cancelled', 'ok'); await render(body, '#set-house-invite-h'); return true; },
+          onConfirm: async () => { await A.cancelAsk(asked.id); toast('Invite canceled', 'ok'); await render(body, '#set-house-invite-h'); return true; },
         }));
         actions.append(cancel);
       }
@@ -416,7 +416,7 @@
       cancel.addEventListener('click', () => confirm.inline(cancel.parentElement, cancel, { // every remove asks first (owner, 2026-12-19)
         message: 'Cancel this code? Nobody can join with it after that.',
         confirmText: 'Cancel the code', cancelText: 'Keep it',
-        onConfirm: async () => { await A.cancel(inv.id); toast('Code cancelled', 'ok'); await render(body, '#set-house-invite-h'); return true; },
+        onConfirm: async () => { await A.cancel(inv.id); toast('Code canceled', 'ok'); await render(body, '#set-house-invite-h'); return true; },
       }));
       waiting.append(h('li', { class: 'device' }, h('div', { class: 'device-main' }, h('span', { class: 'row-title' }, `Made ${fmtWhen(inv.created_at)}`),
         h('span', { class: 'row-sub' }, `Works until ${fmtWhen(inv.expires_at)}`)), h('div', { class: 'token-actions' }, cancel)));

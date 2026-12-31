@@ -117,7 +117,7 @@
   const fail = (code, detail) => new ZipError(code, detail ? `${REASON[code]} (${detail})` : REASON[code]);
 
   const abortError = () => {
-    const message = 'The reading was cancelled.';
+    const message = 'The reading was canceled.';
     return typeof root.DOMException === 'function' ? new root.DOMException(message, 'AbortError') : Object.assign(new Error(message), { name: 'AbortError' });
   };
 

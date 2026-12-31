@@ -90,7 +90,7 @@ Where the lines come from:
 1. How much carbohydrate should a meal have for me, and does a dessert need its own insulin?
 2. How much meat or fish should I eat at one meal before dialysis, or on dialysis?
 3. Which of these recipes fit my potassium and phosphorus limits, if I have them?
-4. Can you help me change a family favourite recipe so it fits my diet?
+4. Can you help me change a family favorite recipe so it fits my diet?
 
 ## Get help now if…
 

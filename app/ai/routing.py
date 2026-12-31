@@ -554,7 +554,7 @@ def plan(conn: sqlite3.Connection, store: SettingsStore, settings: Settings, pol
         route = str(changes.get(route_key(feature), store.get(conn, route_key(feature))))
         uses = {"local", "cloud"} if route == FALLBACK_ROUTE else {route} if route in route_choice.ROLES else set()
         if not uses <= set(roles):
-            raise RoutingError(f"{LABEL[feature]}: Auto uses an AI that this feature may not use. Tick that AI, or pick another for Auto.",
+            raise RoutingError(f"{LABEL[feature]}: Auto uses an AI that this feature may not use. Check that AI, or pick another for Auto.",
                                field=feature, reason="route_not_allowed")
     if allow:
         if store.env_value(store.definition(route_choice.ALLOW))[0]:

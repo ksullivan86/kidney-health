@@ -2,7 +2,7 @@
 in ``labs.js``, the hooks in ``ai.js`` and ``ai_routing.js``, ``css/labs.css``): the file is in the shell and the service worker,
 nothing in it is an inline script, handler, style or HTML string, it reaches the server only through the app's own AI client, the
 demo offers only a PDF's text (answered by a fixed example), and its behaviour (offered only when the server says so and why not, every row unticked, a row without a
-date cannot be ticked, only ticked rows are saved through the CSV import's own save) is checked by running the file against a
+date cannot be ticked, only checked rows are saved through the CSV import's own save) is checked by running the file against a
 fake page in Node (``tests/js/lab_photo_page.mjs``).
 
 A PDF (design note 13 §4.3, §5) is checked the same way, with a stand-in for ``KH.pdfPages`` (``tests/test_pdf_pages.py`` runs the real
@@ -30,7 +30,7 @@ SW = (STATIC / "sw.js").read_text(encoding="utf-8")
 LABS_CSS = (STATIC / "css" / "labs.css").read_text(encoding="utf-8")
 AI_CSS = (STATIC / "css" / "ai.css").read_text(encoding="utf-8")
 
-NOTICE = "Read by AI from your photo. Check each value against the report before you tick it."
+NOTICE = "Read by AI from your photo. Compare each value with the report before you check its box."
 
 
 def test_the_file_is_in_the_shell_after_labs_js_and_in_the_service_worker():
@@ -127,7 +127,7 @@ def test_every_row_starts_unticked_with_the_notice_and_a_missing_date_must_be_en
     start = page["start"]
     assert start["ticked"] == [False, False, False]  # nothing is ticked for the person
     assert start["notice"] is True and start["dropped"] is True
-    assert "None is ticked" in start["summary"] and "Nothing is saved until you press Save" in start["summary"]
+    assert "None is checked" in start["summary"] and "Nothing is saved until you press Save" in start["summary"]
     assert start["save"] == {"text": "Save 0 results", "disabled": True}
     assert start["disabled"] == [False, False, True]  # the row without a date cannot be ticked yet
     assert start["dateNeeded"][2] == "Date needed"
@@ -166,7 +166,7 @@ def test_text_from_the_server_is_drawn_as_text(page):
 
 def test_messages_instead_of_a_table(page):
     assert page["notAReport"] == "This does not look like a lab report."
-    assert page["noResults"].startswith("No result the app knows was found in this photo.") and "3 lines were not recognised" in page["noResults"]
+    assert page["noResults"].startswith("No result the app knows was found in this photo.") and "3 lines were not recognized" in page["noResults"]
 
 
 def test_the_card_is_offered_only_when_the_server_says_so_and_says_why_when_it_is_not(page):
@@ -237,7 +237,7 @@ def test_the_messages_are_the_ones_in_the_design_note_and_are_drawn_as_text():
                      "This PDF has more than 50 pages. Take screenshots of the pages with your results.",
                      "This browser cannot read a PDF here. Take a screenshot of each page instead.",
                      "Reading a page takes a while on your own AI; choose the pages with results.",
-                     "Each page you tick is drawn on this device and sent as a picture; the PDF file itself is not sent."):
+                     "Each page you check is drawn on this device and sent as a picture; the PDF file itself is not sent."):
         assert sentence in CODE, sentence
     assert "`That PDF is ${" in CODE and "MB; the largest this app reads is 20 MB.`" in CODE
     assert not re.search(r"\.(innerHTML|outerHTML)\b|insertAdjacentHTML|document\.(write|createElement)", CODE)  # the page list is built with h()
@@ -261,8 +261,8 @@ def test_a_pdf_pick_opens_it_here_and_lists_its_pages_with_the_first_six_ticked(
     assert pick["opened"] == [{"name": "results.pdf", "signal": True}]  # opened on this device, once, stoppable
     assert pick["legend"] == "Pages to read (this PDF has 8 pages)" and pick["labels"] == [f"Page {n}" for n in range(1, 9)]
     assert pick["ticks"] == "11111100" and pick["disabled"] == "00000000"
-    assert pick["hints"] == ["Reading a page takes a while on your own AI; choose the pages with results.", "6 pages are ticked.",
-                             "Each page you tick is drawn on this device and sent as a picture; the PDF file itself is not sent."]
+    assert pick["hints"] == ["Reading a page takes a while on your own AI; choose the pages with results.", "6 pages are checked.",
+                             "Each page you check is drawn on this device and sent as a picture; the PDF file itself is not sent."]
     assert pick["uploads"] == 0 and pick["consent"] == 0  # choosing a file sends nothing and asks nothing
     assert pick["state"]["list"] == "shown" and pick["said"] == ["Opening the PDF…"] and pick["progress"] is True and pick["error"] == ""
 
@@ -271,10 +271,10 @@ def test_at_most_ten_pages_can_be_ticked_and_a_short_pdf_ticks_what_it_has(page)
     ticks = pdf(page)["ticks"]
     assert ticks["first"] == "111111000000"
     assert ticks["full"] == {"ticks": "111111111100", "disabled": "000000000011",
-                             "count": "10 pages are ticked, the most at a time. Untick one to choose another."}
-    assert ticks["freed"] == {"ticks": "011111111100", "disabled": "000000000000", "count": "9 pages are ticked."}
+                             "count": "10 pages are checked, the most at a time. Uncheck one to choose another."}
+    assert ticks["freed"] == {"ticks": "011111111100", "disabled": "000000000000", "count": "9 pages are checked."}
     assert ticks["closedFirst"] == 1  # picking the 12-page file closed the first one
-    assert pdf(page)["onePage"] == {"ticks": "1", "count": "1 page is ticked."}
+    assert pdf(page)["onePage"] == {"ticks": "1", "count": "1 page is checked."}
 
 
 def test_each_ticked_page_is_one_request_with_its_own_picture_and_the_rows_are_one_table_with_page_numbers(page):
@@ -284,8 +284,8 @@ def test_each_ticked_page_is_one_request_with_its_own_picture_and_the_rows_are_o
     assert read["pdfAsPicture"] is False and read["signals"] == [True] * 4  # every request can be stopped
     assert read["consent"] == [["labs", "labs"]] * 4  # the photo's consent, asked again for each page (it answers at once once given)
     assert read["said"] == [f"Reading page {n} of 4…" for n in (1, 2, 3, 4)]
-    assert read["notice"] == ("Read by AI from the pages of your PDF that you ticked. Check each value against the report before you tick it.")
-    assert read["summary"].startswith("3 results read from your PDF. None is ticked")
+    assert read["notice"] == ("Read by AI from the pages of your PDF that you checked. Compare each value with the report before you check its box.")
+    assert read["summary"].startswith("3 results read from your PDF. None is checked")
     assert read["ticked"] == [False, False, False]
     assert read["rows"] == ["day 2026-10-07 Potassium 5.4 mmol/L page 1 of your PDF", "day 2026-10-07 Phosphate 1.2 mmol/L page 1 of your PDF",
                             "day 2026-10-07 Albumin 38 g/L page 2 of your PDF"]  # the potassium line of page 2 repeated page 1's: shown once, page 1
@@ -295,8 +295,8 @@ def test_each_ticked_page_is_one_request_with_its_own_picture_and_the_rows_are_o
 def test_a_failed_page_a_page_with_no_result_and_a_repeat_are_said_in_lines_and_the_others_still_count(page):
     read = pdf(page)["read"]
     assert read["lines"] == [
-        "Page 1: 2 lines were not recognised: it is not one of the tests this app keeps.",
-        "Page 2: 2 lines were not recognised: it is not one of the tests this app keeps.",
+        "Page 1: 2 lines were not recognized: it is not one of the tests this app keeps.",
+        "Page 2: 2 lines were not recognized: it is not one of the tests this app keeps.",
         "Page 3 could not be read: The photo is too wide for its height.",
         "Page 4: No result the app knows was found in this photo.",
         "1 result was the same as one already shown, so it is shown once.",
@@ -308,14 +308,14 @@ def test_a_failed_page_a_page_with_no_result_and_a_repeat_are_said_in_lines_and_
     bad = pdf(page)["badAnswer"]
     assert bad["uploads"] == ["jpeg:page-1.jpg", "jpeg:page-2.jpg", "jpeg:page-3.jpg"] and bad["rows"] == 2
     assert "Page 2 could not be read: The AI gave an answer that failed its checks." in bad["lines"]
-    assert pdf(page)["nothing"] == ("No result could be read from the pages you ticked. Page 1: This does not look like a lab report. "
+    assert pdf(page)["nothing"] == ("No result could be read from the pages you checked. Page 1: This does not look like a lab report. "
                                     "Page 2: The photo could not be read.")
 
 
 def test_a_refusal_that_would_repeat_stops_the_run_and_says_so(page):
     limit = pdf(page)["limit"]
     assert limit["uploads"] == ["jpeg:page-1.jpg"]  # the daily limit: pages 2 and 3 were not tried
-    assert limit["text"] == ("No result could be read from the pages you ticked. Page 1 could not be read: Daily limit reached. "
+    assert limit["text"] == ("No result could be read from the pages you checked. Page 1 could not be read: Daily limit reached. "
                              "Reading stopped here; the pages after it were not sent.")
     assert limit["closes"] == 1
 
@@ -363,7 +363,7 @@ def test_declining_the_consent_sends_nothing_and_leaves_the_pdf_chosen(page):
 def test_the_first_pages_consent_sheet_says_each_page_is_sent_as_a_picture(page):
     notice = pdf(page)["consentNotice"]
     assert notice["notices"] == [["Your photo goes to ollama.lan.", "Crop it.",
-                                  "Each page you tick is drawn on this device and sent as a picture; the PDF file itself is not sent."]]
+                                  "Each page you check is drawn on this device and sent as a picture; the PDF file itself is not sent."]]
     assert notice["uploads"] == [["jpeg:page-1.jpg", False], ["jpeg:page-1.jpg", False], ["jpeg:page-2.jpg", False]]  # 409, then agreed, then page 2
 
 
@@ -384,7 +384,7 @@ def test_the_messages_for_a_file_that_cannot_be_used_and_the_choice_is_forgotten
 
 def test_reading_with_no_page_ticked_says_so_and_sends_nothing(page):
     none = pdf(page)["noneTicked"]
-    assert none == {"error": "Tick at least one page to read.", "uploads": 0, "renders": 0, "count": "No page is ticked."}
+    assert none == {"error": "Check at least one page to read.", "uploads": 0, "renders": 0, "count": "No page is checked."}
 
 
 def test_a_new_pick_discard_and_a_photo_after_a_pdf_let_the_pdf_go(page):
@@ -444,14 +444,14 @@ def test_pages_with_text_are_read_as_text_by_default_and_say_so(page):
     assert read["uploads"] == [["jpeg:page-2.jpg", False]] and read["renders"] == [2]
     assert read["pages"] == ["page 1 of your PDF, read from its text", "page 1 of your PDF, read from its text",
                              "page 2 of your PDF, read from a picture of it", "page 3 of your PDF, read from its text"]
-    assert read["notice"].startswith("Read by AI from the pages of your PDF that you ticked, from their text where they have it.")
+    assert read["notice"].startswith("Read by AI from the pages of your PDF that you checked, from their text where they have it.")
     assert "Before sending, 1 line that may show your name, date of birth or record numbers was left out." in read["lines"]
     assert read["consent"] == [["labs", "labs"]] * 3  # the same consent as a lab report photo, every page
 
 
 def test_the_person_can_choose_pictures_for_every_page(page):
     pictures = page["text"]["pictures"]
-    assert pictures["sendLine"] == "Each page you tick is drawn on this device and sent as a picture; the PDF file itself is not sent."
+    assert pictures["sendLine"] == "Each page you check is drawn on this device and sent as a picture; the PDF file itself is not sent."
     assert pictures["texts"] == 0 and pictures["uploads"] == ["jpeg:page-1.jpg", "jpeg:page-2.jpg", "jpeg:page-3.jpg"]
     assert all(p.endswith("read from a picture of it") for p in pictures["pages"])
 

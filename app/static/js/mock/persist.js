@@ -351,7 +351,7 @@
           }
           resolve(outcome || { conflict: 'changed' });
         };
-        tx.onabort = () => (outcome && outcome.conflict ? resolve(outcome) : reject(tx.error || unavailableError('The save was cancelled.')));
+        tx.onabort = () => (outcome && outcome.conflict ? resolve(outcome) : reject(tx.error || unavailableError('The save was canceled.')));
         tx.onerror = () => { /* onabort follows */ };
       });
     } finally { try { db.close(); } catch (e) { /* ignore */ } }

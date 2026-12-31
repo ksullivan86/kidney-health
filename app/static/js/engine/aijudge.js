@@ -517,7 +517,7 @@
   }
   function judgePlate(answer, search, malformed = []) {
     if (answer.status !== 'ok' || !answer.items.length) {
-      const message = answer.status === 'no_food' ? 'No food was recognised in this photo.' : 'The AI was not sure what is in this photo; search for the foods instead.';
+      const message = answer.status === 'no_food' ? 'No food was recognized in this photo.' : 'The AI was not sure what is in this photo; search for the foods instead.';
       return { status: answer.status !== 'ok' ? answer.status : 'no_food', message, items: [], banner: PLATE_BANNER };
     }
     const items = [], dropped = [];

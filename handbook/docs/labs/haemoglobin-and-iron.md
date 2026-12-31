@@ -1,7 +1,7 @@
 ---
 title: Hemoglobin and iron
 description: "Anemia in kidney disease: the thresholds by sex, the iron tests, how often they are checked, the treatment order, transfusions before a transplant, and why treatment changes A1c."
-slug: haemoglobin-and-iron
+slug: hemoglobin-and-iron
 audience: [patient]
 applies_to: [all]
 status: draft
@@ -176,7 +176,7 @@ judge your glucose by your CGM or meter, not A1c alone ([A1c](a1c.md); [CGM metr
   3.4.3.2–3.4.3.3, 4.2, 4.4.
 - [KDIGO 2022 diabetes in CKD guideline][K22]: practice point 2.1.2 and Figure 10.
 - [Pecoits-Filho 2016: kidney disease and diabetes][DG55a].
-- [JBDS–Renal Association guidance on diabetes and haemodialysis][JBDS]; [JBDS 2022 guidance on
+- [JBDS–Renal Association guidance on diabetes and hemodialysis][JBDS]; [JBDS 2022 guidance on
   diabetes and dialysis][JBDS22]: HbA1c and iron deficiency.
 - [42 CFR 494.90: rules for US dialysis units][CFR494]: monthly hemoglobin.
 - [MedlinePlus: gastrointestinal bleeding][MEDLINE-GIB].

@@ -60,7 +60,7 @@ RULES: dict[str, dict[str, Any]] = {
     "W-2": _rule("KDOQI 2020 1.1.6", "OPINION", URL_KDOQI_2020),
     "W-3": _rule("KDOQI 2020 Table 5 (adjusted body weight, Karkeck)", "– (not validated in CKD)", URL_KDOQI_2020,
                  "using it above BMI 25"),
-    "W-4": _rule("KDOQI 2020 Table 5 (KDOQI 2000 adjusted oedema-free body weight)", "–", URL_KDOQI_2020,
+    "W-4": _rule("KDOQI 2020 Table 5 (KDOQI 2000 adjusted edema-free body weight)", "–", URL_KDOQI_2020,
                  "using it below BMI 18.5"),
     "N-1": _rule("GLIM 2019; ISRNM 2008; KDIGO 2024 PP 3.3.1.5", "consensus / PP", URL_GLIM_2019,
                  "used as a risk flag, not a diagnosis"),

@@ -146,7 +146,7 @@ GENERAL_PAGES: dict[str, str] = {
     "reference/about/": "About this handbook",
     "reference/units/": "Units and conversions",
     "reference/sources/": "Sources",
-    "reference/licences/": "Licences",
+    "reference/licences/": "Licenses",
 }
 
 
@@ -191,7 +191,7 @@ TIPS: tuple[Tip, ...] = (
     Tip(
         "hidden_sodium", "sodium_caution", "sodium",
         "Sodium is at {pct} % of today's limit. Most sodium comes from packaged and restaurant food, not the salt "
-        "shaker; herbs, spices, lemon and vinegar add flavour without it.",
+        "shaker; herbs, spices, lemon and vinegar add flavor without it.",
     ),
     Tip(
         "fluid_dialysis", "fluid_caution_dialysis", "fluid",

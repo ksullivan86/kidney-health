@@ -45,7 +45,7 @@ def test_the_key_box_is_write_only_and_the_words_say_what_is_sent() -> None:
     assert "type: 'password'" in LISTS and "autocomplete: 'off'" in LISTS
     assert "'Saved. Type a new one to change it.'" in LISTS and "It is kept locked on this server and never shown again." in LISTS
     assert "Only the foods\\' names and amounts are sent, ' + 'nothing else about you." in LISTS.replace("\n    ", " ")
-    assert "Nothing else about you is sent." in LISTS and "Untick what you already have." in LISTS
+    assert "Nothing else about you is sent." in LISTS and "Uncheck what you already have." in LISTS
     assert "checked: checks && checks.has(it.food_id) ? null : true" in LISTS  # ticked on this phone: starts unticked
 
 

@@ -71,9 +71,9 @@ ideas asks the same three in a person's words at the top ("How AI help is set up
 | **Re-order, swap, plan** (modes `rerank`, `swap`, `plan`) | An order of rule candidates, a pick among the rule swaps, or a pick among the planner's options per meal | Keeps the rule numbers and warnings; a plan is rebuilt and checked for the whole day again | The rule order, swaps and plan |
 | **Describe a meal** (`POST /api/ai/parse-meal`) | Phrases with a search term, an amount and a unit ("2 eggs" → `egg`, 2, `piece`), and an estimate of the weight and nutrients of the portion | Searches **your** food list for each phrase (3 matches at most); converts the amount only when the food's serving supports that unit; you pick each match, or the **AI estimate** when nothing matches | Normal search |
 | **Read a label** (`POST /api/vision/label`) | The printed values, `null` for anything not printed; the ingredient text | Converts salt to sodium (÷ 2.5) and % Daily Value to mg (FDA daily values, marked "estimated"), scales per-100 g labels, checks plausibility (energy vs fat, carbs and protein within 20 % + 20 kcal; minerals not implausibly high), scans the ingredients for phosphate and potassium additives with the app's own rules; returns a **draft** of a custom food that you check and save | Type the label into New food |
-| **Read the front of a pack** (`POST /api/vision/label?side=front`; part of Read a label) | The printed product name, brand and net amount, `null` for anything not printed; never nutrients | Converts ounces, pounds and fluid ounces to grams or millilitres with fixed factors; leaves an amount above 100 kg or 100 L empty; returns the name and pack size for you to check. Nothing is saved | Type the name and the pack size |
-| **Plate photo** (`POST /api/vision/plate`, off by default) | Food names, a search term, a rough weight, an estimate of the nutrients of the portion and how sure it is | Matches each name in **your** food list; suggests servings from the weight; offers the **AI estimate** as well, so a restaurant meal can be added too; unsure items start unticked; a fixed warning about photo portions | Normal search |
-| **Read a lab report photo** (`POST /api/ai/read-lab-report`, **local AI only**) | The printed result lines of the app's own lab tests (`potassium`, `phosphate`, `albumin`, `bicarbonate`, `uacr`, `creatinine`, `cystatin_c`, `egfr`, `a1c`): the number and unit exactly as printed, and the date as printed or `null`. Never a judgement, a range or advice | Keeps only the app's own tests and units, runs the checks of `POST /api/labs` on every value (a plausible number, converted by the app) and refuses a future date, counts what it left out ("3 lines were not recognised"), and returns **proposed rows**: every row starts **unticked**, a missing or ambiguous date is entered by you, and only the rows you tick are saved, through the ordinary `POST /api/labs/import`. It never says whether a value is normal, high or low | Type the result in Labs, or import a CSV |
+| **Read the front of a pack** (`POST /api/vision/label?side=front`; part of Read a label) | The printed product name, brand and net amount, `null` for anything not printed; never nutrients | Converts ounces, pounds and fluid ounces to grams or milliliters with fixed factors; leaves an amount above 100 kg or 100 L empty; returns the name and pack size for you to check. Nothing is saved | Type the name and the pack size |
+| **Plate photo** (`POST /api/vision/plate`, off by default) | Food names, a search term, a rough weight, an estimate of the nutrients of the portion and how sure it is | Matches each name in **your** food list; suggests servings from the weight; offers the **AI estimate** as well, so a restaurant meal can be added too; unsure items start unchecked; a fixed warning about photo portions | Normal search |
+| **Read a lab report photo** (`POST /api/ai/read-lab-report`, **local AI only**) | The printed result lines of the app's own lab tests (`potassium`, `phosphate`, `albumin`, `bicarbonate`, `uacr`, `creatinine`, `cystatin_c`, `egfr`, `a1c`): the number and unit exactly as printed, and the date as printed or `null`. Never a judgment, a range or advice | Keeps only the app's own tests and units, runs the checks of `POST /api/labs` on every value (a plausible number, converted by the app) and refuses a future date, counts what it left out ("3 lines were not recognized"), and returns **proposed rows**: every row starts **unchecked**, a missing or ambiguous date is entered by you, and only the rows you check are saved, through the ordinary `POST /api/labs/import`. It never says whether a value is normal, high or low | Type the result in Labs, or import a CSV |
 
 | **AI recipes** (`POST /api/ai/recipes`) | Up to 2 recipes (1 to rework one of yours) of 2–12 foods, each a food **id from the rule candidates** and the amount for the whole pot in quarter servings, a dish and a theme from fixed lists, reason codes, and cooking steps only when your admin turned them on | Works out one serving from the food rows, runs the same fit as **Fit to my targets** (lowers amounts, swaps a food, offers a smaller serving, and lists each change), so more than 3 servings of a food in one serving is made smaller, not dropped; drops what still does not fit, checks every reason claim, writes the title from the food names and the dish, and checks each step ([Recipes that fit](#recipes-that-fit)). It saves nothing: **Save recipe** is your tap | Saved recipes and Fit to my targets |
 | **Recipe lines** (`POST /api/ai/recipe-lines`) | For each ingredient line the app was not sure of: a plain food name, the closest common food, and its weight in grams | Looks the food up in the app's own list and takes the numbers from there, keeps a weight the recipe gives, marks the line **AI**, and leaves a food it does not know open | Finding the food yourself |
@@ -103,11 +103,11 @@ covered by the offline golden set (`tests/ai_golden/`, 118 cases).
 | G10, A2 | **No free text from the model reaches you in the meal features**: themes and reason codes from fixed lists, sentences written by the app's maintainers; a reason that is not true of the recomputed numbers is removed and counted | `guard.check_claims`, `guard.REASON_TEXT` |
 | G11 | A refusal is a valid answer: "This is outside what the app's AI helps with. Your care team can answer it." | |
 | G12 | **No AI writes without your say-so** | By default only your tap saves, through the ordinary routes. The one exception is the Ask chat when you chose to trust it and your admin allows it (G16) |
-| G13 | **Labelled**: "AI idea · provider · model · checked against your targets · not medical advice", plus how many ideas were dropped and why | Every idea carries the label |
+| G13 | **Labeled**: "AI idea · provider · model · checked against your targets · not medical advice", plus how many ideas were dropped and why | Every idea carries the label |
 | G14 | **One person per call**: only the requesting person's data; shared quotas per person | Every query takes the person's id |
 | G15 | **The Ask chat's answer is checked in code before it is shown**: a low or an emergency is answered by the app's cards without a model call; no insulin or medicine dose talk (withheld); every number with a nutrient or energy unit is one the tools returned or you typed (withheld otherwise); no links except the app's own `/learn/...` pages; at most 1200 characters; lab words add "Lab results are for your care team to interpret."; the tools' own figures are shown under every answer | `app/ai/chat.py` (`check_answer`, `safety_outcome`), `tests/test_ai_chat_checks.py`, `tests/test_ai_chat.py` |
 | G16 | **Saving from Ask is your choice, least trust first**: by default the assistant's request to save is a card (the foods the app found, the app's totals) and nothing is saved until you press Save, which posts to the ordinary route. "Trust it for this conversation" or "Trust it always" (Settings → AI features, behind a warning, and only while your admin has allowed it) lets it save at once, all or nothing, with Undo on every save. Either way the app's numbers, the low and emergency rules and the dose checks stay on, a message about a low or an emergency never saves, and a food eaten to treat a low is saved and never warned about. Photo and label readings are always shown to you to check | `app/ai/chat_save.py`, `tests/test_ai_chat_save.py`, `tests/test_ask_ui.py` |
-| G17 | **A lab report photo stays on your network and is only copied**: it is read only by the **local** AI (never a cloud AI, never a person's own provider, whatever the routing or the environment says); the model returns `{analyte, value, unit, taken_on}` lines and nothing else; the app drops every test and unit it does not know (counted), applies the checks of `POST /api/labs` and never keeps a future date; the review table starts with **every row unticked** and the line "Read by AI from your photo. Check each value against the report before you tick it."; nothing is saved without your tick, and then through the ordinary import; the AI activity row holds the photo's fingerprint, not the photo and not what the AI copied | `app/ai/lab_report.py`, `app/ai/routing.py` (`LOCAL_ONLY`), `app/vision.py`, `tests/test_lab_photo.py`, `tests/test_lab_photo_ui.py` |
+| G17 | **A lab report photo stays on your network and is only copied**: it is read only by the **local** AI (never a cloud AI, never a person's own provider, whatever the routing or the environment says); the model returns `{analyte, value, unit, taken_on}` lines and nothing else; the app drops every test and unit it does not know (counted), applies the checks of `POST /api/labs` and never keeps a future date; the review table starts with **every row unchecked** and the line "Read by AI from your photo. Compare each value with the report before you check its box."; nothing is saved without your check, and then through the ordinary import; the AI activity row holds the photo's fingerprint, not the photo and not what the AI copied | `app/ai/lab_report.py`, `app/ai/routing.py` (`LOCAL_ONLY`), `app/vision.py`, `tests/test_lab_photo.py`, `tests/test_lab_photo_ui.py` |
 | A3 | Text typed by people or read from packages cannot close the data block or hide instructions | `<`, `>`, `&` escaped in the data block; invisible and control characters removed; 80 characters per name |
 | A4 | Photos cannot attack the model server or carry location data | JPEG only, size and dimension limits, metadata removed by the server ([Photos](#photos)) |
 
@@ -160,7 +160,7 @@ be sent?" (`?dry_run=true`), and pinned by a snapshot test (`tests/test_ai_promp
 | Your food preferences text (≤ 200 characters) | Only if you wrote some |
 | What may repeat (`repeat_ok`): the meals you said may be the same on following days (meal names only), and which of the candidates (ids) and saved meals (refs) in this prompt you marked **OK to repeat** | Yes (meal features: ideas, AI order, swaps, "Let AI choose"), **only your own choices**, never as text. The instructions say these are tastes that never change the safety rules. Never to recipes, Describe a meal, photos or Ask |
 | The foods and food groups you marked **Like**, **Less often** or **Not for me**, by name (at most 10 of each, each name cut to 60 characters) | Yes, **only your own explicit choices**, to **meal ideas and Ask** and only with the consent you already gave for them (nothing is sent before you agree, and "What will be sent?" shows the lists). Never to Describe a meal, photos or lab report photos. **What the app learned from your log is never sent**, and neither is a food you told the app to stop learning about |
-| Age as a 10-year band and sex | Only if you tick "Share my age band and sex" |
+| Age as a 10-year band and sex | Only if you check "Share my age band and sex" |
 | The text you type into "Describe a meal" (≤ 300 characters) | Yes (that feature) |
 | Your messages in an Ask conversation (the last 20, each ≤ 2000 characters; a message about a low or an emergency is answered by the app and is never sent) and the app's own numbers the assistant looks up with its tools: your targets and a day's totals, food names and their nutrients | Yes (Ask only), after you agree to the separate "Ask conversations" consent |
 | Your voice recording from the Ask microphone (up to 60 seconds) | Only if you tap the microphone, **not to the AI provider**: to the speech-to-text server your admin set up (`STT_BASE_URL`), which turns it into text; the recording is deleted at once and never stored. Only the words you then choose to send go to the AI. See [Voice input](#voice-input-speech-to-text) |
@@ -253,9 +253,9 @@ Lab report text and photos go only to the local AI, and never fall back to a clo
   to that, and only when the local AI's answer did not pass the app's checks; the answer says which AI gave it, and when
   the cloud AI was asked it adds: *The local AI's answer did not pass the app's checks, so the cloud AI (api.openai.com)
   answered.*
-* **Choosing the server's local or cloud AI.** Unless your admin turned it off, Settings → AI features has a tick for each
+* **Choosing the server's local or cloud AI.** Unless your admin turned it off, Settings → AI features has a checkbox for each
   AI the server has: **Local** and **Cloud**, for all features at once or one by one under **Choose the AIs for each feature**.
-  With both ticked, the local AI is asked first. Until you tick, your admin's choice counts. A feature your admin
+  With both checked, the local AI is asked first. Until you check, your admin's choice counts. A feature your admin
   switched off stays off, and lab report photos always stay on the local AI. The first time a feature sends something to the
   cloud AI, the consent sheet asks you first. Each feature set to the cloud says what it sends there. If you use your own
   provider, that still wins. The line for the feature then ends *You chose this.*
@@ -265,7 +265,7 @@ Lab report text and photos go only to the local AI, and never fall back to a clo
   agree. Meal data, photos and Ask conversations are agreed separately. You are asked again when the provider's host or
   the policy text changes. Settings → AI features lists what you agreed to, with **Withdraw**. For a feature that is
   *local first, then cloud*, the sheet names both hosts, says that the cloud one is used only if the local AI is down or its answer
-  fails the app's checks, and has its own tick box, **Also allow the cloud AI (host) as the fallback**: leave it off and
+  fails the app's checks, and has its own checkbox, **Also allow the cloud AI (host) as the fallback**: leave it off and
   the cloud AI is never asked. You can agree later, from Settings → AI features (the feature's line has **Allow the cloud AI
   (host) as the fallback**) or from the answer that says the cloud AI was not asked; **Withdraw** in the same Settings
   list takes it back.
@@ -349,7 +349,7 @@ Lab report text and photos go only to the local AI, and never fall back to a clo
   account deletes it.
 * **Limits.** Shared AI calls per day (30 by default; photos and connection tests count); one AI call at
   a time per person; a "busy" message asks you to try again in a few seconds.
-* **Turning it off for you.** Untick **Use AI features**, or withdraw your consent. Nothing is sent after
+* **Turning it off for you.** Uncheck **Use AI features**, or withdraw your consent. Nothing is sent after
   that.
 
 ### Photos
@@ -363,7 +363,7 @@ leaves your device, and how far to trust it.
 and you have turned on **Use AI features**. A shelf can show a medicine label with your name, so this photo goes only to the
 local AI, even when other photos go to a cloud AI, and never to your own provider. You agree to send photos to that host the
 first time. The AI lists the foods it sees and leaves out medicines; it copies the net weight printed on a pack when
-it can read it, and never guesses a weight or nutrients. You tick what to add and
+it can read it, and never guesses a weight or nutrients. You check what to add and
 check each one. The photo and the answer are not kept ([design note 41 §8](dev/research/41-pantry.md)).
 
 ### Lab report photos
@@ -382,10 +382,10 @@ cloud AI, and never by a provider of your own, even if you chose one.
 3. The AI **copies** the printed results of the tests this app keeps (potassium, phosphate, albumin, bicarbonate, urine
    albumin-to-creatinine ratio, creatinine, cystatin C, eGFR and HbA1c). The app then keeps only the lines it understands,
    in units it knows, with plausible numbers (the check `POST /api/labs` makes) and no future date, and tells you how many
-   lines it left out ("3 lines were not recognised").
-4. The rows appear in the same table as a CSV import, **all unticked**, under "Read by AI from your photo. Check each value
-   against the report before you tick it." Check each value (and its unit) against the report, tick the ones that match,
-   enter the date for any row that has none (or whose date could mean two days), and press **Save**. Only the ticked rows
+   lines it left out ("3 lines were not recognized").
+4. The rows appear in the same table as a CSV import, **all unchecked**, under "Read by AI from your photo. Check each value
+   against the report before you check its box." Check each value (and its unit) against the report, check the ones that match,
+   enter the date for any row that has none (or whose date could mean two days), and press **Save**. Only the checked rows
    are saved, exactly as an import of a CSV file: the potassium warning and "what this changed" work the same.
 
 The photo is not kept: not on the server, not in the activity list (which holds its fingerprint and size only), and not in
@@ -396,14 +396,14 @@ photo is not a lab report, or cannot be read, you are told and nothing is shown.
 
 * **The PDF never leaves your device and the server never reads one.** Your browser opens it (with pdf.js, a PDF reader that
   ships with the app and runs in a separate worker in your browser: no eval, no scripts, no forms, no downloads) and shows a list,
-  "Page 1", "Page 2", ... Pages 1 to 6 start ticked and you can tick at most 10: "Reading a page takes a while on your own AI;
-  choose the pages with results." Only the pages you tick are drawn, **on your device**, and sent **as pictures** (one request
+  "Page 1", "Page 2", ... Pages 1 to 6 start checked and you can check at most 10: "Reading a page takes a while on your own AI;
+  choose the pages with results." Only the pages you check are drawn, **on your device**, and sent **as pictures** (one request
   each, checked and cleaned like any photo, to the local AI only, under the same consent). The consent sheet adds: "Each page
-  you tick is drawn on this device and sent as a picture; the PDF file itself is not sent."
+  you check is drawn on this device and sent as a picture; the PDF file itself is not sent."
 * **Page by page.** "Reading page 2 of 4…" with a **Cancel** button that stops between pages and gives up on the page being
   read. Each page counts as one AI call (`ai.shared_daily_limit`, `ai.max_concurrency`), and a small local model may take a
   minute or more for one. If you set "Show me the request before every AI call", you see each page's request first.
-* **One table.** The rows of all the pages are one list, all unticked, each saying which page it came from
+* **One table.** The rows of all the pages are one list, all unchecked, each saying which page it came from
   ("page 2 of your PDF"); a row that is the same as an earlier one (same test, value, unit and date: a header repeated on every
   page, for example) is shown once, with the first page's number. A page that could not be read says so ("Page 3 could not be
   read: ...") and the other pages still count; a page with no result the app keeps says that ("Page 2: ...").
@@ -436,7 +436,7 @@ read pictures.
   number is not written in the page's text." A date that is not written in the text is left for you to enter. Then the same checks
   as for a photo apply.
 * **One table, as before.** Each row says where it came from: "page 1 of your PDF, read from its text" or "page 2 of your PDF, read
-  from a picture of it". Every row starts unticked, and nothing is saved until you tick rows and press Save.
+  from a picture of it". Every row starts unchecked, and nothing is saved until you check rows and press Save.
 * **Limits.** A page with more than 20,000 characters, or more text than the local AI's prompt can take (`AI_CONTEXT_TOKENS`), is
   read as a picture. A table printed in an odd order can give mixed-up lines; the AI then copies less, and the check above stops a
   wrong number from another line only if that number is not on the page at all. Check each row against the report.
@@ -467,7 +467,7 @@ Instance settings (Server administration → Server settings; each can be locked
 | `ai.allow_trusted_saves` (`AI_ALLOW_TRUSTED_SAVES`) | `false` | Lets people choose, in Settings → AI features, to trust Ask to save food and recipes without asking (for one conversation, or always), after a warning. Off: Ask always shows a card and saves only when the person presses Save, whatever a person chose earlier. Needs `ai.chat_enabled`. Every save is undoable, and the number, low-and-emergency and dose checks stay on |
 | `ai.chat_enabled` (`AI_CHAT_ENABLED`) | `false` | The Ask screen (chat). Needs `ai.enabled`. While off, `POST /api/ai/chat` answers 404 and nobody sees the Ask tab. Each question can use up to 7 model calls, so `ai.shared_daily_limit` (30) goes faster than with the other features |
 | `ai.route.photos`, `ai.route.meal_ideas`, `ai.route.describe`, `ai.route.chat` (`AI_ROUTE_PHOTOS`, `AI_ROUTE_MEAL_IDEAS`, `AI_ROUTE_DESCRIBE`, `AI_ROUTE_CHAT`) | `local` | Which shared AI the feature uses: `local`, `cloud`, `off` or `any` (the rule from before routing); all four also `local_then_cloud` (Auto: the local AI first, the cloud AI only when the local AI is down or its answer fails the app's checks; Ask moves only when the local AI is down as a message starts). Set in Server administration → AI providers → Which AI does each feature use? ([below](#which-ai-does-each-feature-use)) |
-| `ai.route_allow` (`AI_ROUTE_ALLOW`) | `both` for each | Which of the server's AIs each feature may use: `both`, `local` or `cloud`, per feature, as JSON in the environment (for example `{"chat": "local"}`). Nobody can pick, try or be sent to an AI a feature does not allow. The route (what Auto uses) must fit it: `local_then_cloud` needs `both`. Set in Server administration → AI providers with the Local and Cloud ticks |
+| `ai.route_allow` (`AI_ROUTE_ALLOW`) | `both` for each | Which of the server's AIs each feature may use: `both`, `local` or `cloud`, per feature, as JSON in the environment (for example `{"chat": "local"}`). Nobody can pick, try or be sent to an AI a feature does not allow. The route (what Auto uses) must fit it: `local_then_cloud` needs `both`. Set in Server administration → AI providers with the Local and Cloud checks |
 | `ai.route.recipes` (`AI_ROUTE_RECIPES`) | `local` | AI recipes: `local`, `cloud`, `off`, `any` or `local_then_cloud`, like meal ideas |
 | `ai.recipe_steps` (`AI_RECIPE_STEPS`) | `false` | Cooking steps written by AI in AI recipes. Turn it on only after a live run of `scripts/ai_eval.py` on your model with `steps_unsafe_shown` 0 ([Recipes that fit](#recipes-that-fit)) |
 | `ai.route.labs` (`AI_ROUTE_LABS`) | `local` | Reading a photo of a lab report: `local` or `off` **only**. `cloud` and `any` are refused by the setting, the admin screen, the API and the environment (a report shows a name and a date of birth), and a person's own provider is never used for it. With no local AI the feature is off |
@@ -577,9 +577,9 @@ Each is `local`, `cloud`, `off` or `any`, except `labs`, which is `local` or `of
 `describe`, `recipes` and `chat` can also be **`local_then_cloud`** ([below](#local-first-cloud-only-when-the-local-answer-fails)); `labs`
 cannot.
 
-**The screen.** Each feature has two ticks, **Local AI** and **Cloud AI**: the AIs it may use (`ai.route_allow`,
-`AI_ROUTE_ALLOW`). Untick both to switch it off. With both ticked, **Auto uses** picks what the feature uses for people who
-have not chosen an AI themselves (the route above: Local, Cloud or Local, then cloud). Untick Cloud AI to keep a feature off
+**The screen.** Each feature has two checkboxes, **Local AI** and **Cloud AI**: the AIs it may use (`ai.route_allow`,
+`AI_ROUTE_ALLOW`). Uncheck both to switch it off. With both checked, **Auto uses** picks what the feature uses for people who
+have not chosen an AI themselves (the route above: Local, Cloud or Local, then cloud). Uncheck Cloud AI to keep a feature off
 the cloud for everyone: nobody can choose it, *Try another AI* does not offer it, and a choice made before is ignored.
 Lab report photos have only Local AI.
 
@@ -743,27 +743,27 @@ whether the person agreed); an answer adds `cloud_fallback` only after a fallbac
 *Design note 32.* Everyone decides, feature by feature, whether their requests go to the server's local AI or to its cloud AI
 (owner, 2026-12-18: "any user should be able to pick what AI they use"). To keep everyone on your routing, turn off **Let people
 pick the server's local or cloud AI** in Server settings, or set `AI_PERSON_ROUTE_CHOICE_ENABLED=false`. Admins keep the choice
-either way, because they already set every feature's route. The per-person tick of earlier versions is no longer needed.
+either way, because they already set every feature's route. The per-person check of earlier versions is no longer needed.
 
-**Ticks, any mix** (owner, 2026-12-21): when the server has both a local and a cloud AI, everyone sees **AI: Local, Cloud** as
-two ticks. Both ticked is `local_then_cloud` for the person: the local AI first, the cloud AI when the local one is down or its
+**Checkboxes, any mix** (owner, 2026-12-21): when the server has both a local and a cloud AI, everyone sees **AI: Local, Cloud** as
+two checkboxes. Both checked is `local_then_cloud` for the person: the local AI first, the cloud AI when the local one is down or its
 answer fails the checks, as the admin route of that name. Each AI screen (photos, Describe a meal, AI meal ideas, AI recipes,
-Ask) has ticks for its own feature; the top of Settings → AI features sets every feature, and **Choose the AIs for each
-feature** lists each one. Until the person ticks, the ticks show the admin's route. Lab report photos are never part of it.
+Ask) has checkboxes for its own feature; the top of Settings → AI features sets every feature, and **Choose the AIs for each
+feature** lists each one. Until the person checks one, the checkboxes show the admin's route. Lab report photos are never part of it.
 
-In the iPhone app paired with the server, the ticks add **This device**: Apple's AI on the iPhone, iPad or Mac, so nothing you
+In the iPhone app paired with the server, the checkboxes add **This device**: Apple's AI on the iPhone, iPad or Mac, so nothing you
 write leaves it. Alone it is "Use only this iPhone's AI"; with the server's AIs it is asked when the server can't answer;
-unticked, the phone's own AI is not asked. The server's choice is sent through the app's token, which can read and set it but never a person's own key.
+unchecked, the phone's own AI is not asked. The server's choice is sent through the app's token, which can read and set it but never a person's own key.
 
-**Settings turns the AIs on, a screen picks among them** (owner, 2026-12-22). The saved ticks are in Settings → AI features.
-A feature's own screen shows only the AIs turned on for it, all ticked, and its ticks are for that screen only. With one server
-AI ticked the request carries `?ai=local` or `?ai=cloud` (photos, `POST /api/ai/next-meal`, `/recipes`, `/parse-meal`, `/chat`);
-with all ticked it follows the saved choice. The admin's limits still apply (`blocked_by_admin`). On the iPhone, **This device**
-alone sends a photo with `?ai=device`. Ask in the app also offers **Your own AI** and sends the ticked mix as `?only=`
+**Settings turns the AIs on, a screen picks among them** (owner, 2026-12-22). The saved choices are in Settings → AI features.
+A feature's own screen shows only the AIs turned on for it, all checked, and its checks are for that screen only. With one server
+AI checked the request carries `?ai=local` or `?ai=cloud` (photos, `POST /api/ai/next-meal`, `/recipes`, `/parse-meal`, `/chat`);
+with all checked it follows the saved choice. The admin's limits still apply (`blocked_by_admin`). On the iPhone, **This device**
+alone sends a photo with `?ai=device`. Ask in the app also offers **Your own AI** and sends the checked mix as `?only=`
 ([design note 59](dev/research/59-ask-without-a-server.md)).
 
 **Try another AI.** On a label or plate photo, anyone who may pick their AI can read the same photo again with each other AI
-ticked for it and keep the answer they like. The answer shown is named by the AI that gave it. Each try is one AI call. The cloud AI asks for consent before the first photo goes
+checked for it and keep the answer they like. The answer shown is named by the AI that gave it. Each try is one AI call. The cloud AI asks for consent before the first photo goes
 to it. Turning off the switch above also turns this off.
 
 **What Cloud sends.** When Cloud is on, each screen says what its feature sends, and Settings lists them all:
@@ -790,8 +790,8 @@ What stays the same:
 * A person who chose **My own provider** keeps it. Their per-feature choice counts again when they switch back to the server's AI.
 * The AI activity list names the provider that answered, as before.
 
-The server checks the switch and the tick on every request. If you untick a person or turn the switch off, their next request
-uses your routing again. Their choices are kept, not deleted: if you tick them again, the old choices apply again. If the AI a
+The server checks the switch and the checkbox on every request. If you uncheck a person or turn the switch off, their next request
+uses your routing again. Their choices are kept, not deleted: if you check them again, the old choices apply again. If the AI a
 person chose goes away (for example you delete the local provider), that feature is off for them with the message *You chose an
 AI that is not set up on this server any more* until they choose again; it never moves to the other AI on its own.
 
@@ -935,7 +935,7 @@ The overlay sets `AI_ENABLED=true`, `AI_PROVIDER=ollama`, `AI_BASE_URL=http://ol
 `AI_MODEL` and `AI_VISION_MODEL` (`qwen3-vl:8b`; `gemma4:e4b` on small GPUs or CPU), `AI_PRIVATE_HOSTS=ollama:11434`,
 and `OLLAMA_CONTEXT_LENGTH=16384` (the default 4096 cuts the prompt). Each person still opts in. Do not
 "fix" a host-local Ollama with `pasta:--map-gw`: that exposes every loopback service of the host to the
-container. `llama3.2-vision` is not suggested as a default: its licence excludes people in the EU from
+container. `llama3.2-vision` is not suggested as a default: its license excludes people in the EU from
 the multimodal models.
 
 #### Kubernetes
@@ -1283,7 +1283,7 @@ A provider's address is configurable, so it is treated as untrusted (`app/ai/net
   be sent, so it asks again. Answers that fell back to the app's own result are not kept. Kept answers live
   in the server's memory only, per person, and are forgotten when the person deletes their AI activity or
   withdraws consent (note 06 §4.13, `app/ai/cache.py`).
-* Each call allows at most one extra request: a retry after a 429 (honouring `Retry-After` up to 10 s),
+* Each call allows at most one extra request: a retry after a 429 (honoring `Retry-After` up to 10 s),
   a 5xx or a connection error (after 1 s), or one repair turn after an answer that was not valid JSON.
 * Settings → AI features → **AI usage** (admins; `GET /api/admin/ai-usage`) shows requests and tokens per person and
   provider. Admins never see what was sent.
@@ -1473,5 +1473,5 @@ The app stays a logging and food-choice aid: it restates the care team's targets
 them, and never touches insulin or medication. Software that recommends insulin adjustments is a
 regulated medical device in the US (21 CFR 862.1358); the FDA's clinical decision support exemptions
 assume a healthcare professional as the user. WHO's guidance on large multimodal models in health warns
-about false statements and automation bias, which is why AI output is labelled and shown next to the
+about false statements and automation bias, which is why AI output is labeled and shown next to the
 rules, never instead of them (note 04 F12).

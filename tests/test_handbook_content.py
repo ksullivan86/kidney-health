@@ -581,7 +581,7 @@ def test_si_phosphate_table_gives_the_edges_the_app_uses() -> None:
 
 def test_the_search_field_has_an_edge_that_stands_out_3_to_1():
     """In the header the search field was a darker teal box with no edge, 1.5:1 on the teal; on a phone the open field had
-    the colour of the results under it. WCAG 1.4.11 asks 3:1 for the edge of a field (tools/e2e/a11y.py checks the app's)."""
+    the color of the results under it. WCAG 1.4.11 asks 3:1 for the edge of a field (tools/e2e/a11y.py checks the app's)."""
     css = (DOCS / "stylesheets" / "extra.css").read_text(encoding="utf-8")
 
     def lum(c):

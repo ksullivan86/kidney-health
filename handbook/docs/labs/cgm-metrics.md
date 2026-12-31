@@ -172,7 +172,7 @@ Most CGM apps can make an **AGP** (ambulatory glucose profile) report: a one-pag
 - [ADA Standards of Care 2026, section 6][A26-6] (recommendations 6.3b–6.3c) and [section 7][A26-7]
   (confirming with a meter; interfering substances).
 - [KDIGO 2022 diabetes in CKD guideline][K22]: practice points 2.1.3–2.1.6, 2.2.2.
-- [JBDS–Renal Association guidance on diabetes and haemodialysis][JBDS] (2016): CGM lag, sensor start,
+- [JBDS–Renal Association guidance on diabetes and hemodialysis][JBDS] (2016): CGM lag, sensor start,
   lows after dialysis.
 - [JBDS 2022 guidance on diabetes and dialysis][JBDS22]: glucose during and after hemodialysis, checks
   before and after sessions, CGM on dialysis (recommendations 2.8–2.9), dialysis glucose goals.

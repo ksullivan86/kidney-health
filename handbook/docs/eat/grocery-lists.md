@@ -16,7 +16,7 @@ sources: [FDC, DG46a, DG22, DG4, DG20, DG34, DG5]
 
 # Grocery lists for the sample menus
 
-One checklist per sample menu, for one person for a week, generated from the menus so the amounts always match. Tick items off on your phone or print the page. Fresh food over packaged: more than 70 % of the sodium people eat comes from packaged and restaurant food, and phosphate additives are absorbed almost completely.
+One checklist per sample menu, for one person for a week, generated from the menus so the amounts always match. Check items off on your phone or print the page. Fresh food over packaged: more than 70 % of the sodium people eat comes from packaged and restaurant food, and phosphate additives are absorbed almost completely.
 
 ## Stages 1 and 2
 

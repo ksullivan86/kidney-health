@@ -147,8 +147,8 @@ If your server is set up for it, a food you made or corrected that has a barcode
 Open Food Facts is a free, public food list. Sending your numbers there helps the next person who scans that package.
 
 1. Tap **Send to Open Food Facts**. The app shows each fact next to what the list has now. Nothing is sent yet.
-2. Untick anything you did not read on the package.
-3. Tick **I read these facts on the package**, then tap **Send**.
+2. Uncheck anything you did not read on the package.
+3. Check **I read these facts on the package**, then tap **Send**.
 
 What you send is public and stays public. It comes from your server's account. Your name, notes and log are not sent.
 
@@ -170,13 +170,13 @@ If your admin enables it, tap **Scan** on **Add**, point the camera at your plat
 for example "brown rice, I ate half", and tap **Read again**. Eating out? Tap **Add a menu photo** and take a photo or a screenshot of the menu. The AI lists the dishes it
 can read. Tap the one you had, and its name and description go into **Tell the AI more**, where you can change them. A bad photo? Tap **Retake** under it. With a kitchen scale,
 tap **Weigh a food on the kitchen scale**, pick the food and put it on the scale: its servings fill in. The app matches each one to foods in your own list and works out servings from the weight;
-the AI never supplies nutrient numbers. Foods the AI was unsure about start unticked, and nothing is added
+the AI never supplies nutrient numbers. Foods the AI was unsure about start unchecked, and nothing is added
 until you tap **Add selected** (as planned, unless you choose eaten). Portions from photos are
 rough: in a 2025 test the best AI models were off by about 36 % on average, and they guessed too low for
 large portions ([Fridolfsson 2025][FRIDOLFSSON25]). On a 60 g carbohydrate meal, that is about 20 g too
 many or too few. Weigh or measure when it matters.
 
-The answer says which AI gave it, such as **Answer from Local AI**. Each other AI you ticked has its own **Try** button, on the same
+The answer says which AI gave it, such as **Answer from Local AI**. Each other AI you checked has its own **Try** button, on the same
 photo. If the packet has a barcode, tap **Ignore barcodes** in the iPhone app's camera first.
 
 !!! warning "Do not count carbohydrate for insulin from a photo estimate alone"

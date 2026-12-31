@@ -883,7 +883,7 @@
     if (planState.meals) {
       if (!planState.meals.length) {
         planState.result = null;
-        clear(out).append(h('p', { class: 'empty-state' }, 'Tick at least one meal to plan.'));
+        clear(out).append(h('p', { class: 'empty-state' }, 'Check at least one meal to plan.'));
         $('#g-plan-use').disabled = true;
         return;
       }
@@ -930,7 +930,7 @@
     if (stale) out.append(stale);
     out.append(h('p', { class: 'hint' }, `${fmtDateLong(res.date)} · option ${res.variant + 1} of ${MAX_VARIANT + 1}`));
     if (!res.meals.length) {
-      out.append(h('p', { class: 'empty-state' }, `Every meal of ${fmtDateLong(res.date)} already has food. Tick the meals you want planned anyway.`));
+      out.append(h('p', { class: 'empty-state' }, `Every meal of ${fmtDateLong(res.date)} already has food. Check the meals you want planned anyway.`));
     }
     for (const m of res.meals) out.append(planMeal(m, !!(planState.aiPicks && m.meal in planState.aiPicks)));
     if (res.protein_topup && res.protein_topup.length) {

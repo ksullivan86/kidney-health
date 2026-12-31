@@ -19,7 +19,7 @@
   if (!$('#view-kitchen')) return;
 
   const RECIPE_PLACES = [
-    ['recipes', 'All recipes'], ['recipes/fav', 'Favourites'], ['recipes/want', 'Want to try'], ['recipes/cooked', 'Cooked lately'],
+    ['recipes', 'All recipes'], ['recipes/fav', 'Favorites'], ['recipes/want', 'Want to try'], ['recipes/cooked', 'Cooked lately'],
     ['recipes/can', 'I can make now'],
   ];
   const plan = () => KH.views && KH.views.plan;

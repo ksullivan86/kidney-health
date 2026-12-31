@@ -303,8 +303,8 @@
     const extra = toPantry ? h('div', { class: 'make-take' }) : null;
     const where = toPantry ? KH.views.pantry.askWhere(extra, 'lists-pantry-at', 'The pantry at') : () => null;
     KH.confirm.inline(els.foot, trigger, {
-      message: toPantry ? `Add ${n} ticked ${n === 1 ? 'item' : 'items'} to the pantry and take ${n === 1 ? 'it' : 'them'} off the list?`
-        : `Take ${n} ticked ${n === 1 ? 'item' : 'items'} off the list?`,
+      message: toPantry ? `Add ${n} checked ${n === 1 ? 'item' : 'items'} to the pantry and take ${n === 1 ? 'it' : 'them'} off the list?`
+        : `Take ${n} checked ${n === 1 ? 'item' : 'items'} off the list?`,
       confirmText: toPantry ? 'Add to the pantry' : 'Clear',
       tone: toPantry ? 'primary' : 'danger',
       extra,

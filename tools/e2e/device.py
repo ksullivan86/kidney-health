@@ -233,7 +233,7 @@ class FakeAi:
         text, _images = self.texts(body)
         if text.startswith("Reply with the JSON object"):
             return {"ok": "yes"}
-        if "What colour is this square" in text:
+        if "What color is this square" in text:
             return {"color": "red"}
         data: dict[str, Any] = {}
         if "<data>" in text:

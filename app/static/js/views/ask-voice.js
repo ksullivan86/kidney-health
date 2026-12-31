@@ -201,7 +201,7 @@
       return;
     }
     const error = answer && answer.error;
-    if (error === 'cancelled') { line('Cancelled. Nothing was kept.'); return; }
+    if (error === 'cancelled') { line('Canceled. Nothing was kept.'); return; }
     if (error === 'not_allowed') { line(PHONE_NOT_ALLOWED, 'problem'); return; }
     line((answer && typeof answer.message === 'string' && answer.message) || 'The words could not be worked out. Type your question instead.', 'problem');
   }

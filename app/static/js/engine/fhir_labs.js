@@ -327,7 +327,7 @@
       if (counts.saved) s.push(`${num(counts.saved)} already saved`);
       if (counts.notLab) s.push(counts.notLab === 1 ? '1 record that is not a lab result' : `${num(counts.notLab)} records that are not lab results`);
       if (counts.unknownCode) s.push(`${plural(counts.unknownCode, 'result', 'results')} of tests the app does not track`);
-      if (counts.wrongStatus) s.push(`${num(counts.wrongStatus)} ${o.wrongStatus || 'not final (preliminary, cancelled or entered in error)'}`);
+      if (counts.wrongStatus) s.push(`${num(counts.wrongStatus)} ${o.wrongStatus || 'not final (preliminary, canceled or entered in error)'}`);
       if (counts.badUnit) s.push(`${plural(counts.badUnit, 'result', 'results')} in a unit the app cannot convert`);
       if (counts.noValue + counts.notExact) s.push(`${num(counts.noValue + counts.notExact)} without a single number`);
       if (counts.badDate) s.push(`${num(counts.badDate)} without a usable day`);

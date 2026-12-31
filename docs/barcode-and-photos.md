@@ -15,7 +15,7 @@ A food a person made or corrected, with a barcode, has **Send to Open Food Facts
 2. Set `OFF_ACCOUNT_USER` to the user name (not the email address) and `OFF_ACCOUNT_PASSWORD_FILE` to a file with the password. Open Food
    Facts lookups must be on too.
 
-The person sees every fact next to what is there now, unticks what they did not read on the package, and confirms. Then the
+The person sees every fact next to what is there now, unchecks what they did not read on the package, and confirms. Then the
 barcode and those facts are sent, once. Their name, notes, log and amounts never are, and neither is an AI estimate. The rules
 are in [design note 62](dev/research/62-send-to-open-food-facts.md). To try it safely, point `OFF_BASE_URL` at your own test server.
 
@@ -162,7 +162,7 @@ How the numbers are read (`app/off.py`; `ARCHITECTURE.md` "Open Food Facts clien
   serving text ends "as sold, prepared" and the food is logged **in servings only**: the entry sheet has no
   grams box for it, and the server refuses grams (`400 grams: … log it in servings, not grams`), so 198 g
   can never count as 2.8 servings.
-* A **drink** (a serving in millilitres, a label per 100 mL, or the beverages category; not a drink powder)
+* A **drink** (a serving in milliliters, a label per 100 mL, or the beverages category; not a drink powder)
   counts toward a fluid limit: its fluid is the serving.
 * **Impossible values are left out** and named in the notes: per 100 g, potassium above 60 g or phosphorus
   above 32 g (more than a food-grade salt can hold, so a salt substitute or cream of tartar keeps its
@@ -262,12 +262,12 @@ assistant's wider save; if that save fails, its food additions and links roll ba
   on the server scanned. A found product is always the same answer (HTTP 200) whether it came from the
   cache or not. A cache hit is faster than a real lookup; that timing difference remains and is accepted.
 
-### Licences
+### Licenses
 
 * **Open Food Facts**: database under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/)
   (ODbL), contents under the Database Contents License, images CC BY-SA (the app shows no images). Every
   Open Food Facts food carries its attribution and product link (the API returns them with the food),
-  Settings shows the licence notice, the export archive's README says "rows marked ODbL-1.0 contain
+  Settings shows the license notice, the export archive's README says "rows marked ODbL-1.0 contain
   information from Open Food Facts …", and every CSV export has
   `source` and `source_license` columns (`ODbL-1.0`, `CC0-1.0`, or `CC0-1.0 AND ODbL-1.0` for a USDA
   product completed with Open Food Facts data). How the app changes the data (ODbL §4.6) is public:
@@ -311,7 +311,7 @@ assistant's wider save; if that save fails, its food additions and links roll ba
 
 ### For developers
 
-* Code: `app/gtin.py` (normalise, classify), `app/additives.py` (E-number tiers, ingredient scan),
+* Code: `app/gtin.py` (normalize, classify), `app/additives.py` (E-number tiers, ingredient scan),
   `app/textclean.py` (NFKC, invisible and control characters out, before anything is stored or scanned),
   `app/off.py` (client, pacing, trimming, mapping, quality, the API 3.5+ parser), `app/egress.py`
   (SSRF-checked transport), USDA branded in `app/foods.py`, the route in `app/barcode.py`, schema step
@@ -326,7 +326,7 @@ assistant's wider save; if that save fails, its food additions and links roll ba
   `js/mock/barcode.js`; `tools/e2e/parity.py` section 13 compares it with the server.
 * The built-in reader is vendored, never loaded from a CDN: `barcode-detector` 3.2.2 (`ponyfill.iife.js`)
   and `zxing-wasm` 3.1.3 (`zxing_reader.wasm`), MIT, built on ZXing-C++ (Apache-2.0), in
-  `app/static/vendor/` with SHA-256 pins and licences in `app/static/vendor/README.md`.
+  `app/static/vendor/` with SHA-256 pins and licenses in `app/static/vendor/README.md`.
   `python scripts/vendor_barcode.py` fetches them from the npm registry (checking npm's SHA-512 integrity
   and the pins); `--check` verifies the files offline (`tests/test_vendor.py`), `--check-latest` reports new
   releases (weekly in `.github/workflows/vendor-check.yml`, warning only). The page's CSP allows
@@ -396,7 +396,7 @@ show a name, a date of birth and record numbers, so it is read **only by the loc
 * A fixed banner says: *"AI estimate from a photo. In studies, portion estimates were off by about a
   third and too small for big plates. Weigh or measure when it matters, and do not dose insulin from
   this alone."* (Fridolfsson et al. 2025, mean absolute error about 36 % for weight; note 03 F8.)
-* Items the AI is unsure about start unticked. Nothing is logged until you tap **Add**; entries are
+* Items the AI is unsure about start unchecked. Nothing is logged until you tap **Add**; entries are
   added as **eaten** for today or an earlier day, and **planned** for a later one. You can change that before adding.
 * **Tell the AI more** (optional, up to 300 characters) goes with the photo as data, for example "brown rice, I ate half"
   (`POST /api/vision/plate?note=`). It goes to your server's AI only; your own AI key and the iPhone's own AI read the photo
@@ -415,6 +415,6 @@ counting with insulin, weigh or measure.
 `ai.vision_allow_agent` (`AI_VISION_ALLOW_AGENT`, off), `AI_VISION_TIMEOUT_S` (120 s), `MAX_IMAGE_BYTES`
 (4 MiB). Photos count toward the shared daily AI limit. Suggested local models: `qwen3-vl:8b` (6.1 GB) or
 `qwen3-vl:4b` (3.3 GB) on Ollama, `gemma4:12b-it-qat` as an alternative (all Apache-2.0); not
-`llama3.2-vision` as a default (its licence excludes the EU for the multimodal models). The API is
+`llama3.2-vision` as a default (its license excludes the EU for the multimodal models). The API is
 `POST /api/vision/label` and `POST /api/vision/plate` ([`ARCHITECTURE.md`](../ARCHITECTURE.md), "M2 API:
 AI and photos"); tests are `tests/test_vision_api.py` and `tests/test_imagecheck.py`.

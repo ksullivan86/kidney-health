@@ -409,7 +409,7 @@ register(
         scope="user_default",
         env="HEIGHT_UNITS",
         label="Units for height",
-        help="ft_in (feet and inches, the app's US default) or cm. Only how your height is shown and typed changes; it is stored in centimetres.",
+        help="ft_in (feet and inches, the app's US default) or cm. Only how your height is shown and typed changes; it is stored in centimeters.",
     ),
     SettingDef(
         key="body.weight_alarm",
@@ -873,7 +873,7 @@ register(
         scope="instance",
         env="AI_PERSON_ROUTE_CHOICE_ENABLED",
         label="Let people pick the server's local or cloud AI",
-        help="On by default. Everyone can tick Local, Cloud or both for their own AI features, and the app tells them what each "
+        help="On by default. Everyone can check Local, Cloud or both for their own AI features, and the app tells them what each "
         "feature sends to the cloud. A feature you switched off stays off, and lab report photos always stay on the local AI. "
         "Off: everyone but admins uses your routing.",
     ),
@@ -1024,7 +1024,7 @@ register(
         env="SHARING_ENABLED",
         label="Turn on the Care team: people can let family or a dietitian on this server see their log, or help plan meals",
         help="Off by default. When on, each person can add someone with an account here to their Care team in Settings → Care "
-        "team, by user name or with a link. A Viewer can read the parts that were ticked (food log, lab results, weight and blood "
+        "team, by user name or with a link. A Viewer can read the parts that were checked (food log, lab results, weight and blood "
         "pressure, symptoms) and never change anything. A Care helper can also plan meals and use the shopping list. Either side "
         "can stop it at any time. While off, nobody can see anyone else's data; turned on again, Care teams that were not stopped "
         "work again.",

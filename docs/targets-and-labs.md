@@ -1,4 +1,4 @@
-# Personalised targets, lab results and kidney function
+# Personalized targets, lab results and kidney function
 
 This page explains how the app's **suggested targets** are worked out from a person's profile and lab
 results, what each lab result changes (and what it never changes), when the app refuses to suggest
@@ -11,7 +11,7 @@ fact-check, §10); the API is in [ARCHITECTURE.md](../ARCHITECTURE.md), "M2 API:
 code is `app/targets.py` (rules), `app/target_rules.py` (every number, source and note text),
 `app/kidney_function.py` (eGFR), `app/units.py` (lab units) and `app/labs.py` (the lab API).
 
-> **Starting points, not prescriptions.** Every suggestion is labelled "discuss with your care team",
+> **Starting points, not prescriptions.** Every suggestion is labeled "discuss with your care team",
 > shows the rule, source and grade behind each number ("Why this number?"), marks the project's own
 > choices as expert opinion, and is **never saved** until the person presses **Save profile**. The app
 > never suggests insulin or medicine doses, never limits hypo treatments, and the optional AI layer may
@@ -39,7 +39,7 @@ Profile → **About you** (all optional; every field can be cleared):
 | Calories absorbed from PD fluid | 0–1000 kcal/day | PD energy |
 
 On dialysis the weight means the **dry weight** (after a session). The stage means the **graft's
-stage** after a transplant. Only the birth **month** is asked, not the date (data minimisation).
+stage** after a transplant. Only the birth **month** is asked, not the date (data minimization).
 
 **Lab results** (the Labs view, `POST /api/labs`), stored in the analyte's canonical unit with what
 was typed:
@@ -66,7 +66,7 @@ the server's date counts (time zones). Each person's default unit picker follows
 
 ## How each target is worked out
 
-All rounding is decimal half-up. Calories are rounded to 10 kcal, protein bounds and fibre to whole
+All rounding is decimal half-up. Calories are rounded to 10 kcal, protein bounds and fiber to whole
 grams, fluid to 50 mL, the per-meal carbohydrate to 5 g.
 
 **Mode.** Hemodialysis or peritoneal dialysis when set; otherwise "transplant" when a transplant date
@@ -81,7 +81,7 @@ edges, and rounded to 0.1 kg. Example: 100 kg at 170 cm → 79.2 kg.
 
 **Nutrition risk** (N-1; a risk flag, not a diagnosis): BMI below 20 (below 22 from age 70; GLIM 2019),
 more than 5 % weight lost in 6 months (GLIM 2019), blood albumin below 3.8 g/dL (ISRNM 2008; assays
-differ, the note says to ask), or frailty ticked (KDIGO 2024 PP 3.3.1.5).
+differ, the note says to ask), or frailty checked (KDIGO 2024 PP 3.3.1.5).
 
 **Energy.** With age and height: the NASEM 2023 estimated energy requirement (Table S-1, by sex, age,
 height, the reference weight and activity; the mean of both equations for "unspecified"), turned into
@@ -123,8 +123,8 @@ change a target. The JS twin (`js/engine/activity.js`) is pinned by `tests/data/
 The general-public advice of 1.2–1.6 g/kg (Dietary Guidelines for Americans 2025–2030) must not be
 applied to CKD (KDIGO 2024 PP 3.3.1.1: avoid more than 1.3 g/kg when CKD may progress).
 
-**Carbohydrate and fibre.** Carbohydrate 45 % of calories ÷ 4 (the app's default, **[opinion]**; the
-diabetes team sets the real number), per meal a quarter of that (at least 15 g). Fibre at least 14 g per
+**Carbohydrate and fiber.** Carbohydrate 45 % of calories ÷ 4 (the app's default, **[opinion]**; the
+diabetes team sets the real number), per meal a quarter of that (at least 15 g). Fiber at least 14 g per
 1000 kcal (ADA 2026 Rec 5.24).
 
 **Sodium** 2000 mg for every adult (KDIGO 2024 Rec 3.3.2.1; KDOQI 2020 6.5.1).
@@ -221,7 +221,7 @@ last 365 days. The newest date decides; on that date a **lab-reported eGFR** win
 region's equation, KDIGO 2024 PP 1.2.4.1), then creatinine with cystatin C taken that day (CKD-EPI 2021
 creatinine–cystatin C), then creatinine (CKD-EPI 2021 creatinine), then cystatin C (CKD-EPI 2012). The
 equations are race-free (KDIGO 2024 PP 1.2.4.2), need an age of 18 or more and a sex, and assume
-standardised assays. With sex "unspecified" both formulas are shown and a stage is suggested only when
+standardized assays. With sex "unspecified" both formulas are shown and a stage is suggested only when
 they agree. After a transplant the category carries a "T" (G3aT). No estimate is made on dialysis,
 during pregnancy or breastfeeding (the equations were not developed for pregnancy, **[opinion]**), or
 under 18. The card always says that one result does not change a stage (stages need results over 3
@@ -239,12 +239,12 @@ and the other import counts it as a duplicate.
 
 **Profile** (`js/views/profile.js`) has four cards:
 
-* **About you**: name, birth month (a month picker), height, weight in pounds or kilograms (labelled *Dry weight (lb, after
+* **About you**: name, birth month (a month picker), height, weight in pounds or kilograms (labeled *Dry weight (lb, after
   dialysis)* on dialysis), weight 6 months ago, *Sex used in medical formulas* with the help text above,
   *Activity on a usual day* (five radio choices: not chosen, then the four NASEM 2023 Table 7-1 levels
   described in plain words) and three yes/no boxes (frailty or low muscle mass, pregnant or
   breastfeeding, high potassium before or a potassium binder).
-* **Kidneys and diabetes**: stage (labelled *Transplant kidney stage* when a transplant date is set),
+* **Kidneys and diabetes**: stage (labeled *Transplant kidney stage* when a transplant date is set),
   dialysis, diabetes, and only the fields that apply: the transplant date without dialysis; dialysis
   days and urine volume on hemodialysis; urine volume, ultrafiltration and calories from dialysis fluid
   on peritoneal dialysis.
@@ -270,7 +270,7 @@ number?** disclosure listing each rule applied — its note, rule id, grade, an 
 with what the opinion is, and a link to the source; the lab notes; buttons for the inputs that would make
 it more personal (`missing_inputs`); the "starting points only" reminder; handbook links. A refusal
 (pregnancy, under 18, first 12 weeks after a transplant) shows its message instead of numbers, and the
-saved targets stay. The refusals depend only on the saved profile, so the page recognises them with the
+saved targets stay. The refusals depend only on the saved profile, so the page recognizes them with the
 browser copy of the rules before asking the server (which refuses on its own as well).
 
 **Lab results** (`#labs`, `js/views/labs.js`; no tab, opened from Profile): pick the test, type the
@@ -291,14 +291,14 @@ newest first, with a filter and deletion (confirmed in the page).
 
 **Import from a spreadsheet** (since 0.4.0, on the Lab results view): choose a CSV file with a date column and
 one column per test, for example `Date, Potassium (mmol/L), Creatinine (umol/L)`. The file is read in the
-browser; nothing is sent until **Save**, and then only the ticked results (test, value, unit and date),
+browser; nothing is sent until **Save**, and then only the checked results (test, value, unit and date),
 never the file or its other columns. Every result is listed with its conversion before saving; a column
 without a unit asks for one (except potassium and bicarbonate, whose units are equal, and cystatin C and
 eGFR, which have one); dates like 03/04/2026 follow the order you pick, unless a day above 12 shows it.
 Values the app cannot read as one number ("<0.5", ">90", "1,200"), dates in the future and results outside
 the plausible range are listed as not imported, with the reason. A result already saved (same test, date
-and value as shown) is not ticked, and the server skips repeats as well (`POST /api/labs/import`). Up to
-1 MB and 5,000 rows per file. Save sends the ticked results 1,000 at a time (the most `POST /api/labs/import` takes) and
+and value as shown) is not checked, and the server skips repeats as well (`POST /api/labs/import`). Up to
+1 MB and 5,000 rows per file. Save sends the checked results 1,000 at a time (the most `POST /api/labs/import` takes) and
 shows how far it is ("Saving 1,000 of 2,431 results…"). If a later step fails, the results already sent stay saved, and
 pressing Save again adds the rest: results already saved are skipped.
 
@@ -313,20 +313,20 @@ as a file that could not be read). If the zip was already unzipped in Files, or 
 *Select All*. The page reads each file on the device (a file over 1 MB is not opened),
 shows a line such as "41 results found in 380 files; 245 records that are not lab results; 12 results of tests the app does
 not track; 3 results in a unit the app cannot convert", and then the **same review table as the spreadsheet import**. The
-results come from your health system, not from an AI, so the new ones start **ticked** (a result you already have, same test,
-day and value as shown, does not); untick any you do not want. Nothing is saved until **Save**, and then only the ticked rows
+results come from your health system, not from an AI, so the new ones start **checked** (a result you already have, same test,
+day and value as shown, does not); uncheck any you do not want. Nothing is saved until **Save**, and then only the checked rows
 (test, value, unit and day) are sent, through `POST /api/labs/import` (the same save as the spreadsheet, so the potassium
 banner and "what this result changed" work the same). No file, file name, patient name or id, provider or note is read, kept
 or sent. What the reader (`js/engine/fhir_labs.js`, `KH.fhirLabs`) does with a file:
 
 * reads a record that is an `Observation`, or a `Bundle` whose entries are Observations; every other kind of record
   (Patient, Condition, Immunization and so on) is ignored and counted as "not a lab result";
-* keeps only results whose `status` is `final`, `amended` or `corrected` (preliminary, cancelled and entered-in-error ones are
+* keeps only results whose `status` is `final`, `amended` or `corrected` (preliminary, canceled and entered-in-error ones are
   counted and left out);
 * finds the test by its **LOINC code** (`code.coding` with system `http://loinc.org`) in the table below; any other code, a
   code of another system, or two codes that name different tests, is skipped and counted. Only serum or plasma (and LOINC's own
   "serum, plasma or blood") codes are read: whole, venous and arterial blood (blood gas), urine potassium or creatinine,
-  24-hour urine and the race-specific, MDRD and paediatric eGFR codes are not (the app cannot tell which of a race pair applies
+  24-hour urine and the race-specific, MDRD and pediatric eGFR codes are not (the app cannot tell which of a race pair applies
   to you, and it uses CKD-EPI 2021, which has no race term);
 * needs a **single number** in `valueQuantity` with a unit it knows for that test, taken from the UCUM `code` or the unit
   text; a result such as "<0.5" (a `comparator`), a text result, a missing unit, or a unit the app has no conversion for (for
@@ -341,14 +341,14 @@ or sent. What the reader (`js/engine/fhir_labs.js`, `KH.fhirLabs`) does with a f
 * collapses the same test, day and shown value to one row (a result in a Bundle and in its own file, or under two codes);
 * stops at the limits: **at most 2,000 files per pick (more are refused before any is read), 1 MB per file, a depth and size
   check on every parsed file, 50,000 records per pick**. Every result found is kept: the review lists the newest 1,000 one by
-  one and the older ones as one ticked line, and Save sends them all, 1,000 at a time, as the spreadsheet import does. A file that is not JSON,
+  one and the older ones as one checked line, and Save sends them all, 1,000 at a time, as the spreadsheet import does. A file that is not JSON,
   is too large, too deeply nested or cannot be read is skipped and counted. Nothing in a file is ever evaluated, and text
   from a file is only ever shown as text.
 
 LOINC codes the reader maps (each is a code of LOINC release 2.82 whose name was looked up on 2026-10-15 in the LOINC
 terminology services at tx.fhir.org and the NLM Clinical Tables; the code's own page is `https://loinc.org/<code>`, linked
 below; LOINC® is a registered trademark of Regenstrief Institute, Inc., and the codes and names are used under the
-[LOINC licence](https://loinc.org/license/)). The unit column is the UCUM unit LOINC itself gives as the example. A new code
+[LOINC license](https://loinc.org/license/)). The unit column is the UCUM unit LOINC itself gives as the example. A new code
 is added only after the same lookup, and `tests/test_fhir_labs.py` checks that every test and unit exists in `app/units.py`
 and that this page lists every code.
 
@@ -394,9 +394,9 @@ device, and nothing is uploaded**: the server never sees the XML, so it needs no
 open your health summary or a visit summary and choose *Download*; if it offers a choice of formats, pick XML (also called C-CDA
 or CCD), not the PDF (the menus differ between portals). Back in the Labs view, choose the `.xml` file, or several (up to 20
 files of 5 MB each). The page shows a line such as "12 results found in 2 files; 3 results of tests the app does not track; 1 not
-completed (pending, cancelled or on hold)" and the **same review table as the spreadsheet and Apple Health imports**. The results
-come from your health system, not from an AI, so the new ones start **ticked** (one you already have, same test, day and value as
-shown, does not); nothing is saved until **Save**, and then only the ticked rows (test, value, unit and day) are sent, through
+completed (pending, canceled or on hold)" and the **same review table as the spreadsheet and Apple Health imports**. The results
+come from your health system, not from an AI, so the new ones start **checked** (one you already have, same test, day and value as
+shown, does not); nothing is saved until **Save**, and then only the checked rows (test, value, unit and day) are sent, through
 `POST /api/labs/import`. No file, file name, name, address, id, author, note or narrative is read, kept or sent. What the reader
 (`js/engine/ccda_labs.js`, `KH.ccdaLabs`) does:
 
@@ -417,7 +417,7 @@ shown, does not); nothing is saved until **Save**, and then only the ticked rows
 * **Test.** `code/@code` with `@codeSystem` `2.16.840.1.113883.6.1` (LOINC), and the same on `code/translation`, looked up in the
   LOINC table of the Apple Health reader (above: one table, used by both readers). A code of another system, an unknown code, no code
   (`nullFlavor`), or two codes that name different tests is skipped and counted.
-* **Status.** `statusCode/@code` must be `completed`; anything else (active, aborted, cancelled, held, suspended, none) is counted and left out.
+* **Status.** `statusCode/@code` must be `completed`; anything else (active, aborted, canceled, held, suspended, none) is counted and left out.
 * **Value and unit.** `value` of `xsi:type="PQ"` with `@value` (one number) and `@unit` (a UCUM code), converted and range-checked
   only by the app's unit table (`app/units.py` through its browser twin), exactly as above: an unknown unit or no unit is listed as
   not imported with the reason, never guessed. A `<5` or `>100` in `@value`, an `IVL_PQ` (a range or limit), a text, coded or
@@ -477,12 +477,12 @@ expectations, `tests/js/gen_ccda_labs_vectors.mjs`, parsed in Node by the dev-on
 
 **Read a lab report photo or PDF** (on the same view, below the spreadsheet import; only when the optional AI has a **local**
 AI that reads photos, [`ai.md`](ai.md#lab-report-photos)): a photo or screenshot of a report, or the PDF a lab's website
-gives out (opened on your device, the pages you tick drawn there and sent as pictures, the file itself never sent), is read by the AI on the
+gives out (opened on your device, the pages you check drawn there and sent as pictures, the file itself never sent), is read by the AI on the
 admin's own network, which copies the printed results of the nine tests above. The app keeps the tests and units it
 knows and numbers inside the plausible range (the checks `POST /api/labs` makes), never a future date, and says how many
-lines it left out. The rows appear in the same table as a spreadsheet import, **all unticked**, under "Read by AI from your
-photo. Check each value against the report before you tick it."; a row whose date was not read (or could mean two days)
-needs your date before it can be ticked; only the ticked rows are saved, through `POST /api/labs/import`, so the potassium
+lines it left out. The rows appear in the same table as a spreadsheet import, **all unchecked**, under "Read by AI from your
+photo. Compare each value with the report before you check its box."; a row whose date was not read (or could mean two days)
+needs your date before it can be checked; only the checked rows are saved, through `POST /api/labs/import`, so the potassium
 banner and "what this changed" work as for a file. The AI never says whether a result is normal, high or low.
 
 **Today** draws the fiber goal as progress toward "X g" (no "over" state) and a protein range

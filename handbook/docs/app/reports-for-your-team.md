@@ -61,7 +61,7 @@ and opens in Excel, Google Sheets, Numbers or LibreOffice.
 | `calories_kcal` … `fluid_ml` | the 12 nutrients for that entry, already multiplied by the servings |
 | `id`, `food_id`, `created_at`, `updated_at` | for the app; your dietitian can ignore them |
 | `purpose` | `hypo` when the entry treated a low (its carbohydrate is not part of a meal) |
-| `source`, `source_license` | where the food's numbers came from (builtin, custom, USDA, Open Food Facts) and their licence; Open Food Facts data is under the Open Database License, which the file must keep if you share it |
+| `source`, `source_license` | where the food's numbers came from (builtin, custom, USDA, Open Food Facts) and their license; Open Food Facts data is under the Open Database License, which the file must keep if you share it |
 
 To make a daily total in a spreadsheet, filter `status` to **eaten** and add up by `date`. Planned rows
 are food you had not eaten when you exported.
@@ -136,7 +136,7 @@ tabs and buttons are left off. It is made on your device and **nothing is sent a
   is for your care team;
 - **My questions**: type your own. The list is **not saved** on your device or on your server and is never seen
   by the AI, so it is gone when you leave or reload the page: print it or save the PDF first. Under it are the
-  checklist items from [Getting the most from appointments](../living/appointments.md) to tick.
+  checklist items from [Getting the most from appointments](../living/appointments.md) to check.
 
 Your name is printed only if you gave the app a display name. The page records and shows; it never says whether a
 number is good or bad.

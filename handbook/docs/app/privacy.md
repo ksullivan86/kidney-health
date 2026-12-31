@@ -110,12 +110,12 @@ The handbook (**Learn**) loads nothing from the internet either.
    file and is not one of the app's built-in foods is listed, never guessed. A saved meal that loses a
    food this way says so in its note, so its totals do not look complete.
 4. Press **Import**. Everything is added, or nothing is. While it runs, the file, choices and **Cancel**
-   wait for the answer. A write already sent cannot be cancelled. If the answer fails, your file and
+   wait for the answer. A write already sent cannot be canceled. If the answer fails, your file and
    choices stay here; check your data before trying again.
 
 What comes across: your log entries, the foods you made, saved meals, lab results, symptoms, food preferences, your
 pantry, and the USDA and Open Food Facts foods you used (kept as your own copies if the new server does not have
-them, with their licence note). The numbers of an entry are worked out again from its food and amount, as
+them, with their license note). The numbers of an entry are worked out again from its food and amount, as
 for any entry you log. A pantry item whose food cannot be matched comes across without its food, and is listed.
 
 What does not come across, even if a file has it: your password and sign-in sessions, assistant tokens and
@@ -128,12 +128,12 @@ Shopping lists, batches and meal prep are in the export but do not come across: 
 Two boxes, both off at first:
 
 - **Add to my existing data.** A new account is empty, so you do not need it. If the account already has
-  entries, foods, saved meals, lab results, symptoms or pantry items, the import is refused unless you tick it; then anything that
+  entries, foods, saved meals, lab results, symptoms or pantry items, the import is refused unless you check it; then anything that
   is already there is left out, so importing the same file twice adds nothing.
 - **Also replace my profile, targets and settings.** Your profile, food targets and meal-guidance
   settings are replaced by the ones in the file. They stay off by default because targets are best set
   with your kidney team, and you may already have set them on this server. Check them in **Profile**
-  afterwards.
+  afterward.
 
 An import is limited to 16 MiB (years of entries) and to 20 tries an hour. It adds one line, "Data
 imported", to your activity list.

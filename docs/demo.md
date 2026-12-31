@@ -19,7 +19,7 @@ says, in plain words:
 * on a **shared device** other people who use this browser can see it (the demo has no real sign-in);
 * for real use, run your own server.
 
-Nothing is stored until you tick **I understand** and press the button. You choose what to start with: **an empty log of your
+Nothing is stored until you check **I understand** and press the button. You choose what to start with: **an empty log of your
 own** (the default: no sample person, no sample days) or **the sample data as it is now**. The page then asks the browser to
 keep the data (`navigator.storage.persist()`) and the sheet tells you whether the browser agreed ("has agreed to keep this
 data unless you clear the site data yourself", or "has not agreed to keep this data for good").
@@ -41,7 +41,7 @@ makes no difference while the mode is on (there is no server to reach).
   exactly like the server's import ([Privacy](privacy.md#moving-your-data-to-another-server)): it shows what the file would add
   before anything changes, refuses a file that is not an export in the server's words (an unknown field, a value out of range,
   a version it does not read, a file nested more than 32 levels), never imports the account, sessions, tokens, AI settings,
-  AI providers or consents, and replaces your profile, targets and display settings only if you tick that. An account that
+  AI providers or consents, and replaces your profile, targets and display settings only if you check that. An account that
   already has data needs **Add to my existing data**, and importing the same file twice adds nothing.
 * **To move to a real server**, export here and use **Import from a file** on the server. A log with the built-in glucose
   tablets, gel or shots (which carry a negative food number of their own) imports as well.

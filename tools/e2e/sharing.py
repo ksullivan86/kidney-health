@@ -366,7 +366,7 @@ def walk_ana_sees_who(p: Pass) -> None:
 
 
 def switch_on(page: Any, share_id: int, switch: str) -> None:
-    """Tick one of the "may do" switches of share ``share_id`` in Settings → Care team, and wait for it to be saved."""
+    """Check one of the "may do" switches of share ``share_id`` in Settings → Care team, and wait for it to be saved."""
     box = f"#set-care-switches-{share_id}"
     if not page.evaluate("(sel) => !!document.querySelector(sel) && document.querySelector(sel).open", box):
         page.click(f"{box} summary")

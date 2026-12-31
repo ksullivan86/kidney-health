@@ -315,7 +315,7 @@ def refusals() -> list[tuple[str, list[dict[str, Any]]]]:
         ("a custom food with a source address of its own", s("custom_foods.0.source_url", "https://example.com/x")),
         ("a custom food with the FoodData Central address", s("custom_foods.0.source_url", "https://fdc.nal.usda.gov/")),
         ("a custom food with a licence of its own", s("custom_foods.0.source_license", "MIT")),
-        ("a custom food with a licence", s("custom_foods.0.source_license", "CC0-1.0 AND ODbL-1.0")),
+        ("a custom food with a license", s("custom_foods.0.source_license", "CC0-1.0 AND ODbL-1.0")),
         ("a custom food with a negative curated id", s("custom_foods.0.fdc_id", -10)),
         ("a custom food with an id of 0 for FoodData Central", s("custom_foods.0.fdc_id", 0)),
         ("a custom food with a long note", s("custom_foods.0.kidney_notes", "k" * 1001)),

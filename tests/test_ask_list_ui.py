@@ -72,7 +72,7 @@ def test_the_phone_finds_the_list_by_name(ran):
 
 
 def test_cancel_nothing_ticked_and_a_refusal_change_nothing(ran):
-    assert ran["none_ticked"]["calls"] == [] and ran["none_ticked"]["lines"][-1] == "Tick at least one item, or press Cancel."
+    assert ran["none_ticked"]["calls"] == [] and ran["none_ticked"]["lines"][-1] == "Check at least one item, or press Cancel."
     assert ran["cancelled"]["calls"] == [] and ran["cancelled"]["lines"][-1] == "Nothing was added."
     refused = ran["refused"]
     assert refused["items"] == [] and refused["lines"][-1].startswith("A list holds at most 500 items")

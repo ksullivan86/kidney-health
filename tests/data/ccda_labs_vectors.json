@@ -938,7 +938,7 @@
     "problems": [],
     "summary": [
      "3 results found in 1 file",
-     "9 not completed (pending, cancelled or on hold)"
+     "9 not completed (pending, canceled or on hold)"
     ]
    }
   },
@@ -3160,7 +3160,7 @@
     ],
     "summary": [
      "2 results found in 6 files",
-     "1 not completed (pending, cancelled or on hold)",
+     "1 not completed (pending, canceled or on hold)",
      "1 result in a unit the app cannot convert",
      "1 file refused because it has a DOCTYPE or ENTITY declaration (a real health summary has none)",
      "1 file that is not valid XML",

@@ -19,7 +19,7 @@ shows warnings **before** you save, so you can change the portion first ([archit
 
 ## Arrange the Today page
 
-Tap **Arrange** at the top of Today. Use **Up** and **Down** to move a card, and untick **Show** to hide one. **Reset** puts
+Tap **Arrange** at the top of Today. Use **Up** and **Down** to move a card, and uncheck **Show** to hide one. **Reset** puts
 everything back, and **Done** closes the list. The layout is saved on this device, for you only.
 
 Meal ideas can move but can't be hidden, because it holds **Treating a low**.
@@ -163,7 +163,7 @@ add the milk on the day.
    **On the day**.
 3. Tap **Prep now**. To do it another day, tap **Save for later**.
 4. Tap **Weigh each container** to use a kitchen scale. Put the container on, tap **Zero**, add the food and tap **Next**. Without a
-   scale, tick each food off.
+   scale, check each food off.
 5. Tap **They are ready**. Choose where you keep them, a best before date if you want one, and whether to put one a day on your plan.
 6. To print labels, open the prep and tap **Print labels**. This works in a browser, not in the iPhone app.
 7. When you eat one, tap **Eat one**. The app shows what to add, then logs it.
@@ -195,7 +195,7 @@ Nothing is logged yet. The pot is now under **Batches** on the same page. Each p
 You logged dinner and fixed the numbers. Someone at home is eating the same dinner. They do not have to enter it again.
 
 1. Share a household first, in **Settings → Household**.
-2. On **Today**, tap **Share this meal** under the meal. Tick who is eating it too, and tap **Share**.
+2. On **Today**, tap **Share this meal** under the meal. Check who is eating it too, and tap **Share**.
 3. They see it at the top of their **Today**. They pick **Half**, **Same**, **1½ times** or **Double**, and tap **Add to my dinner**.
 
 Nothing goes in their log until they add it. They get the foods and your numbers for that meal, and nothing else from your log. A food
@@ -216,7 +216,7 @@ full pantry page in **Kitchen**.
    The form shows the food's nutrition and where it comes from. If it is not right, tap **Pick another food** or **Correct the numbers**.
 2. Say where it is kept and how many unopened packs you have, and the grams in a full pack, from the label. If a pack is open,
    enter the grams left in it.
-   Under **More**, choose millilitres or pieces for things you count that way, such as milk or eggs. **Make it** only
+   Under **More**, choose milliliters or pieces for things you count that way, such as milk or eggs. **Make it** only
    takes out what is counted in grams, so change the others by hand.
 
 ### Weigh the box to see what is left
@@ -240,12 +240,12 @@ If you forgot to weigh a full box, type what the empty box weighs once it is emp
 
 ### When you log a food you have
 
-When you add a food that is in your pantry, **Take it out of the pantry** is ticked. Leave it ticked and the pantry goes down by what you
+When you add a food that is in your pantry, **Take it out of the pantry** is checked. Leave it checked and the pantry goes down by what you
 log. Change or delete the entry later and the pantry follows. **Weigh the box instead** fills in the grams for you.
 
 ### When you cook
 
-When you finish **Make it**, leave **Take it out of the pantry** ticked. After you tap **Log it**, the grams you used come out of
+When you finish **Make it**, leave **Take it out of the pantry** checked. After you tap **Log it**, the grams you used come out of
 stock: from the open pack first, then from the pack with the soonest best-before date. The pantry is a count of what is on your
 shelf. It does not change any nutrition number. Your pantry is in **Export my data**, and comes back with **Import from a file**
 ([Take your data with you](privacy.md#take-your-data-with-you)).
@@ -272,8 +272,8 @@ Lay your shopping on the table. **Add to pantry**, or **Scan to add** in the pan
    for a new one. You can also pick photos with **Choose saved photos**.
 3. Tap **Check**. Everything is in one list. A scanned product is marked **Sure**. For a photo, a green edge means the AI was
    sure, amber fairly sure, and red not sure, with close matches under each one.
-4. Tick some, then tap **Fridge**, **Cupboard** or **Freezer** to put them there. Do the same for the rest.
-5. Tap **Add now** to add everything ticked at once. A product already in your pantry gets the packs added to it. Anything
+4. Check some, then tap **Fridge**, **Cupboard** or **Freezer** to put them there. Do the same for the rest.
+5. Tap **Add now** to add everything checked at once. A product already in your pantry gets the packs added to it. Anything
    without a name opens next so you can name it. The pack size is added when the barcode has one, or when the AI could read it
    on the pack. Or tap **Check each one** to open them in turn.
 
@@ -326,7 +326,7 @@ your own foods, the household keeps a copy of that food. The household ends when
 
 If your household has a Kitchen Wall screen, anyone in it can connect it in **Settings → Household → Kitchen Wall**. Tap
 **Make a token** and copy the token into the wall's settings. The wall can show the pantry and the household's meal plan. If you
-leave **Let it change the pantry and plan** ticked, it can also add to the pantry and mark a planned meal cooked, which takes its
+leave **Let it change the pantry and plan** checked, it can also add to the pantry and mark a planned meal cooked, which takes its
 food out of the pantry. The wall never sees anyone's food log, profile or lab results. The admin has to turn Kitchen Wall on first.
 A token stops working when the person who made it leaves the household. Someone still in it can make a new one.
 
@@ -408,7 +408,7 @@ the form, which works like this:
    shortcuts on **Add**, in **What fits now**, in a day plan and in AI meal ideas.
 4. Copy the ingredient list into **Ingredients** (optional, but worth it). The app checks it as you
    type and shows "Phosphate additives" or "Potassium additives" when it finds one (for example sodium
-   phosphate or potassium chloride); saving sets the same flags. You can also tick them yourself under
+   phosphate or potassium chloride); saving sets the same flags. You can also check them yourself under
    **Flags**, and **Counts as fluid** for drinks.
 5. If the package has a barcode, type its digits into **Barcode** (optional): scanning it next time finds
    this food.
@@ -464,7 +464,7 @@ it in their lists.
 !!! danger "Treat first, log later"
     If your glucose is under 70 mg/dL (3.9 mmol/L), treat it straight away with 15 g of fast
     carbohydrate, check again after 15 minutes, and repeat if you are still low ([ADA 2026][A26-6],
-    section 6; [Treating a low](../t1d/treating-a-low.md)). Log it afterwards.
+    section 6; [Treating a low](../t1d/treating-a-low.md)). Log it afterward.
 
 - Search `glucose` to find glucose tablets, gel and liquid shots. Measured juices, lemon-lime soda,
   ginger ale, hard candy, jelly beans, honey and sugar in a treatment-sized portion are marked as low
@@ -472,8 +472,8 @@ it in their lists.
 - These foods get **no carbohydrate warning**: fast carbohydrate is the point. Their potassium, sodium
   and fluid still count, so you can see which treatment suits your kidneys best
   ([Targets and warnings](targets-and-warnings.md)).
-- **Used to treat a low**: the box under the warnings when you log a low-treatment food (ticked for
-  you), or any food if you have diabetes. A ticked entry still counts toward your potassium, sodium and
+- **Used to treat a low**: the box under the warnings when you log a low-treatment food (checked for
+  you), or any food if you have diabetes. A checked entry still counts toward your potassium, sodium and
   fluid for the day, but never toward the meal's carbohydrate or the meal suggestions, and the warnings
   become a plain note with the numbers. Instead of swap ideas the sheet then shows **For your next low**:
   other low treatments with at least your usual treatment amount and less potassium ([design note

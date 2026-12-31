@@ -98,7 +98,7 @@ index was signed and attested. Users are told to track `:X.Y` or a verified dige
      Data, `export.zip` chosen as it is and, once, `export.xml` unzipped in the Files app; Safari on the phone, so the file's own picker
      and a file of hundreds of megabytes are read): `body_import.py` and the vectors in `tests/data/apple_health_vectors.json` use hand-written records, so look at
      the review's "Left out" lines for units or records a real export has that the reader skips, check that a watch's readings
-     are listed apart and unticked, that the progress line moves and Cancel stops the read, and that importing the same export
+     are listed apart and unchecked, that the progress line moves and Cancel stops the read, and that importing the same export
      again adds nothing (note 10 §4.8, "Re-verify"). Also an export with a source that has more than 20 weights or 30
      readings in a day: the sheet says how many were left out;
    * Phone shortcuts with a real iPhone (the iOS version noted): follow the handbook's "From a phone shortcut" (Weight and blood pressure)
@@ -106,7 +106,7 @@ index was signed and attested. Users are told to track `:X.Y` or a verified dige
      the Shortcuts app: check that the action names and their order match, that **Format Date** gives a time with its zone, that the JSON
      body is what the server accepts (the Show Result answer is counts such as `added` 1), that a personal automation runs without asking
      (or says what to tap), that the phone reaches the server from the place it is used, and that a second run adds nothing; correct the
-     handbook where it differs and tick the row in `handbook/REVIEW.md`;
+     handbook where it differs and check the row in `handbook/REVIEW.md`;
    * Labs → Import from a patient portal file with a real C-CDA download from a patient portal (MyChart and at least one other; the
      "Download" of the health summary or a visit summary, XML or C-CDA format, not the PDF): the documents in
      `tests/data/ccda_labs_vectors.json` and `tools/e2e/regress.py` are hand-written, so look at the headline's counts for
@@ -159,12 +159,12 @@ index was signed and attested. Users are told to track `:X.Y` or a verified dige
      paste the Image block the `notes` job printed in its log (Actions → the run → "release notes
      (image digest)"); the build job's summary shows the same digest.
 
-8. **Afterwards**: open `## Unreleased` in `CHANGELOG.md`; watch the next weekly image scan.
+8. **Afterward**: open `## Unreleased` in `CHANGELOG.md`; watch the next weekly image scan.
 
 **Patch releases of an older minor version** (for example 0.4.4 after 0.5.0 shipped): branch
 `release/0.4` from the last `v0.4.*` tag, fix, and tag from that branch. `release.yml` moves `:latest`
 on *every* non-pre-release tag, so set `HOLD_LATEST=true` before pushing such a tag and remove it
-afterwards; otherwise `:latest` would go back to 0.4.
+afterward; otherwise `:latest` would go back to 0.4.
 
 **If the release workflow fails:** no tag moved (tags move last). Fix the cause on `main`, then either
 re-run the failed jobs (same digest) or, if the code had to change, delete the unreleased git tag and
@@ -347,7 +347,7 @@ Once, when the repository is created or made public (Settings unless noted):
 * **Pages** (the public handbook, optional): Settings → Pages → Build and deployment → Source **"GitHub
   Actions"**; Environments → `github-pages` deployments from `main` only; then the repository variable
   **`HANDBOOK_PAGES=true`** turns on [`handbook-pages.yml`](../.github/workflows/handbook-pages.yml).
-  Afterwards set `HANDBOOK_PUBLIC_URL` on servers that should link to it and point the image's
+  Afterward set `HANDBOOK_PUBLIC_URL` on servers that should link to it and point the image's
   `org.opencontainers.image.documentation` label at it (note 08 §4.8 "Owner setup"). A Pages site
   built from a private repository on GitHub Pro or Team is public on the internet.
 
@@ -380,7 +380,7 @@ and `tests/test_deploy.py` (`test_every_yaml_file_parses`).
   `PIP_UPLOADED_PRIOR_TO=P7D scripts/lock.sh --upgrade` (only releases at least 7 days old) and opens or
   updates the pull request `deps/refresh-locks`. A pull request opened by the workflow token does not
   start CI: **close and reopen it** to run CI, review the version changes (changelogs, new
-  dependencies, licences), then merge.
+  dependencies, licenses), then merge.
 * **A security fix that cannot wait:** run the workflow by hand with `cooldown_days` 0, or locally
   `scripts/lock.sh --upgrade-package NAME`, and open a pull request.
 * **By hand:** `scripts/lock.sh` (no upgrade: only re-resolves after a change to an `.in` file) or
@@ -394,6 +394,6 @@ and `tests/test_deploy.py` (`test_every_yaml_file_parses`).
 | [`scheduled-scan.yml`](../.github/workflows/scheduled-scan.yml) | Mondays | Opens or comments on a tracking issue. Refresh the locks or the base image (Dependabot), release a patch version. |
 | [`refresh-locks.yml`](../.github/workflows/refresh-locks.yml) | Mondays | Opens a pull request (see above). |
 | [`codeql.yml`](../.github/workflows/codeql.yml) | Mondays and every push | Alerts in Security → Code scanning: fix, or dismiss with a reason and a comment. |
-| [`handbook-links.yml`](../.github/workflows/handbook-links.yml) | Mondays | Opens or comments on an issue labelled `handbook-links`. Update the source in `handbook/sources.yml` (and `checked`), rebuild. |
+| [`handbook-links.yml`](../.github/workflows/handbook-links.yml) | Mondays | Opens or comments on an issue labeled `handbook-links`. Update the source in `handbook/sources.yml` (and `checked`), rebuild. |
 | [`vendor-check.yml`](../.github/workflows/vendor-check.yml) | Mondays | A warning when the vendored barcode decoder or pdf.js has a newer release: update it with `scripts/vendor_barcode.py` ([app/static/vendor/README.md](../app/static/vendor/README.md)). A failure means the committed files no longer match their pins. |
 | [`off-live-check.yml`](../.github/workflows/off-live-check.yml) | Wednesdays | A warning when Open Food Facts' answers no longer map: compare with the recorded fixtures (`tests/fixtures/off/`), adapt `app/off.py`. |

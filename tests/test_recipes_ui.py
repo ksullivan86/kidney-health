@@ -18,7 +18,7 @@ def test_the_card_has_search_and_chips_and_the_sheet_exists() -> None:
     for wanted in ('id="recipes-q"', 'id="recipes-chips"', 'id="kitchen-recipes"', 'id="sheet-recipe"', 'aria-labelledby="sheet-recipe-title"'):
         assert wanted in INDEX, wanted
     assert "'All'" in VIEW
-    for label in ("'Favourites'", "'I can make now'", "'Cooked lately'"):
+    for label in ("'Favorites'", "'I can make now'", "'Cooked lately'"):
         assert label in KITCHEN  # the Kitchen's own menu (design note 55)
     assert "KH.views.recipes.load()" in KITCHEN  # the Kitchen tab draws the library through the recipe book
 

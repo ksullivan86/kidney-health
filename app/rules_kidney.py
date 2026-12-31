@@ -113,7 +113,7 @@ def _warning_message(key: str, level: str, value: float | None, flag: str | None
         base = "Contains phosphate additives (almost fully absorbed)"
         return f"{base}: {amount} phosphorus {scope}" if amount else base
     if flag == "high_gi":
-        return f"High glycaemic index: {amount} fast-acting carbohydrate {scope}"
+        return f"High glycemic index: {amount} fast-acting carbohydrate {scope}"
     if flag == "potassium_additive":
         return POTASSIUM_ADDITIVE_MESSAGE
     if key == "carbs_g":

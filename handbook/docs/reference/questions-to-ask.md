@@ -25,7 +25,7 @@ Agency for Healthcare Research and Quality has a free question builder for any v
 ## How to use this list
 
 1. Print this page, or copy your top three questions into your phone.
-2. Tick the box when a question is answered, and write the answer next to it.
+2. Check the box when a question is answered, and write the answer next to it.
 3. Before you leave, say the plan back in your own words ("So I will…") to check you have it right.
 4. Ask for anything important **in writing**, especially sick-day rules and medicine changes.
 5. Bring your medicine list, your home blood pressure and weight readings, your CGM report and the

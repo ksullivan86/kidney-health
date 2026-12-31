@@ -277,7 +277,7 @@ const POTATO = 'Potato, baked, with skin';
     await fails(P.api.request('POST', `${path}?only=robot`, body), 400);
   }
   const page6 = P.gateway('/push/v1/api/ai/read-recipe').length;
-  await fails(P.api.request('POST', '/api/ai/read-recipe?only=device', { url: 'https://example.org/r' }), 503, (e) => /Tick Local or Cloud/.test(e.detail));
+  await fails(P.api.request('POST', '/api/ai/read-recipe?only=device', { url: 'https://example.org/r' }), 503, (e) => /Check Local or Cloud/.test(e.detail));
   ok(() => assert.equal(P.gateway('/push/v1/api/ai/read-recipe').length, page6), 'a web page is not sent to the server either');
 }
 

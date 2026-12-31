@@ -420,7 +420,7 @@ def treating_a_low_card(dose_g: int | float) -> dict[str, object]:
             "protein does not raise it.",
             "If someone cannot swallow safely, do not give food or drink: use their emergency glucagon if they "
             "have it and call your emergency number.",
-            "Log the treatment afterwards and tick \"Used to treat a low\". It counts toward potassium, but never "
+            "Log the treatment afterward and check \"Used to treat a low\". It counts toward potassium, but never "
             "toward your meal carbs.",
         ],
         "handbook": "treating-a-low",

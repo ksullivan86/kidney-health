@@ -22,7 +22,7 @@
     preview: (start, end) => request('POST', '/api/instacart/preview', { start, end }, { noQueue: true }),
     send: (start, end, foodIds) => request('POST', '/api/instacart/send', { start, end, food_ids: foodIds }, { noQueue: true }),
   };
-  const WHAT = 'These lines go to Instacart: each food\'s name and amount. Nothing else about you is sent. Untick what you already have.';
+  const WHAT = 'These lines go to Instacart: each food\'s name and amount. Nothing else about you is sent. Uncheck what you already have.';
   const TERMS = 'Instacart is another company. Its own terms and privacy policy apply when you use its page. You choose a store, '
     + 'check the items and pay there, not in this app.';
   const ERRORS = {

@@ -13,7 +13,7 @@ API is in `ARCHITECTURE.md` ("M1 API").
 | `local` (default) | Most homes and small groups | Username and password, a session cookie, invites from the admin |
 | `proxy` | You already run Authelia, authentik or `tailscale serve` and want its sign-in (and MFA) | The proxy tells the app who is signed in through a header; the app has no passwords |
 | `local` with `OIDC_ENABLED=true` | You want "Sign in with Authentik" or "Sign in with Google" next to passwords | A button on the sign-in page; see [Sign in with Authentik, Google or another provider](#sign-in-with-authentik-google-or-another-provider) |
-| `none` | One person on a trusted network who wants the v0.2 behaviour | No sign-in at all; everything belongs to user 1; the app shows a red banner |
+| `none` | One person on a trusted network who wants the v0.2 behavior | No sign-in at all; everything belongs to user 1; the app shows a red banner |
 
 `none` means anyone who can open the page can read and change all data. Do not expose it beyond
 your own network. In `none` mode there is no personal account to delete (Settings hides it and the
@@ -46,7 +46,7 @@ first account) and needs a first admin. Pick one way:
 Upgrading from v0.2 with `APP_PASSWORD` set: the old password becomes the password of the admin
 `ADMIN_USERNAME` (or `admin` if you did not set one), once. HTTP Basic sign-in is gone. If the old
 password is shorter than 15 characters, the app asks for a new one at the first sign-in. Remove
-`APP_PASSWORD` afterwards.
+`APP_PASSWORD` afterward.
 
 The first start on an existing database also writes `kidney.db.pre-v3.bak` next to it (mode 0600).
 That is your way back to v0.2: **restore it rather than running v0.2 against the upgraded file**,
@@ -162,7 +162,7 @@ a group admins here, set **Provider groups that make someone an admin** to the g
 
 **Google.** In the Google Cloud console: APIs & Services → OAuth consent screen (External for personal Google accounts, Internal for
 a Workspace domain), with only the `openid`, email and profile scopes, so no review by Google is needed. Then Credentials → Create
-credentials → OAuth client ID → Web application, with the authorised redirect URI
+credentials → OAuth client ID → Web application, with the authorized redirect URI
 `https://kidney.example.org/api/auth/oidc/callback`. Set `OIDC_ISSUER=https://accounts.google.com`. While the consent screen is in
 Testing, only the test users you list there can sign in. **Anyone in the world has a Google account**, so keep **Make an account for
 someone new** off, or set **Only let in email addresses from these domains** (Google's `hd` claim must
@@ -173,7 +173,7 @@ Good to know:
 * **Two-step for admins.** "Admins must use two-step sign-in" applies to password sign-ins. An admin who signs in through the
   provider is not asked for the app's code, so make the provider ask for a second factor: an MFA stage in the Authentik flow, or
   2-Step Verification on the Google account.
-* **Linking by email** gives someone the account you made for them. It is off by default. To turn it on, tick **Give someone the
+* **Linking by email** gives someone the account you made for them. It is off by default. To turn it on, check **Give someone the
   account you made for their email address** in **Server administration → Server settings → Single sign-on**, or set
   `OIDC_LINK_BY_EMAIL=true` and restart. Then make the account in **Server administration → People** with their email address as
   the username, and do not send the setup link. At their first sign-in through the provider, if the provider says the email is
@@ -331,7 +331,7 @@ plan** returns to yours. What shows follows the switches:
 * A day shows eaten and planned food, with **Added by <name>** on what a helper added. **Add food** adds food the person can use,
   as planned (planning on) or eaten (logging on).
 * With planning on: change the amount of planned food, remove it, **Plan several days**, **Clear planned days** and the person's
-  shopping list (tick, **Copy list** and **Share list**; ticks stay on the helper's device, apart from their own list).
+  shopping list (check, **Copy list** and **Share list**; checks stay on the helper's device, apart from their own list).
 * With logging on: **Mark eaten** on planned food, and change or remove eaten food you added. The person's own eaten food stays theirs.
 * With saved meals on: the person's saved meals, each with **Add to plan** and **Add as eaten**. **Plan several days** can use
   them. A helper never changes or deletes a saved meal.

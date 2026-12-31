@@ -1,6 +1,6 @@
 """Height in feet and inches or centimetres (user.units.height).
 
-The profile stores the height in centimetres; the setting changes only how Profile shows and takes it. These tests cover the
+The profile stores the height in centimeters; the setting changes only how Profile shows and takes it. These tests cover the
 setting (registry, environment variable, API, import), the iPhone app's gateway list, the page's wiring, and the conversions and
 Profile's boxes in tests/js/height_units.test.mjs.
 """
@@ -70,10 +70,10 @@ def test_the_page_offers_feet_and_inches_and_centimetres():
     assert re.search(r'id="pf-height-ft"[^>]*min="3" max="8" step="1"', ftin)
     assert re.search(r'id="pf-height-in"[^>]*min="0" max="11.5" step="0.5"', ftin)
     assert re.search(r'<div class="field" id="pf-height-cm-field" hidden>\s*<label for="pf-height">Height \(cm\)</label>', html)
-    assert '<option value="ft_in">Feet and inches</option>' in html and '<option value="cm">Centimetres (cm)</option>' in html
+    assert '<option value="ft_in">Feet and inches</option>' in html and '<option value="cm">Centimeters (cm)</option>' in html
     assert '<select id="set-height-units"' in html
     settings = (STATIC / "js" / "views" / "settings.js").read_text(encoding="utf-8")
-    assert "'user.units.height': { ft_in: 'Feet and inches', cm: 'Centimetres (cm)' }" in settings
+    assert "'user.units.height': { ft_in: 'Feet and inches', cm: 'Centimeters (cm)' }" in settings
     assert "['Default for everyone', ['ui.theme', 'user.units.labs', 'user.units.weight', 'user.units.height']]" in settings
     assert "api.updateMySettings({ 'user.units.height': sel.value })" in settings and "KH.views.profile.setHeightUnit(sel.value)" in settings
     profile = (STATIC / "js" / "views" / "profile.js").read_text(encoding="utf-8")

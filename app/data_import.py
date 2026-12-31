@@ -175,7 +175,7 @@ NOT_IMPORTED: tuple[str, ...] = (
     "Notes from your Care team (they are other people's words)",
     "Your links to Grocy and Tandoor (set them up again here; their keys are never in an export)",
     "Your shopping lists (make them again here)",
-    "Your recipes' tags, ratings, favourites and cooked days (the recipes themselves come back as saved meals)",
+    "Your recipes' tags, ratings, favorites and cooked days (the recipes themselves come back as saved meals)",
     "The prices you paid for food (they stay in your export file)",
 )
 
@@ -278,7 +278,7 @@ def _source_license(value: str | None) -> str | None:
         return None
     if value in _LICENSES:
         return value
-    raise ValueError("is not a licence this app writes")
+    raise ValueError("is not a license this app writes")
 
 
 Timestamp = Annotated[str, Field(max_length=40)]

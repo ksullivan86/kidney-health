@@ -83,20 +83,20 @@ too.
 **Kitchen** has its own menu. On an iPad or a computer it is down the left side; on a phone, the buttons at the top pick
 **Recipes**, **Shopping** or **Pantry**, and the title above the recipes picks which ones you see.
 
-**Recipes** shows every recipe as a card with its photo. Search by name, food or tag, sort them, or pick **Favourites**,
+**Recipes** shows every recipe as a card with its photo. Search by name, food or tag, sort them, or pick **Favorites**,
 **Want to try**, **Cooked lately**, **I can make now** or one of your collections. Each card says how much of it your pantry
 holds. Tap a card to open the recipe:
 
-- **Favourite** and the stars mark the ones you like.
+- **Favorite** and the stars mark the ones you like.
 - **−** and **+** change the servings, and every amount follows.
 - Each food says **Have**, **Some** or **Need**, from your pantry. **Put what I need on the list** adds what is missing to a
   shopping list, less what the pantry holds.
 - A step that names a time, like "bake 20 to 25 minutes", has a timer button. Several timers can run at once.
 - **Cook** shows one step at a time in big text, with the foods that step uses, and keeps the screen on. Swipe, or press the
-  arrow keys, to move between steps. Tap a food to tick it off.
+  arrow keys, to move between steps. Tap a food to check it off.
 - On an iPad or a computer, the recipe shows the foods on the left and the steps on the right. Cook mode fills the screen, with
   every step beside the one you are on: tap any step to go there.
-- **Cooked it** asks first. Tick **Take what it uses out of the pantry** if you want that too. The recipe then shows when you
+- **Cooked it** asks first. Check **Take what it uses out of the pantry** if you want that too. The recipe then shows when you
   last made it.
 - Foods can be grouped under a heading, such as Dough or Sauce, and each can have a short note, such as "finely chopped".
 - **My notes** shows your own notes for next time.
@@ -131,7 +131,7 @@ what is left today. If it does not fit, the app tries these in order and stops a
 3. A smaller serving: ¾, then ½.
 
 Every change is listed with the app's figures. If a food in the recipe does not list a value, the numbers count only the
-other foods, so they say "at least" or "≥" and the row is grey, not green. A value no food lists says "not listed".
+other foods, so they say "at least" or "≥" and the row is gray, not green. A value no food lists says "not listed".
 Nothing changes until you choose:
 
 * **Save as a new recipe** keeps your recipe and adds "<name> (fitted)". A smaller serving is saved as more servings from
@@ -195,7 +195,7 @@ See [Optional AI](ai.md) for what is sent and where.
    * type the amount if the box is empty. You can type it in the recipe's own unit (such as teaspoons), grams or ounces. Meat with bones is counted without them.
      When the app cannot tell how much of it is bone, it asks;
    * or choose **Leave this out**. A line left out is not counted, and the recipe's note names it.
-   * If the food and the amount are already right, tick **Checked**. **Save recipe** works when no line is left open.
+   * If the food and the amount are already right, check **Checked**. **Save recipe** works when no line is left open.
    * If the recipe left something out, tap **Add an ingredient**.
 
    **AI can fill in the open lines** when your server has an AI for recipes. Tap **Let AI fill in …** and choose Local or Cloud. It
@@ -224,8 +224,8 @@ numbers worked out again from the foods. A good habit: copy a day that went well
 
 1. Choose the **First day** and how many **Days**, or tap **Rest of this week**, **7 days**, **14 days**, **30 days** or
    **60 days**. **Start tomorrow** sets the first day to tomorrow.
-2. The app plans breakfast, lunch and dinner on every day that has nothing logged for them yet. Tick meals if you want only
-   those, on every day. Tick **Plan a snack too** for a snack. It is off at first, and the app remembers your choice.
+2. The app plans breakfast, lunch and dinner on every day that has nothing logged for them yet. Check meals if you want only
+   those, on every day. Check **Plan a snack too** for a snack. It is off at first, and the app remembers your choice.
 3. Check the preview. Each day shows its meals and what the day adds up to with the plan. A food that does
    not list a value shows **not listed**, and a total that misses some shows **≥**. It is never shown as 0.
 4. Below the days is a **shopping list** for those days, with **Copy list** and **Share list**. Each food is on one line
@@ -241,7 +241,7 @@ between sessions add up.
 The same meal is not planned two days in a row unless nothing else fits. The preview then says "Same as a day before:
 nothing else fits."
 
-If you like the same breakfast every day, tick **Breakfast** under **Meals that may repeat**. You can tick lunch, dinner or
+If you like the same breakfast every day, check **Breakfast** under **Meals that may repeat**. You can check lunch, dinner or
 snack too. The app remembers your choice.
 
 You can also mark one saved meal or one food as **OK to repeat**: tap **OK to repeat** on a saved meal in the preview, or
@@ -287,12 +287,12 @@ Your shopping lists are in the **Kitchen** tab. **Plan** has an **Open in Kitche
   aisle. The app remembers the aisle you chose for next time.
 * A bar under the list's name shows how much is in the cart.
 * Beside the list, or under it on a phone, are quick ways to fill it:
-  * **Buy again** shows what you buy most, from the shops you ticked off. Tap one to add it.
+  * **Buy again** shows what you buy most, from the shops you checked off. Tap one to add it.
   * **Running low in the pantry** shows pantry items with no packs left and a quarter or less in the open one.
   * **From a recipe** adds what a recipe needs, less what your pantry holds.
 * On a Household list you see who added each item.
-* **Tick** items as you shop. **Put ticked in the pantry** adds them to your pantry and takes them off the list.
-  **Clear ticked** just takes them off. Both ask first.
+* **Check** items as you shop. **Put checked in the pantry** adds them to your pantry and takes them off the list.
+  **Clear checked** just takes them off. Both ask first.
 * **New list** makes another one. **Rename or share** changes its name, makes it Household or Just me, or deletes it.
 
 A household starts with one list for each home, named after the home. On your own you start with **My list**.
@@ -301,9 +301,9 @@ A household starts with one list for each home, named after the home. On your ow
 
 Under your lists, **What the plan needs** adds up every **planned** food in the week **Plan** shows: how many
 servings, how many grams, and on how many days. **Add to my list** puts them on the list you have open, less what your pantry
-already has. Tick items here as well. These ticks stay on this device only; **Clear checks** removes them.
+already has. Check items here as well. These checks stay on this device only; **Clear checks** removes them.
 
-**Share list** (on a phone) and **Copy list** send what is not ticked yet as plain text, one food a line, to any list app:
+**Share list** (on a phone) and **Copy list** send what is not checked yet as plain text, one food a line, to any list app:
 Reminders, Google Keep, Bring!, or a family list app such as KitchenOwl or Grocy. Nothing is sent anywhere until you choose
 where it goes. Where the browser does not allow copying, the list appears as text to select and copy yourself.
 
@@ -314,7 +314,7 @@ the app, its address, and a key you make in that app. Press **Test** and pick th
 locked on the server and is never shown again.
 
 Then **Kitchen** → **What the plan needs** → **Send to Grocy** (or your app) shows the exact lines first, one per food. Foods you already
-ticked start unticked. Untick what you have, then press **Send**. Only the foods' names and amounts are sent, nothing else
+checked start unchecked. Uncheck what you have, then press **Send**. Only the foods' names and amounts are sent, nothing else
 about you ([design note 30][NOTE30]). Sending again adds the lines again.
 
 A list app on your home network works only if the person who runs your server allowed its address.
@@ -324,8 +324,8 @@ A list app on your home network works only if the person who runs your server al
 If the person who runs your server turned it on, **Kitchen** → **What the plan needs** has **Open in Instacart**. Instacart is a grocery
 delivery service in North America; Costco's same-day delivery runs through it too.
 
-1. Press **Open in Instacart**. The app shows the exact lines it will send, one per food. Foods you already ticked start
-   unticked. Untick what you have.
+1. Press **Open in Instacart**. The app shows the exact lines it will send, one per food. Foods you already checked start
+   unchecked. Uncheck what you have.
 2. Read the note: Instacart is another company, and its own terms and privacy policy apply on its page.
 3. Press **Send to Instacart**. The app sends Instacart only each food's name and amount, nothing else about you
    ([design note 33][NOTE33]).
@@ -384,8 +384,8 @@ stay in **Plan**.
 1. Pick **Photo** for a paper receipt, **PDF** for an invoice, or **Text** to paste an order email.
 2. Tap **Read it**. Your own AI lists the food lines and their prices. It never goes to a cloud AI, because a receipt can show
    your card number or your name.
-3. Check each line. Fix the name or the price, pick the food it is, or untick it. Paper towels and bags can stay unticked.
-4. Tap **Save prices**. Tick **Then add them to the pantry** first if you want each one to open as a new pantry item.
+3. Check each line. Fix the name or the price, pick the food it is, or uncheck it. Paper towels and bags can stay unchecked.
+4. Tap **Save prices**. Check **Then add them to the pantry** first if you want each one to open as a new pantry item.
 
 A line whose price the AI could not find in the text is left out, and the screen says how many were.
 
@@ -404,7 +404,7 @@ builtin food, with the **same name** in the app, and amounts are given in househ
 
 The quickest way is the link under each day on a menu page: **Add this day to my plan**. The app opens
 (and asks you to sign in first if you are signed out). It lists the day's foods with its own numbers and shows
-what the day adds up to with anything you have already planned. Choose the date, untick any food you do not
+what the day adds up to with anything you have already planned. Choose the date, uncheck any food you do not
 want, and press **Add to plan**. The foods go in as **planned**, so you can mark each one eaten later. Nothing
 is saved until you press **Add to plan**, and the link only names foods from the app's own list and how many
 servings: the app works out every number itself. If the link does not open your app, for example on another

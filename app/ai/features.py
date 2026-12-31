@@ -711,7 +711,7 @@ def prepare_plate(cfg: ProviderConfig, image: CheckedImage, *, search: Callable[
 
     def judge(answer: schemas.PlateAnswer) -> dict[str, Any]:
         if answer.status != "ok" or not answer.items:
-            message = "No food was recognised in this photo." if answer.status == "no_food" else "The AI was not sure what is in this photo; search for the foods instead."
+            message = "No food was recognized in this photo." if answer.status == "no_food" else "The AI was not sure what is in this photo; search for the foods instead."
             return {"status": answer.status if answer.status != "ok" else "no_food", "message": message, "items": [], "banner": PLATE_BANNER}
         items, dropped = [], []
         for index, item in enumerate(answer.items):

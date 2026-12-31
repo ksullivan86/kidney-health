@@ -320,7 +320,7 @@
       const base = 'Contains phosphate additives (almost fully absorbed)';
       return amount ? `${base}: ${amount} phosphorus ${scope}` : base;
     }
-    if (flag === 'high_gi') return `High glycaemic index: ${amount} fast-acting carbohydrate ${scope}`;
+    if (flag === 'high_gi') return `High glycemic index: ${amount} fast-acting carbohydrate ${scope}`;
     if (flag === 'potassium_additive') return POTASSIUM_ADDITIVE_MESSAGE;
     if (key === 'carbs_g') {
       if (level === 'high') return `High carbohydrate: ${amount} ${scope} (${carbChoicesText(value || 0)})`;

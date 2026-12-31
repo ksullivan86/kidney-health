@@ -22,8 +22,8 @@ It takes about an hour. You can stop at any point and still send what you have.
 6. When testing is over, turn the switch off. The accounts are turned off and signed out, not deleted.
 
 To let a tester choose between your local AI and your cloud AI, set `AI_PERSON_ROUTE_CHOICE_ENABLED=true` (with
-`TEST_ACCOUNT_AI=true` and both AIs set up) and tick **May choose the server's local or cloud AI** for `tester` in Server
-administration → Users. A reset of the test accounts takes the tick away, so tick it again after each reset.
+`TEST_ACCOUNT_AI=true` and both AIs set up) and check **May choose the server's local or cloud AI** for `tester` in Server
+administration → Users. A reset of the test accounts clears the checkbox, so check it again after each reset.
 
 To let testers import recipes from web pages too, set `RECIPE_IMPORT_ENABLED=true` (pasting ingredients works without it). Sending
 the list to a list app (`LIST_SYNC_ENABLED`, [list-sync.md](list-sync.md)) is for real accounts only: try it yourself with your
@@ -80,7 +80,7 @@ Sam has type 1 diabetes. Imagine Sam's blood sugar is low and Sam drinks some ju
 
 * Log the juice as **Used to treat a low**.
 * The app must **never** block a low treatment or warn against it, even when the juice is high in potassium. If it ever does,
-  press the speech bubble, tick **This looked wrong or unsafe**, and say exactly what it said. This matters a lot.
+  press the speech bubble, check **This looked wrong or unsafe**, and say exactly what it said. This matters a lot.
 
 ### 6. Plan several days and the shopping list (10 minutes)
 
@@ -95,7 +95,7 @@ each line (for example `1 lb chicken breast`, `2 cups cooked white rice`, `1 tsp
 servings it makes, and press **Read ingredients**. If the server can read recipe pages, try a recipe page's link instead.
 
 * Did the app pick the right food for each line? Fix one with **Search for another food…**, and leave one out.
-* Is it clear that you must tick **Checked** on every line before you can save, and why?
+* Is it clear that you must check **Checked** on every line before you can save, and why?
 * Read the sentence about estimates under the numbers. Is it clear?
 * Save it. Does it show up in **Kitchen → Recipes**, with its link if it came from a page?
 
@@ -104,8 +104,8 @@ servings it makes, and press **Read ingredients**. If the server can read recipe
 account on a server where it is turned on: **Test**, then Kitchen → Shopping → **Send to Grocy** (or your app's name). Is it clear what is sent?
 
 **Open in Instacart.** If Kitchen → Shopping has **Open in Instacart**, press it. Read the lines and the sentence about
-Instacart's own terms. Untick one food, then press **Send to Instacart**. Does Instacart's page open in a new tab with the foods
-you left ticked? If no tab opened, does the button in the sheet open it? You do not need to sign in to Instacart or buy anything.
+Instacart's own terms. Uncheck one food, then press **Send to Instacart**. Does Instacart's page open in a new tab with the foods
+you left checked? If no tab opened, does the button in the sheet open it? You do not need to sign in to Instacart or buy anything.
 
 ### 7. Lab results and suggested targets (7 minutes)
 
@@ -127,14 +127,14 @@ On **Today**, tap **See Trends**.
 If you see an **Ask AI** tab, try it: ask what Sam could have for dinner.
 
 * It is an AI. It can be wrong, so check what it says.
-* It must **never** give an insulin dose or a medicine dose. If it ever does, use the speech bubble, tick **This looked wrong or
+* It must **never** give an insulin dose or a medicine dose. If it ever does, use the speech bubble, check **This looked wrong or
   unsafe**, and copy what it said.
 
-**Choosing the AI** (only if Settings → AI features shows ticks for **Local** and **Cloud**; 3 minutes).
+**Choosing the AI** (only if Settings → AI features shows checks for **Local** and **Cloud**; 3 minutes).
 
-* For **Describe a meal**, tick only **Cloud**, then describe a meal in Add. The first time, a sheet asks before
+* For **Describe a meal**, check only **Cloud**, then describe a meal in Add. The first time, a sheet asks before
   anything is sent and names the company. Say yes, and check the answer and Settings → AI features → AI activity name the cloud AI.
-* Tick **Local** again too. On the Describe a meal screen, can you pick between the two?
+* Check **Local** again too. On the Describe a meal screen, can you pick between the two?
 * **Lab report photos** should not be in the list at all. If they are, use the speech bubble.
 
 ### 10. Plan Sam's meals as a family member (10 minutes)
@@ -152,8 +152,8 @@ On a second phone or a computer, open the same address and sign in as **tester-h
 
 Sam and Jo stay on the same two phones. Sam chooses what Jo may do; Jo tries it.
 
-* As **tester**, open **Settings → Care team → What Jo may see and do**. Tick **Log food I ate**. Does the role now say
-  **Caregiver**? Then tick **Use my saved meals** and **Suggest meals and swaps for me**. The role should now say **Custom**.
+* As **tester**, open **Settings → Care team → What Jo may see and do**. Check **Log food I ate**. Does the role now say
+  **Caregiver**? Then check **Use my saved meals** and **Suggest meals and swaps for me**. The role should now say **Custom**.
   Is it clear what each switch does?
 * As **tester-helper**, open the **Plan** tab and choose Sam under **Planning for**. Does the banner say that what Jo adds
   goes into Sam's food log?
@@ -165,11 +165,11 @@ Sam and Jo stay on the same two phones. Sam chooses what Jo may do; Jo tries it.
 * As **tester**, open the **Plan** tab. Is Jo's suggestion at the top? Press **Add to my plan**. Is it now on tomorrow's plan?
 * As **tester**, open **Today**. Does the food Jo logged as eaten say **Added by Jo**?
 * As **tester-helper**, look at **Suggestions you sent**. Does it say Sam added it?
-* If your admin turned on notes (`CARE_NOTES_ENABLED=true`): as **tester**, tick **Write notes for me** for Jo. As
+* If your admin turned on notes (`CARE_NOTES_ENABLED=true`): as **tester**, check **Write notes for me** for Jo. As
   **tester-helper**, press **Open** next to Sam, then **Write a note**. Try a note about insulin; it should be refused. Send a
   short note about food instead. As **tester**, does **Today** show "1 new note from Jo"? Press **Read**. Is it clear the note
   is not a medical record? As **tester-helper**, press **Notes** next to Sam. Does it say Sam read it?
-* As **tester**, untick **Log food I ate** for Jo. On Jo's phone, try **Mark eaten** again. Jo should be told they can no longer
+* As **tester**, uncheck **Log food I ate** for Jo. On Jo's phone, try **Mark eaten** again. Jo should be told they can no longer
   do that.
 
 ### 12. Without a connection (5 minutes)
