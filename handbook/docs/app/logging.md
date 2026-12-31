@@ -437,7 +437,8 @@ are on [Barcodes and label photos](barcode-and-photo.md).
 
 The search box on **Add** looks through everything at once. Your recipes, saved meals and pantry come first, then
 foods. Each result has a tag that says where it came from: **Recipe**, **Meal**, **Pantry**, **Food list**, **Your food**,
-**Open Food Facts** or **USDA**.
+**Open Food Facts** or **USDA**. A red **Open Food Facts: double check** means volunteers typed in the numbers and you have not checked them
+yet. [Compare them with your label](barcode-and-photo.md).
 
 If your admin added a USDA key, results from the full USDA FoodData Central database, including branded foods, come at
 the end once you stop typing. Tap one to import it and log it. **More from USDA** opens the full USDA search. Imported

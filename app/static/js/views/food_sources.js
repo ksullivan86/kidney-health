@@ -40,7 +40,8 @@
 
   const checkOf = (food) => { const c = food && food.gtin ? mine().marks.get(food.gtin) : null; return c && c.mark != null ? c : null; };
   function isChecked(food) { const c = checkOf(food); return !!c && c.mark === C.markOf(food); }
-  const needsCheck = (food) => (C.fromOff(food) ? !isChecked(food) : !!food && food.source === 'custom' && mine().ids.has(food.id));
+  const forLow = (food) => !!food && (food.flags || []).includes('hypo_treatment'); // nothing stands in the way of treating a low
+  const needsCheck = (food) => (forLow(food) ? false : C.fromOff(food) ? !isChecked(food) : !!food && food.source === 'custom' && mine().ids.has(food.id));
 
   // ---- the tag ----
   function paint(el) {
@@ -48,7 +49,7 @@
     const red = food ? needsCheck(food) : mine().ids.has(id);
     el.className = `food-source${red ? ' needs-check' : ''}`;
     el.hidden = !food && !red;
-    el.textContent = red ? 'Open Food Facts: double check' : food && C.fromOff(food) ? 'Open Food Facts: checked' : '';
+    el.textContent = red ? 'Open Food Facts: double check' : food && C.fromOff(food) ? `Open Food Facts${isChecked(food) ? ': checked' : ''}` : '';
   }
   function repaint() { for (const el of document.querySelectorAll('[data-off-tag]')) if (el.khFood) paint(el); }
   function offTag(about) {

@@ -67,7 +67,14 @@ and the app shows "Product data © Open Food Facts contributors (ODbL)" on those
 
 USDA is asked first, because its numbers come from the maker ([design note 03][NOTE03]). Open Food Facts is only the backup, for
 a product USDA does not have. The app never mixes the two: a number USDA does not list shows as unknown. A food from Open Food Facts
-shows a warning that it is not from USDA and can be wrong. Check it against the label.
+shows a warning that it is not from USDA and can be wrong.
+
+Its tag is red and says **Open Food Facts: double check**. Compare the numbers with the label on your package. If they are right, tap
+**They match my label** on the food, and the red goes away. The app remembers it for that food. If the numbers change later, the tag turns
+red again. A number that is not listed is still unknown, not zero.
+
+To see which sources are on and how accurate each one is, open **Settings → Food data → What each food source is good for, and how accurate
+it is**. The app also shows this when you set it up.
 
 ## Check before you save
 

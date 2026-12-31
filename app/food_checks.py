@@ -10,7 +10,8 @@ A check belongs to one person and one barcode, and it names the numbers it was m
 change, the mark no longer fits and the food needs a new check. A number that is not listed is part of the mark too: a check never turns
 "not listed" into 0. ``at`` lets the iPhone app send a check it made earlier; the newest one wins, so two devices agree in any order.
 
-A food the person corrected is their own food and needs no check. The browser's twin is ``js/engine/food_checks.js``.
+A food the person corrected is their own food and needs no check. A food kept for treating a low never asks for one: nothing may stand in
+the way of treating a low. The browser's twin is ``js/engine/food_checks.js``.
 """
 from __future__ import annotations
 
@@ -79,7 +80,8 @@ def _view(conn: sqlite3.Connection, user_id: int) -> dict[str, Any]:
         (*foods.access_params(user_id), json.dumps(shared)),
     ).fetchall()
     return {"checks": checks,
-            "double_check": [int(r["id"]) for r in rows if from_off(r) and marks.get(r["gtin"]) != mark_of(foods.row_to_food(r))]}
+            "double_check": [int(r["id"]) for r in rows if from_off(r) and "hypo_treatment" not in foods.parse_flags(r["flags_json"])
+                             and marks.get(r["gtin"]) != mark_of(foods.row_to_food(r))]}
 
 
 @router.get("", response_model=FoodChecks)

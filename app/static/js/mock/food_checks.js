@@ -36,7 +36,7 @@
       const mine = this._checksOf(uid);
       const copied = (f) => f.source === 'custom' && String(f.source_license || '').includes('ODbL-1.0') && f.created_at === f.updated_at; // barcode.off_copy
       return { checks: this._checkRows(uid),
-        double_check: this._foods.filter((f) => (C.fromOff(f) || copied(f)) && this._foodVisible(f))
+        double_check: this._foods.filter((f) => (C.fromOff(f) || copied(f)) && this._foodVisible(f) && !f.flags.includes('hypo_treatment')) // never in the way of treating a low
           .filter((f) => { const m = f.gtin && mine[f.gtin]; return !m || m.mark !== C.markOf(this._foodView(f)); }).map((f) => f.id).sort((a, b) => a - b) };
     },
   });

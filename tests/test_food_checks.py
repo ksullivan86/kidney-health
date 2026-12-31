@@ -65,6 +65,14 @@ def test_bad_requests_are_refused(client, path, body):
     assert client.put(f"{CHECKS}/{path}", json=body).status_code == 400
 
 
+def test_a_food_for_treating_a_low_never_asks_for_a_check(shared):
+    admin, _, food_id, conn = shared
+    conn.execute("UPDATE foods SET flags_json = '[\"hypo_treatment\"]' WHERE id = ?", (food_id,))
+    conn.commit()
+    assert admin.get(CHECKS).json()["double_check"] == []
+    assert "forLow(food) ? false" in (JS / "views" / "food_sources.js").read_text(encoding="utf-8")
+
+
 def test_only_open_food_facts_foods_need_a_check(client):
     banana = find_food(client, "banana")
     own = client.post("/api/foods", json={"name": "Mine", "serving_desc": "1", "serving_g": 50, "nutrients": {}}).json()
