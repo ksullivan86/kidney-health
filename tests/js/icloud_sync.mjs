@@ -324,5 +324,37 @@ for (const [answer, outcome] of [[{ error: 'offline' }, 'offline'], [{ error: 'w
   eq(b.api._foodPreferences().get(there.id).preference, 'like', 'set once the food is here');
 }
 
+// 17. Foods checked against the label: the newest ones go, the record stays small, and one left out is not taken back.
+{
+  const c = cloud();
+  const a = await device(c);
+  const uid = (p) => p.api._currentUser().id;
+  const mark = (i) => `100000.${Array.from({ length: 28 }, () => String(100000 + i)).join('.')}`; // long numbers: about 270 bytes each
+  const gtin = (i) => String(10000000000000 + i);
+  const N = 2000;
+  for (let i = 0; i < N; i += 1) a.api._keepCheck(uid(a), gtin(i), { mark: mark(i), checked_at: '2026-12-01T00:00:00.000Z' });
+  await a.I.turnOn();
+  const rec = () => c.zone.get('settings');
+  const held = () => Object.keys(JSON.parse(rec().data).row.set).filter((k) => k.startsWith('check:'));
+  yes(rec().data.length < 150 * 1024 && held().length > 300 && held().length < N, `the record stays small: ${rec().data.length} bytes, ${held().length} checks`);
+  const b = await device(c, { on: true });
+  eq(b.api._checkRows(uid(b)).length, held().length, 'the other device has those');
+  for (let i = 0; i < 3; i += 1) { await a.sync(); await b.sync(); }
+  eq(a.api._checkRows(uid(a)).filter((r) => r.mark !== null).length, N, 'the ones left out are still checked here');
+  const n = c.sent.length;
+  await a.sync(); await b.sync(); await a.sync();
+  eq(c.sent.length, n, 'and nothing goes back and forth');
+  // a new check, one taken back and another setting still reach the other device
+  const old = gtin(N - 1); const known = held()[0].slice(6);
+  a.api._keepCheck(uid(a), old, { mark: null, checked_at: new Date().toISOString() });
+  a.api._keepCheck(uid(a), known, { mark: null, checked_at: new Date().toISOString() });
+  a.api._keepCheck(uid(a), gtin(N + 1), { mark: mark(7), checked_at: new Date().toISOString() });
+  await a.api.request('PATCH', '/api/me/settings', { 'user.units.weight': 'lb' });
+  await a.sync(); await b.sync(); await a.sync(); await b.sync();
+  eq([b.api._checksOf(uid(b))[known].mark, b.api._checksOf(uid(b))[gtin(N + 1)].mark], [null, mark(7)], 'the newest changes go first');
+  eq((await b.api.request('GET', '/api/me/settings')).settings['user.units.weight'].value, 'lb', 'and the other settings still sync');
+  yes(rec().data.length < 150 * 1024, 'still small');
+}
+
 console.log(`icloud_sync: ${checks} checks passed`);
 process.exit(0);

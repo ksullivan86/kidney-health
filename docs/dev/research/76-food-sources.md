@@ -45,7 +45,8 @@ The app's own list has 900 foods. 894 are USDA records. The other 6 come from la
 every nutrient, `-` for one that is not listed. If the product's numbers change, the mark no longer fits and the tag is red again.
 
 One person's check says nothing to another, also in a household. The iPhone app keeps its checks on the device, trades them with the
-server both ways, and puts them in the iCloud settings record. The newest one wins. The export has them (`food_checks`), and an import leaves
+server both ways, and puts them in the iCloud settings record. The newest one wins. That record has room for 200 KB, so only the newest
+checks go there, up to 100 KB (roughly 300 to 500 foods). The others stay on the device and the server. The export has them (`food_checks`), and an import leaves
 them out.
 
 `GET` and `PUT /api/foods/checks` are in `app/food_checks.py`. The browser's twin is `js/engine/food_checks.js` and `js/mock/food_checks.js`.
