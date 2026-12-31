@@ -27,12 +27,14 @@ next start. Once tied to a household it stays with it for as long as the setting
   Missing or ``0`` reads everything. A cursor older than the tombstones kept (:data:`TOMBSTONE_DAYS` days) is ``410``
   ``{"resync": true}``: read again from the start.
 
-A token belongs to the household, not to the person who made it. Each request runs as one person in the household, with the role
-``user``: the person who made the token while they are still in it, else whoever has been in it longest and can use the app now. That person's rules apply (which foods they may name, which saved meals). Every route reads and writes only the household's
-pantry and plan. The wall never sees anyone's log, profile, labs or notes, and it writes to no one's log.
+Anyone in the household may make or remove a token. A token made in the app ends when its maker leaves (:func:`app.household.release`);
+one set by the server has no maker and stays. Each request runs as one person in the household, with the role ``user``: the maker, else
+whoever has been in it longest and can use the app now. The wall may name only what the household shares: a food of the built-in list or
+one the household's rows name, and a saved meal on its menu or in its plan (:func:`_shared_food`, :func:`_shared_meal`). Every route
+reads and writes only the household's pantry and plan. The wall never sees anyone's log, profile, labs or notes, and it writes to no one's log.
 
 **Checks**, in order: a bearer header; the instance switch ``kitchen.enabled`` (off by default); the address is not blocked; the
-token's shape; a known token of a household that still has someone who can use the app. Every failure is the same 401 with
+token's shape; a known token of a household that still has someone who can use the app, whose maker is still in it. Every failure is the same 401 with
 ``WWW-Authenticate: Bearer``, and a refused token counts toward the address's sign-in limit, as the other tokens do. Then the
 token's own limit, :data:`RATE` requests an hour. A token without ``can_change`` gets 403 on every write. The security middleware
 refuses any ``Origin`` header on these paths (``app/security.py``). Each write adds one ``kitchen.changed`` row to the activity of
@@ -65,7 +67,7 @@ from .auth.errors import ApiProblem, too_many
 from .auth.models import User
 from .auth.ratelimit import register_limit
 from .db import get_db, table_exists
-from .household import _available, household_of, member_of, membership
+from .household import _available, household_of, member_of, membership, shared_food_ids
 
 SWITCH = "kitchen.enabled"
 PREFIX = brand.KITCHEN_TOKEN_PREFIX
@@ -121,6 +123,18 @@ def _server_household(conn: sqlite3.Connection, name: str | None) -> tuple[int |
     if not rows:
         return None, "there is no household yet. Make one in Settings → Household; the token works from then on."
     return None, "there is more than one household. Set KITCHEN_WALL_HOUSEHOLD to the one the Kitchen Wall is for."
+
+
+def drop_left_behind(conn: sqlite3.Connection) -> int:
+    """Remove tokens whose maker is no longer in the household. Leaving removes them since 0.70.0. Commits."""
+    if not table_exists(conn, "kitchen_tokens"):
+        return 0
+    gone = conn.execute("""DELETE FROM kitchen_tokens WHERE from_server = 0 AND NOT EXISTS (
+                               SELECT 1 FROM household_members m
+                               WHERE m.household_id = kitchen_tokens.household_id AND m.user_id = kitchen_tokens.created_by)""").rowcount
+    if gone:
+        conn.commit()
+    return gone
 
 
 def sync_server_token(conn: sqlite3.Connection, settings: Any) -> str | None:
@@ -179,6 +193,8 @@ class Wall:
 
 def _acting_user(conn: sqlite3.Connection, request: Request, row: sqlite3.Row) -> User | None:
     hid = int(row["household_id"])
+    if not row["from_server"] and (row["created_by"] is None or household_of(conn, int(row["created_by"])) != hid):
+        return None  # its maker has left
     members = conn.execute("""SELECT user_id FROM household_members WHERE household_id = ?
                               ORDER BY user_id = ? DESC, joined_at, user_id""",
                            (hid, row["created_by"] if row["created_by"] is not None else -1)).fetchall()
@@ -371,10 +387,31 @@ def wall_pantry(request: Request, caller: WallCaller, conn: sqlite3.Connection =
     return pantry.list_items(user=caller.user, conn=conn, home_id=home_id)
 
 
+def _shared_food(conn: sqlite3.Connection, caller: Wall, food_id: int | None) -> None:
+    """404 unless the food is in the built-in list or one the household's rows already name."""
+    if food_id is None or food_id in shared_food_ids(conn, caller.household_id):
+        return
+    if conn.execute("SELECT 1 FROM foods WHERE id = ? AND source = 'builtin'", (food_id,)).fetchone() is None:
+        raise ApiProblem(404, "That food was not found.")
+
+
+def _shared_meal(conn: sqlite3.Connection, caller: Wall, meal_id: int | None) -> None:
+    """404 unless the saved meal is on the household's menu or already in its plan."""
+    if meal_id is None or menu.meal_on_menu(conn, caller.household_id, meal_id) is not None:
+        return
+    try:
+        planned = conn.execute("SELECT 1 FROM household_plan WHERE household_id = ? AND meal_id = ?", (caller.household_id, meal_id)).fetchone()
+    except OverflowError:
+        planned = None
+    if planned is None:
+        raise ApiProblem(404, "That saved meal was not found.")
+
+
 @router.post("/pantry", response_model=pantry.PantryItem, status_code=201, summary="Add to the household's pantry")
 def wall_pantry_add(body: pantry.PantryItemIn, request: Request, caller: WallWriter,
                     conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     _available(request)
+    _shared_food(conn, caller, body.food_id)
     item = pantry.create_item(body=body, user=caller.user, conn=conn)
     _changed(conn, caller, request, "pantry_added")
     return item
@@ -384,6 +421,7 @@ def wall_pantry_add(body: pantry.PantryItemIn, request: Request, caller: WallWri
 def wall_pantry_change(item_id: int, body: pantry.PantryItemIn, request: Request, caller: WallWriter,
                        conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     _available(request)
+    _shared_food(conn, caller, body.food_id)
     item = pantry.replace_item(item_id=item_id, body=body, user=caller.user, conn=conn)
     _changed(conn, caller, request, "pantry_changed")
     return item
@@ -458,6 +496,9 @@ def wall_plan(request: Request, caller: WallCaller, start: str = Query(), end: s
 @router.post("/plan", response_model=household_plan.PlanRow, status_code=201, summary="Plan a food, a saved meal or a dish on the menu for a day")
 def wall_plan_add(body: household_plan.PlanIn, request: Request, caller: WallWriter,
                   conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    _available(request)
+    _shared_meal(conn, caller, body.meal_id)
+    _shared_food(conn, caller, body.food_id)
     row = household_plan.add_to_plan(body=body, request=request, user=caller.user, conn=conn)
     _changed(conn, caller, request, "plan_added")
     return row

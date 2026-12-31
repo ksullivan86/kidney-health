@@ -57,10 +57,11 @@ As built (schema step 45, `app/kitchen.py`):
   not a person, and the code for the other two families assumes a person owns each token.
 * Instead of five scopes there is one choice: read only, or read and change (`can_change`). There is no `log:write`: the wall
   writes to no one's log (§4.2), so each person logs their own share.
-* A token does not expire. An owner removes it, which deletes the row. It keeps working when the owner who made it leaves, and
-  ends with the household. At most 5 a household.
-* Each request runs as one person in the household with the role `user`: the maker while they are in it, else an owner, else a
-  member, who can use the app now. That person's rules decide which foods and saved meals can be planned.
+* A token does not expire. An owner removes it, which deletes the row. Since 0.70.0 it ends when the person
+  who made it leaves, and it always ends with the household. At most 5 a household.
+* Each request runs as one person in the household with the role `user`: the maker, or for a token set on the
+  server whoever has been in it longest and can use the app now. Since 0.70.0 the wall can name only foods and saved meals the household
+  shares.
 
 ## 4. What Kitchen Wall can do
 

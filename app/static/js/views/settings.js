@@ -31,7 +31,7 @@
   const REG = KH.settings;
 
   // Kept equal to APP_VERSION in app/main.py (tests/test_settings_ui.py).
-  const APP_VERSION = '0.69.0';
+  const APP_VERSION = '0.70.0';
 
   const A = {
     sessions: () => request('GET', '/api/me/sessions'),
@@ -2412,7 +2412,7 @@
     if (u.household && !self) { // nobody in a household can take another person out (design note 68), so the admin can
       const out = h('button', { class: 'btn secondary', type: 'button' }, 'Take out of household');
       out.addEventListener('click', () => confirm.inline(actions, out, {
-        message: `Take ${name} out of their household? What they added to its pantry stays there. Their own food log is not changed.`,
+        message: `Take ${name} out of their household? What they added to its pantry stays there. Any Kitchen Wall token they made stops working. Their own food log is not changed.`,
         confirmText: 'Take out',
         onConfirm: async () => { await A.endUserHousehold(u.id); await done(`${name} is out of the household`); return true; },
       }));

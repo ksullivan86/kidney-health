@@ -5,6 +5,23 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## 0.70.0 — 2026-12-31
+
+Kitchen Wall follows who is in the household more closely.
+
+### Upgrading from 0.69 (read this first)
+
+There is no schema step. Change the image tag to `:0.70` and start it. Going back to 0.69 works.
+
+If someone who made a Kitchen Wall token has left your household, that token stops working. Make a new one in **Settings → Household → Kitchen
+Wall**. A token set up on the server is not affected.
+
+### Changed
+
+* **A Kitchen Wall token ends when the person who made it leaves the household.** The app says so before you leave.
+* **Kitchen Wall can add only what the household shares.** That is a food from the built-in list, one the pantry or plan already names, or a saved
+  meal on the menu or in the plan.
+
 ## 0.69.0 — 2026-12-30
 
 The iPhone app keeps your pantry, shopping lists and meal prep the same on all your devices.
