@@ -31,6 +31,18 @@ final class VoiceTests: XCTestCase {
         return took
     }
 
+    /// Takes a page out of use. In the app only one page has the log, but here the old one stays open and saves for some seconds after its
+    /// start. The new page would then find the log changed by another page and refuse to save. So the old page saves what it has, and
+    /// nothing after that.
+    private func retire(_ page: WKWebView) async throws {
+        _ = try await page.callAsyncJavaScript("""
+            await KH.mock.local.flush();
+            IDBObjectStore.prototype.put = () => { throw new Error('This page is not in use any more.'); };
+            return 'ok';
+            """, arguments: [:], in: nil, contentWorld: .page)
+        PageBridge.shared.pageGone(page)
+    }
+
     private func onScreen() -> [WKWebView] {
         func pages(_ view: UIView) -> [WKWebView] { (view as? WKWebView).map { [$0] } ?? view.subviews.flatMap(pages) }
         return UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).flatMap(pages)
@@ -47,7 +59,7 @@ final class VoiceTests: XCTestCase {
         let own = try XCTUnwrap(PageBridge.shared.webView)
         PageBridge.shared.pageGone(WKWebView())
         XCTAssertTrue(PageBridge.shared.ready, "another page that went changes nothing")
-        PageBridge.shared.pageGone(own)
+        try await retire(own)
         page.start()
         let inFront = try await ready("a page with no screen", page.waiting?.view)
         XCTAssertTrue(PageBridge.shared.webView === page.waiting?.view)
@@ -71,7 +83,7 @@ final class VoiceTests: XCTestCase {
         XCTAssertEqual(water, "Logged 8 fluid ounces of water, 237 milliliters.")
 
         // and a page started while the app is in the background, as Siri does it
-        PageBridge.shared.pageGone(try XCTUnwrap(PageBridge.shared.webView))
+        try await retire(try XCTUnwrap(PageBridge.shared.webView))
         let second = WebPage()
         second.start()
         let behind = try await ready("a page started in the background", second.waiting?.view)
