@@ -291,7 +291,7 @@ Your shopping lists are in the **Kitchen** tab. **Plan** has an **Open in Kitche
   * **Running low in the pantry** shows pantry items with no packs left and a quarter or less in the open one.
   * **From a recipe** adds what a recipe needs, less what your pantry holds.
 * On a Household list you see who added each item.
-* **Check** items as you shop. **Put checked in the pantry** adds them to your pantry and takes them off the list.
+* **Check** items as you shop. **Move checked to pantry** adds them to your pantry and takes them off the list.
   **Clear checked** just takes them off. Both ask first.
 * **New list** makes another one. **Rename or share** changes its name, makes it Household or Just me, or deletes it.
 

@@ -7112,7 +7112,7 @@ Send feedback (design note 26) is open to everyone who is signed in. `app/feedba
   The aisle comes from the person's last choice for that name, else from keywords. Unticked rows sort by aisle, then name;
   ticked rows go last. Rules twin: `js/engine/shopping.js`, demo routes `js/mock/shopping_lists.js`, vectors
   `tests/data/shopping_vectors.json`.
-* **Pantry and plan.** **Put ticked in the pantry** adds each ticked row as one pack, then clears them. **Add to my list** on
+* **Pantry and plan.** **Move checked to pantry** adds each ticked row as one pack, then clears them. **Add to my list** on
   "What the plan needs" adds the week's planned foods in grams, less what the pantry holds in grams.
 * **Households.** When someone leaves, their Household lists pass to the person who takes their rows; the last person out
   keeps the lists as Just me. Deleting an account deletes the lists it made that are Just me.

@@ -91,7 +91,7 @@
     'kitchen/lists': { title: 'Shopping', intro: 'Lists for the store, for you or your household.', items: [
       { t: 'Add something', at: '#lists-add', b: 'Type the item and the amount, then tap [[Add]]. Adding the same thing twice joins the amounts.' },
       { t: 'Add with Siri', device: true, b: `Say "Hey Siri, add to my shopping list in ${NAME}", then one thing or several.` },
-      { t: 'In the store', at: '#kitchen-lists', b: 'Check things off as you go. [[Put checked in the pantry]] then puts them away.' },
+      { t: 'In the store', at: '#kitchen-lists', b: 'Check things off as you go. [[Move checked to pantry]] then puts them away.' },
       { t: 'Keep more than one list', at: '#lists-new', b: '[[New list]] makes another, such as Costco run. A household list is seen by everyone in your household.' },
       { t: 'Fill the list quickly', at: '#shop-again', b: '[[Buy again]], [[Running low in the pantry]] and [[From a recipe]] add things with a tap. Each shows once it has something to offer.' },
       { t: 'Shop for your plan', at: '#shopping-heading', b: '[[What the plan needs]] adds up the week. [[Add to my list]] puts what your pantry does not have on your list.' },

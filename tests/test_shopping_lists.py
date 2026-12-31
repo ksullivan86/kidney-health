@@ -1,5 +1,5 @@
 """Stored shopping lists (schema step 55, ``app/shopping_lists.py``, design note 53 step 2): starting lists, Household and
-Just me, merging, aisles, ticking, Clear ticked into the pantry, Add from plan, and the checks that keep other people out."""
+Just me, merging, aisles, ticking, Clear checked into the pantry, Add from plan, and the checks that keep other people out."""
 from __future__ import annotations
 
 from datetime import date, timedelta
