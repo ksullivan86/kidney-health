@@ -5,9 +5,13 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
-## Unreleased
+## 0.73.0 — 2026-12-31
 
 See where your food numbers come from, and which ones to double check.
+
+### Upgrading from 0.72 (read this first)
+
+There is no schema step. Change the image tag to `:0.73` and start it.
 
 ### Upgrading from 0.72 (read this first)
 
