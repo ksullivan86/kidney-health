@@ -163,6 +163,12 @@ def walk(web: Page, app: Page, api: khserver.Api, server: khserver.Server) -> No
     sync_now(app)
     both("typed by hand", 2310, 2310, protein, 2310, True)
 
+    api.json("PUT", "/api/profile", {"targets": {"protein_g": 57.26}})  # a day's status rounds it: that is no other target
+    reopen(web)
+    go(web, "trends", 1800)
+    check("[a target with decimals, web] Trends counts no day with other targets", "with other targets" not in web.inner_text("#view-trends"))
+    api.json("PUT", "/api/profile", {"targets": {"protein_g": TARGETS["protein_g"]}})
+
     api.json("PUT", "/api/activity/extra", {"enabled": True})
     for d in (0, -1):
         api.json("PUT", "/api/activity/more", {"date": day(d), "level": 2})

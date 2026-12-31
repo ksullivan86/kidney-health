@@ -251,7 +251,9 @@
       return { date: d.date, value: d.totals ? d.totals[key] || 0 : 0, level, target: st.target ?? null, min: st.min ?? null, unknown, has: hasData(d) };
     });
     // The line is the usual target. A day with its own (an active day, the weekly planner) is judged by that one, as on Today.
-    const [least, most] = KH.rules.targetBounds(targets ? targets[key] : null);
+    // Rounded as each day's own is (rules.dailyStatus), so 62.55 g is not taken for another target.
+    const [low, high] = KH.rules.targetBounds(targets ? targets[key] : null);
+    const least = low == null ? null : KH.rules.roundValue(key, low), most = high ? KH.rules.roundValue(key, high) : null;
     const last = least || most ? { min: least, target: most } : [...points].reverse().find((p) => p.target != null || p.min != null) || {};
     const ownDays = points.filter((p) => p.has && (p.target !== (last.target ?? null) || p.min !== (last.min ?? null))).length;
     const found = targetKind(last.target, last.min), kidney = KH.activityRules.hasKidneyDisease(state.profile);
