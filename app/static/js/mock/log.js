@@ -347,6 +347,8 @@
         meal_unknown: f.meal_unknown, planned_meal_unknown: f.planned_meal_unknown, carb_tolerance_g: f.carb_tolerance_g,
         pattern_alerts: dayPatternAlerts(date, patternInputs(window, today), { ...this._profile, targets }, today), calorie_extra: calorieExtra, active_day: activeDay };
     },
+    // activity.targets_by_day: the targets a day has on Today (an active day, a day of the weekly planner).
+    _targetsOn(date) { return this._dayTargets ? this._dayTargets(date, this._profileView())[0] : this._profile.targets; },
     _range(start, end) {
       start = this._dateParam(start, 'start'); end = this._dateParam(end, 'end');
       this._checkRange(start, end);
@@ -357,13 +359,14 @@
       for (const row of window) { if (!byDate.has(row.date)) byDate.set(row.date, []); byDate.get(row.date).push(row); }
       const days = [];
       for (let d = start; d <= end; d = addDays(d, 1)) {
-        const f = this._dayFigures(byDate.get(d) || []);
+        const own = { ...this._profile, targets: this._targetsOn(d) };
+        const f = MockApi.prototype._dayFigures.call({ _profile: own }, byDate.get(d) || []);
         days.push({ date: d, totals: f.totals, planned_totals: f.planned_totals, projected_totals: f.projected_totals, status: f.status,
           projected_status: f.projected_status, counts: f.counts,
           unknown: f.unknown, planned_unknown: f.planned_unknown, projected_unknown: f.projected_unknown,
-          pattern_alerts: dayPatternAlerts(d, inputs, this._profile, today) });
+          pattern_alerts: dayPatternAlerts(d, inputs, own, today) });
       }
-      return { days };
+      return { days, targets: this._profileView().targets };
     },
     // eaten_day_totals: SQL SUM per date (only days with an eaten entry are present)
     _eatenDayTotals(start, end) {
@@ -415,6 +418,14 @@
       for (let d = addDays(s, -days); d <= addDays(s, -1); d = addDays(d, 1)) if (dayTotals[d]) previous.push(d);
       const nutrients = {};
       const goals = {};
+      // Averages compare with the usual targets; a day is over, or has reached a goal, against its own (periods.summarize_period).
+      const own = Object.fromEntries(current.map((d) => [d, this._targetsOn(d)]));
+      const isOver = (d, key, v) => {
+        const most = summaryTarget(own[d][key]);
+        if (most == null) return false;
+        const at = overAt(key, targetBounds(own[d][key])[0], most, p.about_tolerance_pct || 0);
+        return at === 1 ? v > most : v / most > at;
+      };
       for (const key of NUTRIENT_KEYS) {
         const target = summaryTarget(targets[key]);
         if (target == null) {
@@ -423,7 +434,7 @@
             const reached = current.map((d) => val(d, key));
             const mean = avg(reached);
             goals[key] = { target: roundValue(key, goal), average: mean == null ? null : roundValue(key, mean),
-              fraction: mean == null ? null : pyRound(mean / goal, 2), days_reached: reached.filter((v) => v >= goal).length,
+              fraction: mean == null ? null : pyRound(mean / goal, 2), days_reached: reached.filter((v, i) => v >= (targetBounds(own[current[i]][key])[0] || goal)).length,
               unknown_days: current.filter((d) => unknownOn(d, key) > 0).length };
           }
           continue;
@@ -440,7 +451,7 @@
         const changePct = average != null && previousAverage ? pyRound(((average - previousAverage) / previousAverage) * 100, 1) : null;
         nutrients[key] = { role: NUT[key].role, target: roundValue(key, target), total: roundValue(key, total),
           average: average == null ? null : roundValue(key, average), fraction, level: statusLevel(fraction, wf, limitAt),
-          days_over: values.filter((x) => (limitAt === 1 ? x[1] > target : x[1] / target > limitAt)).length,
+          days_over: values.filter((x) => isOver(x[0], key, x[1])).length,
           max_day: maxDay ? { date: maxDay[0], value: roundValue(key, maxDay[1]) } : null,
           previous_average: previousAverage == null ? null : roundValue(key, previousAverage), change_pct: changePct,
           assessment: ASSESSMENT[key] || 'weekly_average',

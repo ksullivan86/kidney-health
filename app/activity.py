@@ -215,6 +215,16 @@ def day_targets(conn: sqlite3.Connection, user_id: int, day: str, profile: Mappi
     return out, whoop, info
 
 
+def targets_by_day(conn: sqlite3.Connection, user_id: int, start: str, end: str, profile: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+    """:func:`day_targets` for each day from ``start`` to ``end``, so Plan, Trends and the period summary hold a day against the same
+    numbers as Today. Empty when no day can differ from the usual targets."""
+    if not extra_setting(conn, user_id)["enabled"]:
+        return {}
+    first = _date.fromisoformat(start)
+    days = [(first + timedelta(days=n)).isoformat() for n in range((_date.fromisoformat(end) - first).days + 1)]
+    return {day: day_targets(conn, user_id, day, profile)[0] for day in days}
+
+
 def _whoop_extra(conn: sqlite3.Connection, user_id: int, day: str, targets: Mapping[str, Any], setting: Mapping[str, Any]) -> dict[str, Any] | None:
     if base_kcal(targets.get(CALORIES)) is None:
         return None

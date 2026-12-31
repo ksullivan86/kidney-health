@@ -749,6 +749,8 @@ class DayTotals(BaseModel):
 
 class RangeSummary(BaseModel):
     days: list[DayTotals]
+    # The usual targets. A day may have its own (an active day, the weekly planner): its ``status`` is worked out with those.
+    targets: dict[str, TargetValue] = Field(default_factory=dict)
 
 
 # --------------------------------------------------------------------------- #

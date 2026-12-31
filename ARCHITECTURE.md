@@ -414,7 +414,7 @@ v0.3 adds `source: "off"`, the `Food` fields `gtin`, `source_url`, `source_licen
 * `DELETE /api/log/{id}` → 204; the same optional `If-Match`
 * `POST /api/log/quick` body `{"date","meal","name","serving_desc"?,"serving_g"?,"nutrients":{...},"servings"?,"flags"?}`
   → Entry; creates a `custom` food then logs it.
-* `GET /api/log/range?start=YYYY-MM-DD&end=YYYY-MM-DD` → `{"days":[{"date", "totals": {...}, "status": {...}}]}` (one item per day, including empty days)
+* `GET /api/log/range?start=YYYY-MM-DD&end=YYYY-MM-DD` → `{"days":[{"date", "totals": {...}, "status": {...}}]}` (one item per day, including empty days; each `status` uses that day's own targets, `activity.targets_by_day`; `targets` holds the usual ones)
 * `GET /api/log/export.csv?start=&end=` → CSV, one row per entry, all nutrient columns
 
 ```json

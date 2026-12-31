@@ -607,10 +607,11 @@
     const lines = [];
     for (const key of Object.keys(day.status || {})) {
       const st = day.status[key];
-      if (!R.NUT[key] || st.target == null) continue;
+      const aim = KH.rules.targetOf(st);
+      if (!R.NUT[key] || !aim) continue;
       const nut = R.NUT[key];
       const value = st.value == null ? 'not listed' : `${st.unknown ? '≥ ' : ''}${R.fmtNum(st.value, key)}`;
-      lines.push(h('li', {}, `${nut.label}: `, h('b', {}, value), ` of ${R.fmtNum(st.target, key)} ${nut.unit}`,
+      lines.push(h('li', {}, `${nut.label}: `, h('b', {}, value), ` of ${aim.goal ? 'at least ' : ''}${R.fmtNum(aim.n, key)} ${nut.unit}`,
         st.level && st.level !== 'ok' ? [' ', KH.ui.levelPill(st.level, KH.ui.LEVEL_TEXT[st.level])] : null));
     }
     if (lines.length) box.append(h('p', { class: 'visit-body-sub' }, 'The day against the targets (food marked eaten)'), h('ul', { class: 'visit-body-list' }, lines));

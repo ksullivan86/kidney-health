@@ -768,8 +768,10 @@ def day_slots(ctx: GuidanceContext, meals: Sequence[str] | None, *, snack: bool 
 def plan_days(ctx: GuidanceContext, days: Sequence[Sequence[DayEntry]], meals: Sequence[str] | None = None, *,
               use_saved_meals: bool = True, use_usual: bool = True, use_starters: bool = True, variant: int = 0,
               counter: Counter | None = None, repeat_meals: Iterable[str] = (), snack: bool | None = None,
-              skip_first_day: Iterable[str] = ()) -> dict[str, Any]:
-    """Plan ``len(days)`` days from ``ctx.date`` (note 23); ``days[i]`` holds the logged entries of ``ctx.date + i``.
+              skip_first_day: Iterable[str] = (), targets: Sequence[Mapping[str, Any]] | None = None) -> dict[str, Any]:
+    """``targets[i]`` are the targets of day ``i`` where days differ (an active day, the weekly planner); else ``ctx``'s hold for all.
+
+    Plan ``len(days)`` days from ``ctx.date`` (note 23); ``days[i]`` holds the logged entries of ``ctx.date + i``.
 
     Each day is :func:`plan_day` of that date with its own logged food. The days are planned in order and see each other:
 
@@ -829,7 +831,7 @@ def plan_days(ctx: GuidanceContext, days: Sequence[Sequence[DayEntry]], meals: S
             if sets:
                 avoid[slot] = sets
         ctx_i = GuidanceContext(
-            date=day, profile=ctx.profile, prefs=ctx.prefs, foods=ctx.foods, day=tuple(logged),
+            date=day, profile=ctx.profile if targets is None else replace(ctx.profile, targets=dict(targets[i])), prefs=ctx.prefs, foods=ctx.foods, day=tuple(logged),
             history=ctx.history + tuple(carried), history60=ctx.history60, planned30=ctx.planned30, eaten30=ctx.eaten30,
             saved_meals=ctx.saved_meals, combos=ctx.combos, tunables=ctx.tunables,
         )

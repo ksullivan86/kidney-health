@@ -1060,14 +1060,14 @@ def shared_day(share_id: ShareId, request: Request, owner: FoodShare, date: str 
 def shared_range(share_id: ShareId, owner: FoodShare, start: str | None = None, end: str | None = None,
                  conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     """The owner's daily totals for a range (the Trends charts), as ``GET /api/log/range`` answers it to them."""
-    return log_module.get_range(owner, start, end, conn)
+    return log_module.range_view(conn, owner.id, start, end, activity_extra=shares_activity(conn, share_id))
 
 
 @shared_router.get("/{share_id}/log/summary", response_model=PeriodSummary)
 def shared_period(share_id: ShareId, owner: FoodShare, start: str | None = None, end: str | None = None,
                   conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     """The owner's period summary, as ``GET /api/log/summary``."""
-    return log_module.get_summary(owner, start, end, conn)
+    return log_module.period_view(conn, owner.id, start, end, activity_extra=shares_activity(conn, share_id))
 
 
 @shared_router.get("/{share_id}/labs", response_model=LabList)

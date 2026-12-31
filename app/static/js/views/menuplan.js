@@ -156,15 +156,16 @@
     let any = false;
     for (const k of PLAN_CHIPS) {
       const st = projected[k];
-      if (!st || !st.target) continue;
+      const aim = KH.rules.targetOf(st);
+      if (!aim) continue;
       any = true;
       const value = (Number(st.value) || 0) + total[k];
       const unk = (st.unknown != null ? Number(st.unknown) : unknownOf(day.projected_unknown, k)) + unknown[k];
-      const fraction = value / st.target;
-      const level = KH.rules.statusLevel(fraction, wf, KH.rules.overAt(k, st.min, st.target, tol));
+      const fraction = value / aim.n;
+      const level = aim.goal ? 'ok' : KH.rules.statusLevel(fraction, wf, KH.rules.overAt(k, st.min, st.target, tol));
       const about = KH.ui.isAboutTarget(st, k) ? 'about ' : '';
       lines.append(h('li', { class: `mp-line level-${level}` }, ratingIcon(level, { label: LEVEL_TEXT[level] }),
-        h('span', {}, `${NUT[k].label} `, h('b', {}, atLeast(fmtNum(value, k), unk)), ` of ${about}${fmtNum(st.target, k)} ${NUT[k].unit} (${pct(fraction)} %)`)));
+        h('span', {}, `${NUT[k].label} `, h('b', {}, atLeast(fmtNum(value, k), unk)), ` of ${about}${fmtNum(aim.n, k)} ${NUT[k].unit} (${pct(fraction)} %)`)));
     }
     if (!any) lines.append(h('li', { class: 'muted small' }, 'No daily targets are set, so there is nothing to compare with.'));
     const notes = impactOn(day, total, null, { status: 'planned' });

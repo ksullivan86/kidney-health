@@ -119,7 +119,8 @@ target  = base + extra                                              (both ends o
 * Days without a Whoop figure, days before 14 finished days exist, and people without a calorie target get the base.
 * Where it counts: the day on Today (`GET /api/log`), the assistant's `get_today` (same function) and every guidance answer for that
   day ("What fits now", the planner, swaps), because they read the same targets. Trends' averages and the period summary compare
-  with the base target.
+  with the base target. Since 2026-12-31 a single day (Plan, a bar on Trends, "days over") is held against that day's own target
+  (`activity.targets_by_day`), so it reads the same as Today; Plan several days plans each day against its own.
 * What the screen says: "Base target" and "Active-day extra (from Whoop)" as separate lines; "Why this number" names Whoop, the
   quiet-day level and the share; on a day with an extra one plain line: "Extra calories on active days change your carbs; your
   care team can help you plan insulin for exercise." No insulin advice, nothing about lows, no warning.

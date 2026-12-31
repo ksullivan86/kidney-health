@@ -128,14 +128,16 @@
         if (!st || !hasEntries) continue;
         any = true;
         const n = NUT[key];
+        const aim = KH.rules.targetOf(st);
+        if (!aim) continue;
         const val = st.value != null ? st.value : totals[key] || 0;
         // Foods that do not list the value: the total may be higher ("≥", never shown as OK).
         const unk = st.unknown != null ? Number(st.unknown) : unknownOf(d.projected_unknown, key);
         const level = unk && (st.level || 'ok') === 'ok' ? 'unknown' : st.level || 'ok';
         const extra = unk ? `; ${foodsNotListing(unk, key)}` : '';
         chips.append(h('span', { class: `plan-chip level-${level}`, role: 'img',
-          title: `${n.label}: projected ${atLeastWords(fmtNum(val, key), unk)} of ${fmtNum(st.target, key)} ${n.unit} (${pct(st.fraction)} %)${extra}`,
-          'aria-label': `${n.label} ${atLeastWords(fmtNum(val, key), unk)} of ${KH.ui.isAboutTarget(st, key) ? 'about ' : ''}${fmtNum(st.target, key)} ${n.unit}, ${KH.ui.levelTextFor(st, level, key)}${extra}` },
+          title: `${n.label}: projected ${atLeastWords(fmtNum(val, key), unk)} of ${aim.goal ? 'at least ' : ''}${fmtNum(aim.n, key)} ${n.unit} (${pct(aim.goal ? aim.fraction : st.fraction)} %)${extra}`,
+          'aria-label': `${n.label} ${atLeastWords(fmtNum(val, key), unk)} of ${aim.goal ? 'at least ' : KH.ui.isAboutTarget(st, key) ? 'about ' : ''}${fmtNum(aim.n, key)} ${n.unit}, ${aim.goal && level === 'ok' ? (aim.fraction >= 1 ? 'goal reached' : 'goal') : KH.ui.levelTextFor(st, level, key)}${extra}` },
           h('i', { class: 'swatch', 'aria-hidden': 'true' }), h('span', { class: 'plan-chip-k' }, n.short), h('b', {}, atLeast(fmtNum(val, key), unk))));
       }
       if (!any) chips.append(h('span', { class: 'muted small plan-empty' }, hasEntries ? 'No targets set' : isPast ? 'Nothing logged' : 'Nothing planned yet'));

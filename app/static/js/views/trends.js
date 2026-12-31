@@ -89,7 +89,7 @@
         reads.summary(start, end).then((v) => ({ ok: v })).catch((e) => ({ err: e })),
       ]);
       if (reqId !== trendsRequest) return;
-      state.trends = { start, end, days: res.days || [] };
+      state.trends = { start, end, days: res.days || [], targets: res.targets || null };
       state.summary = sum.ok || null;
       renderTrends();
       renderPeriodSummary(sum.ok, sum.err);
@@ -232,7 +232,7 @@
       return;
     }
     const width = Math.max(240, Math.floor((chartsEl.clientWidth - (chartsEl.clientWidth >= 700 ? 12 : 0)) / (chartsEl.clientWidth >= 700 ? 2 : 1)) - 34);
-    for (const key of ordered) chartsEl.append(chartCard(key, t.days, width));
+    for (const key of ordered) chartsEl.append(chartCard(key, t.days, width, t.targets));
   }
   // How a target reads (the Today rule, ARCHITECTURE.md "Frontend (M2 targets)"): a {min}-only target is a goal
   // ("target 29", progress, never "over"); a range with min === max is "about 55"; else "target 50–60" or "limit".
@@ -242,15 +242,18 @@
     if (target != null && min != null) return 'range';
     return target != null ? 'limit' : 'none';
   }
-  function chartCard(key, days, width) {
+  function chartCard(key, days, width, targets) {
     const n = NUT[key];
     const points = days.map((d) => {
       const st = (d.status && d.status[key]) || {};
       const unknown = st.unknown != null ? Number(st.unknown) : unknownOf(d.unknown, key);
       const level = unknown && (st.level || 'ok') === 'ok' ? 'unknown' : st.level || 'ok';
-      return { date: d.date, value: d.totals ? d.totals[key] || 0 : 0, level, target: st.target, min: st.min, unknown, has: hasData(d) };
+      return { date: d.date, value: d.totals ? d.totals[key] || 0 : 0, level, target: st.target ?? null, min: st.min ?? null, unknown, has: hasData(d) };
     });
-    const last = [...points].reverse().find((p) => p.target != null || p.min != null) || {};
+    // The line is the usual target. A day with its own (an active day, the weekly planner) is judged by that one, as on Today.
+    const [least, most] = KH.rules.targetBounds(targets ? targets[key] : null);
+    const last = least || most ? { min: least, target: most } : [...points].reverse().find((p) => p.target != null || p.min != null) || {};
+    const ownDays = points.filter((p) => p.has && (p.target !== (last.target ?? null) || p.min !== (last.min ?? null))).length;
     const found = targetKind(last.target, last.min), kidney = KH.activityRules.hasKidneyDisease(state.profile);
     const kind = found === 'range' && !kidney && !KH.ui.showsRange(key, last.min, last.target, kidney) ? 'goal' : found; // as on Today
     const target = kind === 'goal' ? null : last.target;
@@ -260,7 +263,7 @@
     const avg = withData.length ? withData.reduce((a, p) => a + p.value, 0) / withData.length : null;
     const unknownDays = withData.filter((p) => p.unknown > 0).length;
     const overDays = withData.filter((p) => p.level === 'over').length;
-    const reachedDays = goal != null ? withData.filter((p) => p.value >= goal).length : 0;
+    const reachedDays = goal != null ? withData.filter((p) => p.value >= (p.min ?? goal)).length : 0;
     const head = kind === 'goal' ? `target ${fmtNum(goal, key)}` : kind === 'about' ? `about ${fmtNum(target, key)}`
       : kind === 'range' ? `target ${fmtNum(min, key)}–${fmtNum(target, key)}` : kind === 'limit' ? `target ${fmtNum(target, key)}` : 'no target';
     const card = h('section', { class: 'card chart-card', 'aria-labelledby': `chart-h-${key}` });
@@ -270,6 +273,7 @@
     card.append(h('div', { class: 'chart-sub' },
       h('span', {}, avg != null ? `Average ${atLeast(fmtNum(avg, key), unknownDays)} ${n.unit}` : 'No entries in this range'),
       withData.length ? h('span', {}, kind === 'goal' ? count(reachedDays, 'reached the goal') : count(overDays, kind === 'about' ? 'above' : 'over')) : null,
+      ownDays ? h('span', {}, `${count(ownDays, 'with other targets')}`) : null,
       unknownDays ? h('span', { class: 'not-listed' }, `${count(unknownDays, 'not complete')}: some foods do not list ${n.label.toLowerCase()}`) : null));
     card.append(barChart(key, points, { target, min, goal, kind }, width));
     // Table twin (values reachable without hover)
@@ -279,12 +283,12 @@
     const tb = h('tbody');
     for (const p of points) {
       const levelCell = !p.has ? h('span', { class: 'muted' }, 'no entries')
-        : goal != null ? h('span', { class: 'lvl level-ok' }, h('i', { class: 'swatch' }), p.value >= goal ? 'Goal reached' : 'Below goal')
+        : goal != null ? h('span', { class: 'lvl level-ok' }, h('i', { class: 'swatch' }), p.value >= (p.min ?? goal) ? 'Goal reached' : 'Below goal')
           : h('span', { class: `lvl level-${p.level}` }, h('i', { class: 'swatch' }), LEVEL_TEXT[p.level]);
       tb.append(h('tr', {},
         h('td', {}, fmtDateShort(p.date)),
         h('td', { class: 'num' }, p.has ? atLeast(fmtNum(p.value, key), p.unknown) : '—'),
-        h('td', { class: 'num' }, p.has && base ? `${atLeast(String(pct(p.value / base)), p.unknown)} %` : '—'),
+        h('td', { class: 'num' }, p.has && base ? `${atLeast(String(pct(p.value / ((goal != null ? p.min : p.target) ?? base))), p.unknown)} %` : '—'),
         h('td', {}, levelCell, p.has && p.unknown ? h('span', { class: 'muted small' }, ` (${foodsNotListing(p.unknown, key)})`) : null)));
     }
     table.append(tb);

@@ -567,6 +567,16 @@ def test_check_meal_amounts_in_servings_grams_and_household_measures(admin, toke
     assert admin.get("/api/log", params={"date": DAY}).json()["entries"] == []  # nothing saved
 
 
+def test_check_meal_uses_the_days_own_targets_as_get_today_does(admin, token):
+    set_targets(admin)
+    admin.put("/api/profile", json={"targets": {"calories_kcal": 2000}})
+    admin.put("/api/activity/extra", json={"enabled": True})
+    admin.put("/api/activity/more", json={"date": DAY, "level": 2})
+    asked = call(admin.app, token, "check_meal", date=DAY, meal="lunch", items=[{"food": "banana"}])["day_with_these_items"]["calories_kcal"]["target"]
+    seen = call(admin.app, token, "get_today", date=DAY)["nutrients"]["calories_kcal"]["target"]
+    assert asked == seen and "2400" in str(asked).replace(".0", ""), (asked, seen)
+
+
 def test_check_meal_projects_the_day_as_the_log_would_with_planned_entries(admin, token):
     set_targets(admin)
     log_food(admin, "Cheese", meal="breakfast")

@@ -298,6 +298,56 @@ def test_a_care_helpers_plan_uses_the_base_target_without_the_activity_area(team
 
 
 # --------------------------------------------------------------------------- #
+# Every screen holds a day against the same numbers (audit, 2026-12-31)
+# --------------------------------------------------------------------------- #
+
+
+def _active_yesterday_and_today(client: TestClient) -> str:
+    """2,000 kcal and 100 g of protein; yesterday was a more active day with 2,300 kcal eaten: over the usual target, not over its own."""
+    targets(client, protein_g={"min": 100}, carbs_g=250)
+    turn_on(client)
+    yesterday = day(1)
+    more(client, 2, yesterday)
+    r = client.post("/api/log/quick", json={"date": yesterday, "meal": "lunch", "name": "Stew", "nutrients": {"calories_kcal": 2300, "protein_g": 110}})
+    assert r.status_code == 201, r.text
+    return yesterday
+
+
+def test_plan_trends_and_the_summary_use_the_days_own_targets(client: TestClient) -> None:
+    yesterday = _active_yesterday_and_today(client)
+    seen = client.get("/api/log", params={"date": yesterday}).json()
+    assert seen["targets"]["calories_kcal"] == 2400
+    got = client.get("/api/log/range", params={"start": yesterday, "end": day(0)}).json()
+    assert got["days"][0]["status"] == seen["status"] and got["days"][0]["projected_status"] == seen["projected_status"]
+    assert got["days"][0]["status"]["calories_kcal"]["level"] != "over"
+    assert got["days"][1]["status"]["calories_kcal"]["target"] == 2000 == got["targets"]["calories_kcal"]
+    period = client.get("/api/log/summary").json()
+    assert period["nutrients"]["calories_kcal"]["target"] == 2000  # an average compares with the usual target
+    assert period["nutrients"]["calories_kcal"]["days_over"] == 0
+    assert period["goals"]["protein_g"]["days_reached"] == (0 if seen["targets"]["protein_g"]["min"] == 120 else 1)
+
+
+def test_plan_several_days_plans_each_day_against_its_own_targets(client: TestClient) -> None:
+    targets(client, sodium_mg=2000)
+    turn_on(client)
+    more(client, 2)
+    plan = client.post("/api/guidance/plan-days", json={"start": day(0), "days": 2}).json()
+    after = [d["day_after"]["projected_status"]["calories_kcal"]["target"] for d in plan["days"]]
+    assert after == [2400, 2000]
+    assert plan["targets"]["values"]["calories_kcal"] == 2000
+
+
+def test_a_care_team_view_of_a_range_needs_the_activity_area(team) -> None:  # noqa: F811
+    ana, sam, _ = team
+    yesterday = _active_yesterday_and_today(ana)
+    for areas, target, over in ((["food"], 2000, 1), (["food", "activity"], 2400, 0)):
+        sid = join(ana, sam, areas=areas)
+        got = sam.get(f"/api/shared/{sid}/log/range", params={"start": yesterday, "end": yesterday}).json()
+        assert got["days"][0]["status"]["calories_kcal"]["target"] == target
+        assert sam.get(f"/api/shared/{sid}/log/summary").json()["nutrients"]["calories_kcal"]["days_over"] == over
+
+
+# --------------------------------------------------------------------------- #
 # The twin
 # --------------------------------------------------------------------------- #
 

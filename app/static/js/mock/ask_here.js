@@ -438,6 +438,7 @@
     }
     if (virtual.length) {
       const profile = { ...api._profile, ...api._profileView() };
+      if (api._dayTargets) profile.targets = api._dayTargets(day, profile)[0]; // that day's, as get_today
       const window_ = api._fetchEntries({ start: day >= today ? addDays(day, -6) : day, end: day });
       const dayRows = window_.filter((r) => r.date === day);
       const figures = M.dayFigures(profile, [...dayRows, ...virtual], api._carbTolerance());

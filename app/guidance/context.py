@@ -33,7 +33,7 @@ from ..db import database_file, get_meta
 from ..foods import access_clause, access_params, parse_flags
 from ..meals import parse_items
 from ..nutrients import NUTRIENT_KEYS
-from ..activity import day_targets
+from ..activity import day_targets, targets_by_day
 from ..profile import get_profile
 from ..settings_store import SettingsStore, default_store
 from . import pattern, rules as R
@@ -83,9 +83,19 @@ def load_profile(conn: sqlite3.Connection, user_id: int, day: str | None = None)
     )
 
 
+def targets_for_days(conn: sqlite3.Connection, user_id: int, start: str, count: int) -> list[dict[str, Any]] | None:
+    """Each day's own targets for ``count`` days from ``start``, as Today has them; None when every day has the usual ones."""
+    first = _date.fromisoformat(start)
+    own = targets_by_day(conn, user_id, start, (first + timedelta(days=count - 1)).isoformat(), get_profile(conn, user_id))
+    return [own[(first + timedelta(days=i)).isoformat()] for i in range(count)] if own else None
+
+
 def has_targets(profile: Profile) -> bool:
-    """Guidance needs a numeric potassium, phosphorus or sodium target, or a per-meal carb goal (§4.2)."""
+    """Guidance needs a numeric potassium, phosphorus or sodium target, or a per-meal carb goal (§4.2). In the general edition any
+    daily target the ideas aim at will do: calories, protein or fluid too, so a person who set only calories and macros gets ideas."""
     t = profile.targets
+    if R.general() and any(R.target_max(t.get(k)) is not None or R.target_min(t.get(k)) is not None for k in (R.KCAL, R.PROTEIN, R.FLUID, R.CARBS)):
+        return True
     return any(R.target_max(t.get(k)) is not None for k in (R.K, R.P, R.NA, "carbs_per_meal_g"))
 
 

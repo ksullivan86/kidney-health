@@ -426,6 +426,13 @@
     if (typeof t === 'object') return [t.min == null ? null : Number(t.min), t.max == null ? null : Number(t.max)];
     return [null, Number(t)];
   }
+  /** The number a day is held against: { n, goal, fraction }. `goal`: only an amount to reach ("at least 200 g of protein"), never "over".
+      null without a target. A screen that looks at `target` alone leaves out every such nutrient (audit, 2026-12-31). */
+  function targetOf(st) {
+    const most = st && Number(st.target) > 0 ? Number(st.target) : null, least = st && Number(st.min) > 0 ? Number(st.min) : null;
+    const n = most ?? least;
+    return n == null ? null : { n, goal: most == null, fraction: (Number(st.value) || 0) / n };
+  }
   function statusLevel(fraction, wf, overAtValue = 1) {
     if (fraction == null || Number.isNaN(fraction)) return 'ok';
     if (fraction > overAtValue) return 'over';
@@ -544,7 +551,7 @@
     // warnings and ratings
     thresholdLevel, carbChoicesText, warningMessage, evaluateWarnings, ratingFromWarnings,
     // totals, daily status, alerts
-    emptyTotals, addTotals, countUnknown, mergeUnknown, markUnknown, scaleNutrients, targetBounds, statusLevel, dailyStatus, finiteFraction, buildAlerts, mealCarbAlerts, summaryTarget,
+    emptyTotals, addTotals, countUnknown, mergeUnknown, markUnknown, scaleNutrients, targetBounds, targetOf, statusLevel, dailyStatus, finiteFraction, buildAlerts, mealCarbAlerts, summaryTarget,
     ABOUT_TOLERANCE_MAX_PCT, aboutTolerance, isAbout, overAt, statusWord, isToReach, carbTolerance,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

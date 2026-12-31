@@ -19,6 +19,7 @@ import re
 import sqlite3
 from datetime import date as _date, datetime
 from pathlib import Path
+from collections.abc import Mapping
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
@@ -142,9 +143,12 @@ def gate(conn: sqlite3.Connection, store: SettingsStore, user_id: int, feature: 
     return None
 
 
+def shown_targets(t: Mapping[str, Any]) -> dict[str, Any]:
+    return {k: t.get(k) for k in TARGET_KEYS_SHOWN if t.get(k) is not None}
+
+
 def targets_used(ctx: GuidanceContext) -> dict[str, Any]:
-    t = ctx.profile.targets
-    return {"values": {k: t.get(k) for k in TARGET_KEYS_SHOWN if t.get(k) is not None},
+    return {"values": shown_targets(ctx.profile.targets),
             "profile_updated_at": ctx.profile.targets_updated_at}
 
 
@@ -355,10 +359,13 @@ def plan_days_for(body: PlanDaysRequest, request: Request, user: Any, conn: sqli
     snack = bool(C.setting_value(settings, "plan_snack", False)) if body.snack is None else body.snack
     skip = [m for m in R.SLOT_ORDER if m in set(body.skip_first_day)]
     days = C.load_days(conn, user.id, body.start, body.days, ctx.foods, foods_json(request))
+    own = C.targets_for_days(conn, user.id, body.start, body.days) if activity_extra else None
     result = plan_days(ctx, days, body.meals, use_saved_meals=body.use_saved_meals, use_usual=body.use_usual,
                        use_starters=body.use_starters, variant=body.variant, repeat_meals=repeat, snack=snack,
-                       skip_first_day=skip)
+                       skip_first_day=skip, targets=own)
     result["targets"] = targets_used(ctx)
+    if own and any(t != own[0] for t in own):  # no one set holds for every day: the usual ones, and each day says its own
+        result["targets"]["values"] = shown_targets(C.load_profile(conn, user.id).targets)
     result["limits"] = limits
     result["choices"] = {"repeat_meals": repeat, "snack": snack, "skip_first_day": skip}
     return result

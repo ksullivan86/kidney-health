@@ -5,6 +5,21 @@ follows [semantic versioning](https://semver.org/) from 0.3.0 on; until then min
 the API. Security fixes are released as patch versions of the newest minor version
 ([SECURITY.md](SECURITY.md#supported-versions)).
 
+## Unreleased
+
+The same target on every screen.
+
+### Fixed
+
+* **Plan and Trends use the day's own targets.** On a more active day, Today showed one target and Plan and Trends another. Now a day has the same target on
+  every screen, and "days over" on Trends, Today and the page for your visit counts each day against its own. Averages still compare with your
+  usual targets.
+* **Plan several days** plans each day against that day's own targets. It used the first day's for all of them.
+* **Ask** checks a meal against the same targets as Today.
+* **iPhone app.** Targets that change on another device, such as for an active day, show up with the next sync. It could take 15 minutes.
+* **A target to reach** ("at least") was missing from the day in a menu link and from a day shared with your Care team. It is there now.
+* The line under meal ideas says so when the day's targets differ from the usual ones in your profile.
+
 ## 0.69.0 — 2026-12-30
 
 The iPhone app keeps your pantry, shopping lists and meal prep the same on all your devices.

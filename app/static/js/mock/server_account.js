@@ -296,6 +296,7 @@
       const profile = await get(st, '/push/v1/api/profile');
       if (!profile) { st.failed = 'profile'; return status(); }
       takeProfile(api, st, profile);
+      for (const take of M.dayTargetPulls || []) await take(api); // what gives a day other targets: active days, the weekly planner
       if (st.failed === 'profile' || !st.failed) { st.message = null; st.failed = null; }
       if (only === 'profile') return status();
       if (!force && !st.failed && st.pulledAt && Date.now() - Date.parse(st.pulledAt) < PULL_EVERY_MS) return status();

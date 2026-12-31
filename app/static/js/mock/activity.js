@@ -141,6 +141,18 @@
     return next.days.length || next.more.length || next.extra.enabled ? json : null;
   }
 
+  // With each read of the profile (js/mock/server_account.js): the days near today, so every screen has the day's own targets and not only
+  // Today after its own question, which comes at most every 15 minutes.
+  if (DEVICE) {
+    (M.dayTargetPulls = M.dayTargetPulls || []).push(async (api) => {
+      const was = JSON.stringify(api._activityServer || null);
+      try { await serverActivity(api, addDays(today(), -1), addDays(today(), 7)); } catch (e) { return; } // the last copy stays
+      if (JSON.stringify(api._activityServer || null) === was) return;
+      if (M.onWrite) M.onWrite(api, 'PUT', '/api/device/server-account');
+      if (M.serverChanges) M.serverChanges._touched();
+    });
+  }
+
   route('GET', '/api/activity', function ({ qp }) {
     this._currentUser();
     const [s, e] = this._activityRange(qp('start'), qp('end'));

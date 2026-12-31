@@ -113,10 +113,11 @@
     for (const key of FIT_KEYS) {
       const st = status[key];
       const nut = KH.rules.NUT[key];
-      if (!st || !nut || st.target == null) continue;
+      const aim = KH.rules.targetOf(st);
+      if (!nut || !aim) continue;
       const value = st.value == null ? 'not listed' : `${st.unknown ? '≥ ' : ''}${KH.rules.fmtNum(st.value, key)}`;
       const level = st.level && st.level !== 'ok' && KH.ui && KH.ui.LEVEL_TEXT ? ` (${KH.ui.LEVEL_TEXT[st.level] || st.level})` : '';
-      out.push(`${nut.label}: ${value} of ${KH.rules.fmtNum(st.target, key)} ${nut.unit} for the day with this meal${level}`);
+      out.push(`${nut.label}: ${value} of ${aim.goal ? 'at least ' : ''}${KH.rules.fmtNum(aim.n, key)} ${nut.unit} for the day with this meal${level}`);
     }
     return out;
   }

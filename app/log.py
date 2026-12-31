@@ -650,12 +650,19 @@ def get_day(user: CurrentUser, request: Request, date: str | None = None,
 @router.get("/range", response_model=RangeSummary)
 def get_range(user: CurrentUser, start: str | None = None, end: str | None = None,
               conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
+    return range_view(conn, user.id, start, end)
+
+
+def range_view(conn: sqlite3.Connection, user_id: int, start: str | None, end: str | None, *, activity_extra: bool = True) -> dict[str, Any]:
+    """The ``GET /api/log/range`` answer. Each day is held against that day's own targets, as Today is. ``activity_extra`` as in
+    :func:`day_summary`."""
     start_s, end_s = parse_range(start, end)
     start_d, end_d = _date.fromisoformat(start_s), _date.fromisoformat(end_s)
 
-    profile = get_profile(conn, user.id)
+    profile = get_profile(conn, user_id)
+    own = activity.targets_by_day(conn, user_id, start_s, end_s, profile) if activity_extra else {}
     today = today_local()
-    window = fetch_entries(conn, user.id, pattern_window_start(start_s) if end_s >= today else start_s, end_s)
+    window = fetch_entries(conn, user_id, pattern_window_start(start_s) if end_s >= today else start_s, end_s)
     inputs = pattern_inputs(window, today)
     by_date: dict[str, list[sqlite3.Row]] = {}
     for row in window:
@@ -665,7 +672,8 @@ def get_range(user: CurrentUser, start: str | None = None, end: str | None = Non
     current = start_d
     while current <= end_d:
         key = current.isoformat()
-        figures = day_figures(by_date.get(key, []), profile)
+        day_profile = {**profile, "targets": own.get(key, profile["targets"])}
+        figures = day_figures(by_date.get(key, []), day_profile)
         days.append(
             {
                 "date": key,
@@ -678,11 +686,11 @@ def get_range(user: CurrentUser, start: str | None = None, end: str | None = Non
                 "unknown": figures["unknown"],
                 "planned_unknown": figures["planned_unknown"],
                 "projected_unknown": figures["projected_unknown"],
-                "pattern_alerts": day_pattern_alerts(key, inputs, profile, today),
+                "pattern_alerts": day_pattern_alerts(key, inputs, day_profile, today),
             }
         )
         current += timedelta(days=1)
-    return {"days": days}
+    return {"days": days, "targets": profile["targets"]}
 
 
 @router.get("/summary", response_model=PeriodSummary)
@@ -693,6 +701,12 @@ def get_summary(user: CurrentUser, start: str | None = None, end: str | None = N
 
     Default: the 7 days ending today. Giving only one bound fills the other for a 7-day period.
     """
+    return period_view(conn, user.id, start, end)
+
+
+def period_view(conn: sqlite3.Connection, user_id: int, start: str | None, end: str | None, *, activity_extra: bool = True) -> dict[str, Any]:
+    """The ``GET /api/log/summary`` answer. Averages compare with the usual targets; a day counts as over, or as reached, against that
+    day's own targets. ``activity_extra`` as in :func:`day_summary`."""
     span = timedelta(days=DEFAULT_SUMMARY_DAYS - 1)
     if start is None and end is None:
         end_d = _date.fromisoformat(today_local())
@@ -708,7 +722,7 @@ def get_summary(user: CurrentUser, start: str | None = None, end: str | None = N
         end_d = _date.fromisoformat(parse_date_param(end, "end"))
     check_range(start_d, end_d)
 
-    profile = get_profile(conn, user.id)
+    profile = get_profile(conn, user_id)
     targets = profile["targets"]
     warn_fraction = profile["warn_fraction"]
 
@@ -719,11 +733,12 @@ def get_summary(user: CurrentUser, start: str | None = None, end: str | None = N
     fetch_from, _ = previous_period(start_d, end_d)
     if interval is not None:
         fetch_from = min(fetch_from, to_date(interval["since"]))
-    day_totals = eaten_day_totals(conn, user.id, fetch_from.isoformat(), end_d.isoformat())
-    day_unknown = eaten_day_unknown(conn, user.id, fetch_from.isoformat(), end_d.isoformat())
+    day_totals = eaten_day_totals(conn, user_id, fetch_from.isoformat(), end_d.isoformat())
+    day_unknown = eaten_day_unknown(conn, user_id, fetch_from.isoformat(), end_d.isoformat())
 
     summary = summarize_period(start_d, end_d, day_totals, targets, warn_fraction, day_unknown=day_unknown,
-                               about_tolerance_pct=profile.get("about_tolerance_pct", 0))
+                               about_tolerance_pct=profile.get("about_tolerance_pct", 0),
+                               targets_on=activity.targets_by_day(conn, user_id, start_d.isoformat(), end_d.isoformat(), profile) if activity_extra else None)
     summary["interdialytic"] = None if interval is None else interdialytic_block(interval, day_totals, targets, warn_fraction,
                                                                                   day_unknown=day_unknown)
     summary["notes"] = summary_notes(profile["dialysis"], profile["dialysis_days"], interval)

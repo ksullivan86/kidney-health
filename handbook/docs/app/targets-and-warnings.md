@@ -241,7 +241,8 @@ day's targets. It is off until you tick it.
 - **Sodium, potassium, phosphorus, calcium, fluid and carbohydrate per meal stay the same.** With kidney disease your protein target
   stays the same too, because it is set by your body weight and protects your kidneys on every kind of day ([KDOQI 2020][Q20]).
 - Today lists each target that rose, and **Why these numbers** says how it was worked out. "What fits now" and the other meal ideas for
-  that day use the raised targets. Trends compares with your usual ones.
+  that day use the raised targets, and so does that day on Plan. On Trends the dashed line and the averages use your usual targets, and a
+  day counts as over only when it was over its own.
 - If you have diabetes, Today adds one line: "Higher targets on active days change your carbs; your care team can help you plan insulin for
   exercise." The app does not suggest insulin changes. Treat a low as your team taught you, every time.
 - **Tracker calories can be off by a lot, in either direction.** Reviews of many studies found that wrist trackers often miss

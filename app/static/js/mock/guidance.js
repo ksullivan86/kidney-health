@@ -267,7 +267,11 @@
       return null;
     },
     _guidanceUnavailable(status, message) { return { status, rules_version: R.RULES_VERSION, message }; },
-    _guidanceHasTargets(profile) { return [R.K, R.P, R.NA, 'carbs_per_meal_g'].some((k) => R.targetMax(profile.targets[k]) != null); },
+    _guidanceHasTargets(profile) {
+      const t = profile.targets;
+      if (KH.rules.EDITION === 'general' && [R.KCAL, R.PROTEIN, R.FLUID, R.CARBS].some((k) => R.targetMax(t[k]) != null || R.targetMin(t[k]) != null)) return true;
+      return [R.K, R.P, R.NA, 'carbs_per_meal_g'].some((k) => R.targetMax(t[k]) != null);
+    },
     _guidanceTargets(ctx) {
       const values = {};
       for (const k of TARGET_KEYS_SHOWN) if (ctx.profile.targets[k] != null) values[k] = ctx.profile.targets[k];
@@ -517,9 +521,11 @@
       days.push(this._guidanceRows(day, day, false).map((e) => GE.dayEntry({ id: e.id, meal: e.meal, status: e.status, food: ctx.foods.get(e.food_id),
         name: e.food_name, servings: e.servings, nutrients: { ...e.nutrients }, purpose: e.purpose || null })));
     }
+    const own = days.map((_, i) => this._guidanceProfile(R.addDays(b.start, i)).targets);
     const result = GE.planDays(ctx, days, b.meals, { useSavedMeals: b.use_saved_meals, useUsual: b.use_usual, useStarters: b.use_starters,
-      variant: b.variant, repeatMeals: repeat, snack, skipFirstDay: skip });
-    result.targets = this._guidanceTargets(ctx);
+      variant: b.variant, repeatMeals: repeat, snack, skipFirstDay: skip, targets: own });
+    // No one set holds for every day: the usual ones, and each day says its own.
+    result.targets = this._guidanceTargets(own.some((t) => JSON.stringify(t) !== JSON.stringify(own[0])) ? { ...ctx, profile: this._guidanceProfile() } : ctx);
     result.limits = limits;
     result.choices = { repeat_meals: repeat, snack, skip_first_day: skip };
     for (const day of result.days) {

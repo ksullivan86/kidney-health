@@ -47,6 +47,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 from ..brand import LOGGER_NAME, MCP_SOURCE  # the names, not the module: ``brand`` is a food's field here
 from .. import foods, meals
 from .. import log as food_log
+from ..activity import day_targets
 from ..ai import features as ai_features
 from ..audit import audit
 from ..auth import api_tokens
@@ -746,6 +747,7 @@ def check_meal(call: Call, args: MealArgs) -> dict[str, Any]:
                      "alternatives are listed). Items in unresolved are not in the totals.")
     if virtual:
         profile = get_profile(call.conn, call.user.id)
+        profile = {**profile, "targets": day_targets(call.conn, call.user.id, day, profile)[0]}  # that day's, as get_today
         window = food_log.fetch_entries(call.conn, call.user.id,
                                         food_log.pattern_window_start(day) if day >= today else day, day)
         day_rows = [r for r in window if r["date"] == day]

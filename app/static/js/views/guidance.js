@@ -212,15 +212,15 @@
     const d = stamp ? new Date(stamp) : null;
     return d && !Number.isNaN(d.getTime()) ? dateText(DATE_TIME, d) : null;
   }
+  const partsOf = (values) => TARGET_LINE.map(([key, word]) => [word, targetValueText(key, values[key])]).filter(([, text]) => text).map((p) => p.join(' '));
   function targetsUsed(targets, { beforeLeave = null } = {}) {
     if (!targets || !targets.values) return null;
-    const parts = [];
-    for (const [key, word] of TARGET_LINE) {
-      const text = key in targets.values ? targetValueText(key, targets.values[key]) : null;
-      if (text) parts.push(`${word} ${text}`);
-    }
+    const parts = partsOf(targets.values);
     const saved = savedText(targets.profile_updated_at);
-    const lead = saved ? `Using the targets in your profile, saved ${saved}` : 'Using the targets in your profile';
+    // An active day or the weekly planner gives the day other numbers than Profile shows.
+    const usual = (state.profile && state.profile.targets) || null;
+    const moved = !!usual && parts.join() !== partsOf(usual).join();
+    const lead = moved ? 'Using this day’s targets, which differ from the usual ones in your profile' : saved ? `Using the targets in your profile, saved ${saved}` : 'Using the targets in your profile';
     const open = linkBtn('Check them in Profile', () => { if (beforeLeave) beforeLeave(); router.show('profile'); });
     return h('p', { class: 'hint g-targets tabular' }, `${lead}${parts.length ? `: ${parts.join(' · ')}.` : '.'} `, open);
   }
@@ -1023,15 +1023,16 @@
     const unknown = (d && d.projected_unknown) || {};
     for (const k of DAY_KEYS) {
       const st = d && d.projected_status ? d.projected_status[k] : null;
-      if (!st || st.target == null || !NUT[k]) continue;
-      const pctText = `${Math.round((st.fraction || 0) * 100)} %`;
-      const of = `${fmtNum(st.target, k)} ${NUT[k].unit}`;
+      const aim = KH.rules.targetOf(st);
+      if (!aim || !NUT[k]) continue;
+      const pctText = `${Math.round((aim.goal ? aim.fraction : st.fraction || 0) * 100)} %`;
+      const of = `${fmtNum(aim.n, k)} ${NUT[k].unit}`;
       const text = !unknown[k] ? `${fmtNum(st.value, k)} of ${of} (${pctText})`
         : st.value > 0 ? `≥ ${fmtNum(st.value, k)} of ${of} (≥ ${pctText})` : `not listed (target ${of})`;
       rows.push(h('li', { class: 'g-after-row' },
         h('span', { class: 'g-after-label' }, NUT[k].label),
         h('span', { class: 'tabular' }, text),
-        levelPill(st.level || 'ok', KH.ui.levelTextFor(st, st.level || 'ok', k))));
+        aim.goal ? levelPill('ok', aim.fraction >= 1 ? 'Goal reached' : 'Goal') : levelPill(st.level || 'ok', KH.ui.levelTextFor(st, st.level || 'ok', k))));
     }
     if (rows.length) sec.append(list('g-after-list', rows));
     for (const a of (d && d.new_alerts) || []) {

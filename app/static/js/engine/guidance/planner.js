@@ -505,7 +505,7 @@
   }
   // Plan days.length days from ctx.date; days[i] holds the logged entries of ctx.date + i (planner.plan_days).
   function planDays(ctx, days, meals = null, { useSavedMeals = true, useUsual = true, useStarters = true, variant = 0, counter = null,
-    repeatMeals = [], snack = null, skipFirstDay = [] } = {}) {
+    repeatMeals = [], snack = null, skipFirstDay = [], targets = null } = {}) { // targets[i]: those of day i where days differ
     counter = counter || S.newCounter();
     variant = Math.max(0, Math.min(Math.trunc(variant), R.VARIANT_MAX));
     const start = ctx.date;
@@ -547,7 +547,7 @@
         for (const j of window) if (slotSets[j].has(slot) && !slotSets[j].get(slot).ids.every((id) => okFoods.has(id))) sets.add(slotSets[j].get(slot).key);
         if (sets.size) avoid.set(slot, sets);
       }
-      const ctxI = { ...ctx, date: day, day: [...logged], history: [...ctx.history, ...carried] };
+      const ctxI = { ...ctx, profile: targets ? { ...ctx.profile, targets: targets[i] } : ctx.profile, date: day, day: [...logged], history: [...ctx.history, ...carried] };
       const slots = daySlots(ctxI, meals, { snack, skip: i === 0 ? skipFirstDay || [] : [] });
       const [result, plans] = planDayWithSlots(ctxI, meals, { useSavedMeals, useUsual, useStarters, variant, counter, habit, avoid, recent,
         slots, free, habitFree });

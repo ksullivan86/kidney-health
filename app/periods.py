@@ -151,6 +151,7 @@ def summarize_period(
     *,
     day_unknown: Mapping[str, Mapping[str, int]] | None = None,
     about_tolerance_pct: Any = 0,
+    targets_on: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Aggregate eaten day totals over ``[start, end]``.
 
@@ -165,8 +166,20 @@ def summarize_period(
     ``unknown_entries`` / ``unknown_days`` say how many eaten entries (on how many logged days of
     the period) the totals and averages miss. An "about" target (minimum = maximum) is ``over``, and a day counts
     in ``days_over``, only above the person's ``about_tolerance_pct`` (as on Today).
+    ``targets_on`` maps a date to that day's own targets where they differ from the usual ones (an active day, a day of the weekly
+    planner): ``days_over`` and ``days_reached`` use them, so they agree with Today. Averages compare with ``targets``.
     """
     unknown = day_unknown or {}
+    own = targets_on or {}
+
+    def is_over(day: str, key: str, value: float) -> bool:
+        target = own.get(day, targets).get(key)
+        most = summary_target(key, target)
+        if most is None:
+            return False
+        limit_at = over_at(key, target_bounds(target)[0], most, about_tolerance_pct)
+        return value > most if limit_at == 1.0 else value / most > limit_at
+
     start_d, end_d = to_date(start), to_date(end)
     days = period_length(start_d, end_d)
     current = [d for d in date_range(start_d, end_d) if d in day_totals]
@@ -187,7 +200,7 @@ def summarize_period(
                     "target": round_value(key, goal),
                     "average": None if mean is None else round_value(key, mean),
                     "fraction": None if mean is None else round(mean / goal, 2),
-                    "days_reached": sum(1 for v in reached if v >= goal),
+                    "days_reached": sum(1 for d, v in zip(current, reached) if v >= (target_bounds(own.get(d, targets).get(key))[0] or goal)),
                     "unknown_days": sum(1 for d in current if (unknown.get(d) or {}).get(key)),
                 }
             continue
@@ -209,7 +222,7 @@ def summarize_period(
             "average": None if average is None else round_value(key, average),
             "fraction": fraction,
             "level": status_level(fraction, warn_fraction, limit_at),
-            "days_over": sum(1 for _, v in values if (v > target if limit_at == 1.0 else v / target > limit_at)),
+            "days_over": sum(1 for d, v in values if is_over(d, key, v)),
             "max_day": None if max_day is None else {"date": max_day[0], "value": round_value(key, max_day[1])},
             "previous_average": None if previous_average is None else round_value(key, previous_average),
             "change_pct": change_pct,

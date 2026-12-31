@@ -85,7 +85,7 @@ Off unless the person turns it on: Profile → Daily targets → **Raise my targ
 * Today lists what rose, from which number to which, and "Why these numbers" explains it. For people with diabetes one line says:
   "Higher targets on active days change your carbs; your care team can help you plan insulin for exercise." The app gives no insulin
   advice and never warns against treating a low.
-* "What fits now" and the other meal ideas for that day use the raised targets. Trends' averages compare with the usual ones.
+* "What fits now" and the other meal ideas for that day use the raised targets. So does that day on Plan. Trends' averages compare with the usual ones; a day counts as over against its own.
 * **Tracker calories can be off by a lot, in either direction.** Two reviews of many studies found wrist trackers' energy
   figures often wrong by more than a third (O'Driscoll 2020, Germini 2022). We found no published check of Whoop's calories.
   The share and the ceiling are there for that.
