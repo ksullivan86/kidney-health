@@ -73,6 +73,7 @@
       const sent = await M.serverApi.call('PUT', `/push/v1/api/foods/checks/${row.gtin}`, { body: { mark: row.mark, at: row.checked_at } });
       if (!(sent.status >= 200 && sent.status < 300)) break; // the next run goes on
     }
+    if (changed && M.onWrite) M.onWrite(api, 'PUT', '/api/device/server-account/data');
     if (changed && KH.foodSource) KH.foodSource.forget();
     return changed;
   }
