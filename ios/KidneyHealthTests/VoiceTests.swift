@@ -7,6 +7,8 @@ import XCTest
 
 @MainActor
 final class VoiceTests: XCTestCase {
+    private var lastStart = 0.0
+
     private func js(_ script: String) async throws -> String? {
         try await XCTUnwrap(PageBridge.shared.webView).callAsyncJavaScript(script, arguments: [:], in: nil, contentWorld: .page) as? String
     }
@@ -20,9 +22,11 @@ final class VoiceTests: XCTestCase {
         let took = Date().timeIntervalSince(start)
         guard PageBridge.shared.ready else {
             let pages = ([view].compactMap { $0 } + onScreen()).map { "loading \($0.isLoading), progress \($0.estimatedProgress), \($0.url?.absoluteString ?? "no address")" }
-            XCTFail("\(which) did not start in \(Int(took)) s. Pages: \(pages)")
+            let app = ["active", "inactive", "background"][UIApplication.shared.applicationState.rawValue]
+            XCTFail("\(which) did not start in \(Int(took)) s. The app is \(app), the page before took \(Int(lastStart)) s. Pages: \(pages)")
             throw CancellationError()
         }
+        lastStart = took
         for _ in 0..<100 { // the log is read after the page has loaded
             if try await js("return String(!!(window.KHDevice && KHDevice.voice && KH.mock.local.on()));") == "true" { break }
             try await Task.sleep(nanoseconds: 100_000_000)

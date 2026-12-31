@@ -158,6 +158,7 @@ final class WebPage {
             configuration.userContentController.addScriptMessageHandler(bridge, contentWorld: .page, name: "bridge")
         }
         configuration.allowsInlineMediaPlayback = true // the barcode scanner's camera preview
+        configuration.preferences.inactiveSchedulingPolicy = .none // iOS may pause a page that is in no window, and Siri's page is in none
         let view = WKWebView(frame: .zero, configuration: configuration)
         view.navigationDelegate = coordinator
         view.allowsBackForwardNavigationGestures = false
