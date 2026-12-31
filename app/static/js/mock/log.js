@@ -366,7 +366,7 @@
           unknown: f.unknown, planned_unknown: f.planned_unknown, projected_unknown: f.projected_unknown,
           pattern_alerts: dayPatternAlerts(d, inputs, own, today) });
       }
-      return { days, targets: this._profileView().targets };
+      return { days, targets: { ...this._profile.targets } };
     },
     // eaten_day_totals: SQL SUM per date (only days with an eaten entry are present)
     _eatenDayTotals(start, end) {
