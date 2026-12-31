@@ -6754,9 +6754,9 @@ The household belongs to everyone in it: each may rename it, invite, look after 
   remove, cooked), each calling the same functions as the `/api` routes. Checks: the instance switch `kitchen.enabled` (off by
   default), the token, the address's sign-in throttle (the same generic 401 as the other tokens), 600 requests an hour a token,
   403 on a change for a read-only token. The security middleware refuses any `Origin` or browser `Sec-Fetch-Site` there, as on
-  the gateway, and no cookie is read. A request runs as one person in the household with the role `user` (the maker while in it,
-  else the first to join who can use the app now). The token belongs to the household: it survives its maker leaving and
-  goes with the household. Each change adds a `kitchen.changed` row (the kind only) to that person's activity. The wall's
+  the gateway, and no cookie is read. A request runs as one person in the household with the role `user` (the maker, or for the
+  server's own token whoever joined first and can use the app now). A token goes when its maker leaves (`household.release`) and with the
+  household. The wall can name only built-in foods, foods the household's rows name, and saved meals on the menu or in the plan (else 404). Each change adds a `kitchen.changed` row (the kind only) to that person's activity. The wall's
   changes never reach anyone's Grocy. `last_used_at` is written at most every 5 minutes.
 * **The menu** (schema step 62, `household_members.menu`; `app/menu.py`; note 44 §7). `GET /push/v1/kitchen/menu` lists the saved
   meals and recipes of each person who shows theirs, grouped by what the pantry of today's home has; `menu/{meal_id}/photo` is a

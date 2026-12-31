@@ -6,6 +6,7 @@ from typing import Any
 import pytest
 
 from app import kitchen
+from app.db import connect
 from conftest import DAY, TestClient, add_user
 from test_api_tokens import audit_rows
 from test_household import code, food, join, make
@@ -113,6 +114,7 @@ def test_the_wall_changes_the_pantry_and_plan_and_each_write_is_in_the_activity(
     owner, sam = house
     rice = food(owner, "Rice", 100)
     token = make_token(owner)["token"]
+    plan(owner, food_id=rice)  # the household's plan names it, so the wall may too
     added = call(owner.app, token, "POST", "/pantry", json={"name": "Rice", "food_id": rice, "open_g": 300, "place": "cupboard"})
     assert added.status_code == 201, added.text
     item = added.json()
@@ -204,15 +206,58 @@ def test_the_cookie_is_not_a_key(house):
     assert call(owner.app, None, "GET", "/pantry", headers={"Cookie": cookie}).status_code == 401
 
 
-def test_the_token_is_the_households_and_ends_with_it(house):
+def test_a_token_ends_when_its_maker_leaves(house):
     owner, sam = house
     owner.post("/api/pantry", json={"name": "Rice"})
-    token = make_token(owner)["token"]
+    left, stays = make_token(owner)["token"], make_token(sam, name="Sam's")["token"]
     assert owner.post("/api/household/leave").status_code == 204
-    got = call(owner.app, token, "GET", "/pantry")  # runs as sam now
-    assert got.status_code == 200 and [i["name"] for i in got.json()["items"]] == ["Rice"]
-    assert sam.post("/api/household/leave").status_code == 204  # the last one out: the household is gone
-    assert call(owner.app, token, "GET", "/pantry").status_code == 401
+    for method, path, body in (("GET", "/pantry", None), ("GET", "/about", None), ("POST", "/pantry", {"name": "Milk"})):
+        assert call(owner.app, left, method, path, json=body).status_code == 401
+    assert [t["name"] for t in sam.get("/api/household/kitchen-tokens").json()["tokens"]] == ["Sam's"]
+    join(owner, code(sam))  # coming back does not bring it back
+    assert call(owner.app, left, "GET", "/pantry").status_code == 401
+    assert [i["name"] for i in call(owner.app, stays, "GET", "/pantry").json()["items"]] == ["Rice"]
+    assert owner.post("/api/household/leave").status_code == sam.post("/api/household/leave").status_code == 204
+    assert call(owner.app, stays, "GET", "/pantry").status_code == 401  # the last one out: the household is gone
+
+
+def test_an_old_token_of_someone_who_left_is_refused_and_removed_at_the_next_start(house):
+    owner, sam = house
+    old, stays = make_token(sam)["token"], make_token(owner, name="Mine")["token"]
+    conn = connect(owner.app.state.settings.db_path)
+    try:
+        conn.execute("DELETE FROM household_members WHERE user_id = (SELECT id FROM users WHERE username = 'sam')")  # as leaving did before 0.70.0
+        conn.commit()
+        assert call(owner.app, old, "GET", "/pantry").status_code == 401
+        assert (kitchen.drop_left_behind(conn), kitchen.drop_left_behind(conn)) == (1, 0)
+    finally:
+        conn.close()
+    assert call(owner.app, stays, "GET", "/pantry").status_code == 200
+
+
+def test_the_wall_names_only_what_the_household_shares(house):
+    owner, sam = house
+    token = make_token(owner)["token"]
+    rice, own = food(owner, "Rice", 100), food(owner, "Owner's own", 100)
+    item = owner.post("/api/pantry", json={"name": "Rice", "food_id": rice, "open_g": 100}).json()
+    mine = saved_meal(owner, "Owner's meal", rice)
+    conn = connect(owner.app.state.settings.db_path)
+    builtin = conn.execute("SELECT id FROM foods WHERE source = 'builtin'").fetchone()["id"]
+    conn.close()
+    owner.put("/api/household/menu", json={"show": False})
+    day = {"date": DAY, "meal": "dinner"}
+    for method, path, body in (("POST", "/pantry", {"name": "X", "food_id": own}), ("PUT", f"/pantry/{item['id']}", {"name": "X", "food_id": own}),
+                               ("POST", "/plan", {**day, "food_id": own}), ("POST", "/plan", {**day, "meal_id": mine}),
+                               ("POST", "/plan", {**day, "meal_id": 2**63 - 1}), ("POST", "/pantry", {"name": "X", "food_id": 2**63 - 1})):
+        r = call(owner.app, token, method, path, json=body)
+        assert r.status_code == 404 and "Owner's" not in r.text, path
+    for food_id in (rice, builtin):
+        assert call(owner.app, token, "POST", "/pantry", json={"name": "Y", "food_id": food_id}).status_code == 201
+        assert call(owner.app, token, "POST", "/plan", json={**day, "food_id": food_id}).status_code == 201
+    owner.put("/api/household/menu", json={"show": True})
+    assert call(owner.app, token, "POST", "/plan", json={**day, "meal_id": mine}).status_code == 201
+    owner.put("/api/household/menu", json={"show": False})  # planned already, so the household knows it
+    assert call(owner.app, token, "POST", "/plan", json={**day, "meal_id": mine}).status_code == 201
 
 
 def test_the_wall_sees_the_locations_and_says_whose_pantry(house):

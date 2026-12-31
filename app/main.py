@@ -83,7 +83,7 @@ from .settings_store import SettingsStore, default_store
 
 logger = logging.getLogger(brand.LOGGER_NAME)
 
-APP_VERSION = "0.69.0"
+APP_VERSION = "0.70.0"
 STATIC_DIR = DEFAULT_STATIC_DIR
 
 
@@ -172,6 +172,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 conn.rollback()
                 logger.exception("test accounts: could not be brought in line with TEST_ACCOUNT_ENABLED")
             try:  # design note 44 §3: the Kitchen Wall token from KITCHEN_WALL_TOKEN_FILE; a problem is logged, never stops the start
+                kitchen.drop_left_behind(conn)
                 problem = kitchen.sync_server_token(conn, settings)
                 if problem:
                     logger.warning("Kitchen Wall: %s", problem)

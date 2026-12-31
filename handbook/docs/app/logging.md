@@ -328,6 +328,7 @@ If your household has a Kitchen Wall screen, anyone in it can connect it in **Se
 **Make a token** and copy the token into the wall's settings. The wall can show the pantry and the household's meal plan. If you
 leave **Let it change the pantry and plan** ticked, it can also add to the pantry and mark a planned meal cooked, which takes its
 food out of the pantry. The wall never sees anyone's food log, profile or lab results. The admin has to turn Kitchen Wall on first.
+A token stops working when the person who made it leaves the household. Someone still in it can make a new one.
 
 The wall can also show a menu: the dishes you can make now, the ones missing a thing or two, and the ones that need a shop. Each
 person decides with **Show my recipes on the menu** in the same place. It starts on for the person who made the household and off for others.

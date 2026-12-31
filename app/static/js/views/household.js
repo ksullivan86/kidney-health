@@ -131,7 +131,7 @@
     yes.addEventListener('click', () => {
       if (!here) { tap(join); return; }
       confirm.inline(actions, yes, { message: alone ? `Leave ${here.name} and join ${ask.household}? You are the only one in ${here.name}, so it ends, with its locations.`
-        : `Leave ${here.name} and join ${ask.household}? What you added to ${here.name} stays there.`, confirmText: 'Leave and join', onConfirm: join });
+        : `Leave ${here.name} and join ${ask.household}? What you added to ${here.name} stays there. Any Kitchen Wall token you made for it stops working.`, confirmText: 'Leave and join', onConfirm: join });
     });
     no.addEventListener('click', () => tap(async () => { await A.decline(ask.id); await done(false); }));
     return h('section', { class: 'card house-invite', 'aria-label': title }, h('h3', { class: 'card-title' }, title),
@@ -319,7 +319,7 @@
     const leave = h('button', { class: 'btn secondary', type: 'button', id: 'set-house-leave' }, 'Leave the household');
     leave.addEventListener('click', () => confirm.inline(actions, leave, {
       message: hh.members.length > 1
-        ? `Leave ${hh.name}? What you added stays in its pantry. You get back your own pantry items that you did not move in. To come back, someone in it has to invite you.`
+        ? `Leave ${hh.name}? What you added stays in its pantry. Any Kitchen Wall token you made stops working. You get back your own pantry items that you did not move in. To come back, someone in it has to invite you.`
         : `Leave ${hh.name}? You are the only one in it, so it ends, with its locations. Its pantry and batches become yours.`,
       confirmText: 'Leave',
       onConfirm: async () => { await A.leave(); toast(`You left ${hh.name}`, 'ok'); await render(body, '#set-house-make'); return true; },
@@ -492,6 +492,7 @@
       });
       parts.push(h('div', { class: 'form-grid' }, h('div', { class: 'field' }, h('label', { for: 'set-house-wall-name' }, 'Name for the new token'), name)),
         h('label', { class: 'check', for: 'set-house-wall-change' }, change, h('span', { class: 'check-text' }, 'Let it change the pantry and plan')),
+        h('p', { class: 'hint' }, 'The token stops working if you leave the household. Someone still in it can make a new one.'),
         h('div', { class: 'settings-actions' }, make), shown);
     }
     clear(box).append(...parts);

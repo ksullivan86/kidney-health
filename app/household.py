@@ -238,6 +238,8 @@ def release(conn: sqlite3.Connection, user_id: int) -> None:
     conn.execute("DELETE FROM household_invites WHERE household_id = ? AND created_by = ?", (hid, uid))
     if table_exists(conn, "household_asks"):
         conn.execute("DELETE FROM household_asks WHERE household_id = ? AND created_by = ?", (hid, uid))
+    if table_exists(conn, "kitchen_tokens"):  # the ones they made go with them
+        conn.execute("DELETE FROM kitchen_tokens WHERE household_id = ? AND created_by = ? AND from_server = 0", (hid, uid))
 
 
 def add_member(conn: sqlite3.Connection, household_id: int, user_id: int, *, menu: bool = False) -> None:

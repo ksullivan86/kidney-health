@@ -22,7 +22,8 @@ they ate in their own app.
 
 To stop a wall, anyone in the household taps **Remove** next to its token. It stops at once. A household can have 5 tokens.
 
-A token belongs to the household. It keeps working when the person who made it leaves, and it ends when the household ends.
+A token stops working when the person who made it leaves the household, or when the household ends. Someone still in it can make a new
+one. A token set up on the server (below) belongs to nobody, so it keeps working.
 
 ## Set it up on the server instead
 
@@ -100,8 +101,9 @@ Things to know:
 * **Errors.** A missing, wrong or removed token, or Kitchen Wall turned off, is the same `401` with `WWW-Authenticate: Bearer`.
   Too many wrong tokens from one address get `429` with `Retry-After`. A row of another household is `404`.
 * **Limits.** 600 requests an hour for each token. Read the pantry and plan once a minute at most.
-* **Who it runs as.** Each request runs as one person in the household: the one who made the token while they are in it,
-  otherwise the first of the others to have joined. A planned food must be one that person may use or one the household's pantry names.
+* **Who it runs as.** Each request runs as one person in the household: the one who made the token. A
+  token set on the server runs as whoever has been in it longest. The wall can add a food from the built-in list or one the household's
+  pantry or plan already names, and a saved meal that is on the menu or already in the plan. Any other is `404`.
   Each change is in that person's activity list as "Kitchen Wall changed the pantry or meal plan".
 
 ## Keeping up with changes
