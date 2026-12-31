@@ -155,6 +155,11 @@ def walk(base: str, idp: str, idp2: str, who: dict[str, Any], out: Path) -> None
         page.wait_for_selector("#view-today:not([hidden])")
         me = page.evaluate("() => fetch('/api/me').then((r) => r.json())")
         check("the button signs the admin in with no password", me.get("username") == "mum", str(me))
+        page.wait_for_selector("#sheet-sources[open] .food-source-item")
+        check("a new account back from the provider sees where food numbers come from", True)
+        page.click("#sheet-sources .sheet-foot [data-close]")
+        # signing out clears what the browser remembers, so an account this new sees it again: close it whenever it is in the way
+        page.add_locator_handler(page.locator("#sheet-sources[open] .sheet-foot [data-close]"), lambda button: button.click())
 
         # 3b. The page asked for before the sign-in opens after it (the iPhone app opens /#admin this way)
         page.evaluate("() => { KH.auth.signOut(); }")  # not waited for: it reloads the page

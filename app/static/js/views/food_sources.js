@@ -62,7 +62,8 @@
   const warn = (food) => (C.fromOff(food) || needsCheck(food) ? offTag({ food }) : null);
   const byId = (id) => (id == null ? null : offTag({ id: Number(id) }));
   const plain = (text) => h('span', { class: 'food-source' }, text);
-  const tag = (food) => warn(food) || plain(NAMES[food.source] || food.source);
+  const nameOf = (food) => NAMES[food.source] || food.source;
+  const tag = (food) => warn(food) || plain(KH.foodSource.nameOf(food));
 
   // ---- checking a food ----
   const LOOK_FOR = GENERAL ? ['calories_kcal', 'carbs_g', 'sodium_mg'] : ['sodium_mg', 'potassium_mg', 'phosphorus_mg'];
@@ -132,6 +133,7 @@
     const box = h('div', { class: 'food-source-list' }, h('p', { class: 'muted' }, 'Loading…'));
     const draw = async () => {
       const s = await status();
+      const more = await Promise.all(KH.foodSource.extra.map((make) => make(s, source))); // a source only the other app has
       const offHost = h('div', {});
       const usdaNo = DEVICE ? 'To turn it on, connect your server, or add your own free USDA key in Settings under Food data.' : 'It needs a USDA key. Add one in Settings under Food data, or ask your admin.';
       const items = [
@@ -140,7 +142,7 @@
         source({ id: 'usda', name: 'USDA FoodData Central', on: s.usda, no: 'Not set up', good: 'plain foods and packaged foods sold in the US. It is always asked first.',
           level: ['high', 'High for plain foods, good for packaged ones.'], trust: 'USDA gets the numbers for plain foods from lab tests, studies and calculations. For packaged foods the food companies send the label\'s numbers, and a label can change.',
           extra: s.usda === false ? h('p', { class: 'hint' }, usdaNo) : null }),
-        ...((KH.foodSource.extra || []).map((make) => make(s, source)).filter(Boolean)),
+        ...more.filter(Boolean),
         source({ id: 'off', name: 'Open Food Facts', on: s.off, good: 'barcodes USDA does not have, and photos of products. While it is off, it is never used.',
           level: ['doubt', 'Double check it.'], trust: 'Volunteers type it in, and nobody promises that it is right or complete. Its foods have a red tag until you check the numbers against the label.', extra: offHost }),
         source({ id: 'own', name: 'Your own foods', on: null, good: 'anything you copy from a label or correct yourself.',
@@ -170,6 +172,10 @@
     clear($('#sheet-sources-body')).append(list(), setup ? h('p', { class: 'hint' }, 'You can read this again in Settings, under Food data.') : '');
     KH.sheets.open(dlg, trigger);
   }
+  // Signing in with a provider leaves the page and comes back to it: this tab remembers that it did.
+  const LEFT = 'kh.sources.provider';
+  function toProvider() { try { sessionStorage.setItem(LEFT, '1'); } catch (e) { /* storage unavailable: Settings has the list */ } }
+  function backFromProvider() { try { const left = sessionStorage.getItem(LEFT); sessionStorage.removeItem(LEFT); return !!left; } catch (e) { return false; } }
   /** The web app, once, right after an account was made. */
   function firstRun(user) {
     const age = user ? Date.now() - Date.parse(user.created_at) : NaN;
@@ -179,5 +185,5 @@
     open({ setup: true });
   }
 
-  KH.foodSource = { TITLE, NAMES, tag, warn, byId, checkRow, list, open, firstRun, needsCheck, load, forget, extra: [] };
+  KH.foodSource = { TITLE, nameOf, tag, warn, byId, checkRow, list, open, firstRun, toProvider, backFromProvider, needsCheck, load, forget, extra: [] };
 })();

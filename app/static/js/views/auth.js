@@ -547,7 +547,7 @@
     appUserId = st.user.id;
     setSignedInChrome(true);
     $('#view-auth').hidden = true;
-    KH.foodSource.firstRun(st.user); // an account just made with a sign-in provider
+    if (KH.foodSource.backFromProvider()) KH.foodSource.firstRun(st.user); // an account just made with a sign-in provider
     return true;
   }
 
@@ -928,7 +928,7 @@
     await busy(btn, async () => {
       setError('');
       if (!linkToken || linkToken.kind !== 'invite' || !linkToken.token) { setError('This link is incomplete or damaged. Open the whole link again.'); return; }
-      try { await KH.oidc.startInvite(linkToken.token, btn.dataset.provider || null); } catch (err) { showApiError(err, $('#form-register'), btn); }
+      try { KH.foodSource.toProvider(); await KH.oidc.startInvite(linkToken.token, btn.dataset.provider || null); } catch (err) { showApiError(err, $('#form-register'), btn); }
     });
   });
 
@@ -976,7 +976,7 @@
     else if (route.screen === 'forgot' && !state.me && status().email_reset) showForgot();
   });
 
-  if ($('#login-oidc')) $('#login-oidc').addEventListener('click', (e) => { if (e.target.closest('a')) KH.oidc.keepReturn(resumeView); });
+  if ($('#login-oidc')) $('#login-oidc').addEventListener('click', (e) => { if (e.target.closest('a')) { KH.foodSource.toProvider(); KH.oidc.keepReturn(resumeView); } });
 
   setupPwToggles();
   Object.assign(KH.auth, {

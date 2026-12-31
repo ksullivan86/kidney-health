@@ -18,7 +18,7 @@
     return [...MAIN, ...NUTRIENTS.map((n) => n.key).filter((k) => !MAIN.includes(k) && targets[k] != null)];
   }
   function source(food) {
-    if (food.source === 'off' || food.source === 'usda') return KH.foodSource.NAMES[food.source];
+    if (food.source === 'off' || food.source === 'usda') return KH.foodSource.nameOf(food);
     return food.source === 'custom' ? 'Your own food' : 'The app\'s food list';
   }
   function table(food, keys) {
