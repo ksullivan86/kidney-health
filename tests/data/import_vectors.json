@@ -46,6 +46,7 @@
    "shopping_lists",
    "recipe_book",
    "food_prices",
+   "food_checks",
    "batches",
    "preps"
   ],

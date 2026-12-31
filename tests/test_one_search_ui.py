@@ -20,11 +20,12 @@ def test_the_search_usda_button_is_gone_and_the_box_says_what_it_finds():
 
 
 def test_every_row_is_tagged_with_its_source():
-    tags = ADD[ADD.index("const SOURCE_TAG = {"):]
-    tags = tags[:tags.index("};")]
+    names = (ROOT / "app/static/js/views/food_sources.js").read_text(encoding="utf-8")
+    names = names[names.index("const NAMES = {"):]
+    names = names[:names.index("};")]
     for word in ("'Food list'", "'USDA'", "'Open Food Facts'", "'Your food'"):
-        assert word in tags, word
-    assert "f.source ? tagPill(SOURCE_TAG[f.source] || f.source) : null" in ADD
+        assert word in names, word
+    assert "f.source ? KH.foodSource.tag(f) : null" in ADD
     for tag in ("'Recipe'", "'Meal'", "'Pantry'", "'USDA', async (b) =>"):
         assert tag in ADD, tag
 

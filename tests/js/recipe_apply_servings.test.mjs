@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { noSources } from './no_photos.mjs';
 
 const source = readFileSync(new URL('../../app/static/js/views/plan.js', import.meta.url), 'utf8');
 const start = source.indexOf('  // ---- Apply saved meal sheet');
@@ -26,7 +27,7 @@ function setup(t = template()) {
   vm.runInContext(readFileSync(new URL('../../app/static/js/engine/rules.js', import.meta.url), 'utf8'), context);
   const rules = context.window.KH.rules;
   Object.assign(context, { $$: () => [],
-    $, h, state, clear: (node) => { node.children = []; return node; }, KH: { loadMeals: async () => state.meals },
+    $, h, state, clear: (node) => { node.children = []; return node; }, KH: { foodSource: noSources, loadMeals: async () => state.meals },
     sheets: { setup() {}, onSubmit: (form, handler) => { submit = handler; }, open: (dialog) => { dialog.open = true; } },
     isRecipe: (meal) => meal.servings_made != null && meal.servings_made !== 1,
     api: { applyMeal: async (id, body) => { calls.push({ id, body }); return { entries: [{}] }; } },

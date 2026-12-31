@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { noSources } from './no_photos.mjs';
 import { makePage, deferred, settle } from './fake_page.mjs';
 
 const source = readFileSync(new URL('../../app/static/js/views/plan.js', import.meta.url), 'utf8');
@@ -31,7 +32,7 @@ function setup() {
     $$: (selector, scope) => selector.startsWith('#copy-meals') ? [{ checked: true, value: 'lunch' }] : page.$$(selector, scope),
     h(tag, attrs, ...children) { const el = page.h(tag, attrs, ...children); if (attrs?.value != null) el.value = String(attrs.value); return el; },
     sheets, state, api: Object.fromEntries(['foods', 'createMeal', 'updateMeal', 'mealFromLog', 'applyMeal', 'copyDay'].map((n) => [n, request(n)])),
-    KH: { loadMeals() { return pendingLoads.length ? pendingLoads.shift().promise : Promise.resolve(); }, invalidateMeals() {}, views: { add: { renderSavedShortcuts() {} } } },
+    KH: { foodSource: noSources, loadMeals() { return pendingLoads.length ? pendingLoads.shift().promise : Promise.resolve(); }, invalidateMeals() {}, views: { add: { renderSavedShortcuts() {} } } },
     NUTRIENTS: [], KEY_NUMBERS: [], MEAL_LABEL: { lunch: 'Lunch', dinner: 'Dinner' }, MEALS: ['breakfast', 'lunch', 'dinner', 'snack'], addDays: () => '2026-11-07',
     shownNote: (t) => t.note, isRecipe: (t) => t.servings_made != null && t.servings_made !== 1,
     toast: (m) => notices.push(m), toastError: (e) => errors.push(e.message),

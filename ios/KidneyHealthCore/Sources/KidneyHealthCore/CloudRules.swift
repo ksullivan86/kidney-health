@@ -43,7 +43,7 @@ public enum CloudRules {
         "profile.name", "profile.week_start", "profile.warn_fraction", "profile.about_tolerance_pct",
     ]
     /// Marks on a food or a saved meal: Like, OK to repeat, and "Not this meal".
-    static let settingPrefixes = ["like:", "repeat:", "again:", "hide:"]
+    static let settingPrefixes = ["like:", "repeat:", "again:", "hide:", "check:"]
 
     static func isSetting(_ key: String) -> Bool {
         settings.contains(key) || (key.count <= 1000 && settingPrefixes.contains { key.hasPrefix($0) })

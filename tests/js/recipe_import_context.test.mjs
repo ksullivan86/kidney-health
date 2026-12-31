@@ -2,12 +2,14 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { noSources } from './no_photos.mjs';
 import { makePage, deferred, settle } from './fake_page.mjs';
 
 function setup() {
   const page = makePage();
   const calls = [], searches = [], saves = [], toasts = [], callbacks = [], more = [];
   const KH = {
+    foodSource: noSources,
     ...page,
     h(tag, attrs, ...children) {
       const el = page.h(tag, attrs, ...children);
